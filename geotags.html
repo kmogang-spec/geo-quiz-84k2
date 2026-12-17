@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>共通テスト地理 完全攻略ポータル（全8分野・292問対応）</title>
+<style>
+  :root {
+    --navy: #0f172a;
+    --navy-sub: #1e293b;
+    --navy-bd: #334155;
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --border-mid: #cbd5e1;
+    --primary: #2563eb;
+    --primary-bg: #eff6ff;
+    --primary-bd: #bfdbfe;
+    --emerald: #059669;
+    --emerald-lt: #10b981;
+    --emerald-bg: #ecfdf5;
+    --emerald-bd: #a7f3d0;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --amber-bd: #fde68a;
+    --rose: #e11d48;
+    --rose-bg: #fff1f2;
+    --rose-bd: #fecdd3;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --radius: 16px;
+    --max-w: 1160px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; overflow-x: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6;
+    touch-action: manipulation; -webkit-text-size-adjust: 100%;
+  }
+  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; touch-action: manipulation; }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  input, select { font-family: inherit; }
+  .hidden { display: none !important; }
+  .fade-in { animation: fadeIn 0.2s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Header */
+  header.portal-header {
+    background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 40;
+    border-bottom: 1px solid var(--navy-bd);
+    padding-top: var(--safe-top); padding-left: var(--safe-left); padding-right: var(--safe-right);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.28);
+  }
+  .header-inner {
+    max-width: var(--max-w); margin: 0 auto; padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-align: left; min-width: 0; flex: 1; }
+  .brand-badge {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #0284c7, #4f46e5, #059669);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; color: #fff; flex-shrink: 0;
+  }
+  .brand-text { min-width: 0; }
+  .brand h1 { font-size: 15px; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand p { font-size: 11px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .mini-pill {
+    background: var(--navy-sub); border: 1px solid var(--navy-bd);
+    padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .star-pill {
+    background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.5);
+    color: #fbbf24; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 4px; min-height: 34px;
+  }
+  .star-pill:hover { background: rgba(245, 158, 11, 0.28); }
+
+  .tab-nav-wrap { background: var(--navy-sub); border-top: 1px solid rgba(255,255,255,0.06); }
+  .tab-nav {
+    max-width: var(--max-w); margin: 0 auto; padding: 6px 12px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
+  .tab-btn {
+    min-height: 40px; padding: 6px 6px; border-radius: 10px; color: #cbd5e1;
+    font-size: 12.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 5px;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .tab-btn.active { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,0.35); }
+
+  /* Main */
+  main#portal-main {
+    width: 100%; max-width: var(--max-w); margin: 0 auto;
+    padding: 16px calc(16px + var(--safe-right)) calc(36px + var(--safe-bottom)) calc(16px + var(--safe-left));
+    flex: 1;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05); margin-bottom: 16px;
+  }
+  .card-dark {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff; border: 1px solid var(--navy-bd); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18); margin-bottom: 16px;
+  }
+  .sec-title { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sec-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+
+  /* Dashboard */
+  .dash-layout { display: flex; flex-direction: column; gap: 14px; }
+  @media (min-width: 900px) {
+    .dash-layout { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; }
+    .dash-progress-col { flex: 1; }
+    .stat-boxes { width: 390px; margin-top: 0 !important; flex-shrink: 0; }
+  }
+  .dash-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .dash-bar-bg { width: 100%; height: 11px; background: var(--navy-sub); border-radius: 99px; overflow: hidden; margin: 8px 0 10px; }
+  .dash-bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #10b981, #f59e0b, #e11d48); width: 0%; transition: width 0.35s ease; }
+  .stat-boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .stat-box { background: var(--navy-sub); border: 1px solid var(--navy-bd); border-radius: 12px; padding: 10px 4px; text-align: center; }
+  .stat-box .lbl { font-size: 10.5px; color: #94a3b8; font-weight: 600; }
+  .stat-box .val { font-size: 19px; font-weight: 800; margin-top: 2px; }
+
+  /* Cross-discipline special card */
+  .cross-card {
+    border: 2px solid #fde68a; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+  }
+  .cross-btn-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+  @media (min-width: 680px) { .cross-btn-grid { grid-template-columns: 1.2fr 1fr; } }
+  .btn-cross-star {
+    width: 100%; min-height: 60px; padding: 12px 16px; border-radius: 14px;
+    background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff;
+    font-weight: 900; font-size: 14.5px; text-align: left;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+  }
+  .btn-cross-star small { display: block; font-size: 11.5px; font-weight: 600; color: #fef3c7; margin-top: 2px; }
+  .btn-cross-wrong {
+    width: 100%; min-height: 60px; padding: 12px 16px; border-radius: 14px;
+    background: linear-gradient(135deg, #be123c, #e11d48); color: #fff;
+    font-weight: 900; font-size: 14.5px; text-align: left;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.24);
+  }
+  .btn-cross-wrong small { display: block; font-size: 11.5px; font-weight: 600; color: #ffe4e6; margin-top: 2px; }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+    border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    background: #fff; border: 1px solid var(--border-mid); color: var(--text);
+  }
+  .chip-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* Switches */
+  .switch-wrap { border-top: 1px solid var(--border); padding-top: 10px; display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 640px) { .switch-wrap { grid-template-columns: 1fr 1fr; gap: 14px; } }
+  .ios-switch-row {
+    display: flex; align-items: center; justify-content: space-between; min-height: 44px;
+    padding: 6px 12px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border);
+    cursor: pointer; user-select: none;
+  }
+  .ios-switch-label { font-size: 13px; font-weight: 700; }
+  .ios-switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; }
+  .ios-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .ios-slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; transition: background-color 0.2s; }
+  .ios-slider::before { content: ""; position: absolute; width: 24px; height: 24px; left: 2px; top: 2px; background: #fff; border-radius: 50%; box-shadow: 0 2px 5px rgba(15,23,42,0.22); transition: transform 0.2s; }
+  .ios-switch input:checked + .ios-slider { background: var(--primary); }
+  .ios-switch input:checked + .ios-slider::before { transform: translateX(20px); }
+
+  /* 8 Apps Grid */
+  .app-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 680px) { .app-grid { grid-template-columns: 1fr 1fr; } }
+  .app-card {
+    background: #fff; border: 2px solid var(--border); border-radius: 15px;
+    padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .app-card.loaded { border-color: #cbd5e1; }
+  .app-card.loaded:hover { border-color: #64748b; box-shadow: 0 4px 12px rgba(15,23,42,0.06); }
+  .app-card.unloaded { border-style: dashed; background: #f8fafc; }
+  .app-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .app-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 4px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 900; color: #fff;
+  }
+  .app-status-tag {
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 7px;
+  }
+  .tag-ok { background: var(--emerald-bg); color: #065f46; border: 1px solid var(--emerald-bd); }
+  .tag-empty { background: #f1f5f9; color: #64748b; border: 1px solid var(--border-mid); }
+  .app-title { font-size: 15px; font-weight: 900; color: var(--text); margin-top: 6px; }
+  .app-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .prog-bar-bg { width: 100%; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .prog-bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+  .app-metrics { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .app-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .btn-open-home {
+    min-height: 44px; padding: 0 12px; border-radius: 11px;
+    background: var(--navy); color: #fff; font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-open-home:hover { background: #1e293b; }
+  .btn-open-star {
+    min-height: 44px; padding: 0 12px; border-radius: 11px;
+    background: var(--amber-bg); border: 1.5px solid #f59e0b; color: #92400e;
+    font-weight: 800; font-size: 12.5px; white-space: nowrap;
+  }
+  .btn-open-star:hover:not(:disabled) { background: #fef3c7; }
+  .btn-pick-slot {
+    width: 100%; min-height: 44px; padding: 0 12px; border-radius: 11px;
+    background: #fff; border: 1.5px dashed #94a3b8; color: #334155;
+    font-weight: 800; font-size: 13px;
+  }
+  .btn-pick-slot:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
+
+  /* Filter & Star Manager */
+  .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  @media (min-width: 820px) { .filter-grid { grid-template-columns: 1.3fr 1.1fr 1.6fr; } .filter-grid .full-span { grid-column: auto !important; } }
+  .filter-grid select, .filter-grid input {
+    width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px;
+    border: 1px solid var(--border-mid); background: #fff; font-size: 14px;
+  }
+  .filter-grid .full-span { grid-column: 1 / -1; }
+  .q-list-item {
+    border: 1px solid var(--border); border-radius: 13px; background: #fff;
+    padding: 13px 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .q-list-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .q-list-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .q-list-text { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.55; }
+  .q-list-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-sm {
+    min-height: 38px; padding: 0 12px; border-radius: 9px; font-size: 12.5px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn-sm-star { background: #fff; border: 1.5px solid var(--border-mid); color: var(--muted); }
+  .btn-sm-star.on { background: var(--amber-bg); border-color: #f59e0b; color: #b45309; }
+  .btn-sm-solve { background: var(--primary); color: #fff; }
+  .btn-sm-solve:hover { background: #1d4ed8; }
+  .btn-sm-neutral { background: #f1f5f9; border: 1px solid var(--border-mid); color: #334155; }
+  .btn-sm-danger { background: var(--rose-bg); border: 1px solid var(--rose-bd); color: #be123c; }
+
+  /* Dropzone & Manage */
+  .dropzone {
+    border: 2.5px dashed #60a5fa; background: #eff6ff; border-radius: 16px;
+    padding: 26px 18px; text-align: center; cursor: pointer; margin-bottom: 16px;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  .dropzone.dragover { background: #dbeafe; border-color: #2563eb; }
+  .slot-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: #fff;
+  }
+  .btn-primary-lg {
+    width: 100%; min-height: 52px; padding: 0 16px; border-radius: 13px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff;
+    font-weight: 900; font-size: 14.5px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  }
+  .btn-emerald-lg {
+    width: 100%; min-height: 48px; padding: 0 16px; border-radius: 12px;
+    background: var(--emerald); color: #fff; font-weight: 800; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-outline-lg {
+    width: 100%; min-height: 48px; padding: 0 16px; border-radius: 12px;
+    background: #fff; border: 2px solid var(--border-mid); color: var(--text);
+    font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  /* Fullscreen App Runner Overlay */
+  #view-app-runner {
+    position: fixed; inset: 0; z-index: 55; background: var(--bg);
+    display: flex; flex-direction: column;
+  }
+  .runner-bar {
+    background: var(--navy); color: #fff;
+    padding: calc(8px + var(--safe-top)) calc(12px + var(--safe-right)) 8px calc(12px + var(--safe-left));
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-bottom: 1px solid var(--navy-bd); flex-shrink: 0;
+  }
+  .runner-back {
+    min-height: 38px; padding: 0 12px; border-radius: 10px;
+    background: #2563eb; color: #fff; font-weight: 800; font-size: 13px; white-space: nowrap;
+  }
+  .runner-title { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; text-align: center; }
+  #app-iframe { width: 100%; flex: 1; border: none; background: var(--bg); }
+
+  /* Cross-discipline Quiz Overlay */
+  #view-cross-quiz {
+    position: fixed; inset: 0; z-index: 55; background: var(--bg);
+    display: flex; flex-direction: column;
+  }
+  .cross-top-bar {
+    background: var(--navy); color: #fff;
+    padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
+    border-bottom: 1px solid var(--navy-bd); flex-shrink: 0;
+  }
+  .cross-top-inner { max-width: var(--max-w); margin: 0 auto; }
+  .cross-status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; flex-wrap: wrap; }
+  .cross-prog-bg { width: 100%; height: 6px; background: var(--navy-sub); border-radius: 99px; overflow: hidden; }
+  .cross-prog-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #10b981); width: 0%; transition: width 0.25s; }
+  .cross-scroll-area {
+    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 12px calc(12px + var(--safe-right)) calc(96px + var(--safe-bottom)) calc(12px + var(--safe-left));
+  }
+  .cross-frame-wrap { max-width: var(--max-w); margin: 0 auto; }
+  #cross-iframe {
+    width: 100%; min-height: 520px; border: none; background: transparent; display: block;
+  }
+  .cross-bottom-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 10px calc(14px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(14px + var(--safe-left));
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+  }
+  .cross-bottom-inner { max-width: var(--max-w); margin: 0 auto; display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: center; }
+  .cb-home { min-height: 50px; padding: 0 14px; border-radius: 12px; background: #f1f5f9; border: 1px solid var(--border-mid); color: #334155; font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .cb-star { min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--border-mid); background: #fff; color: var(--muted); font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .cb-star.on { background: var(--amber-bg); border-color: #f59e0b; color: #b45309; }
+  .cb-next { width: 100%; min-height: 50px; padding: 0 16px; border-radius: 12px; background: #94a3b8; color: #fff; font-weight: 800; font-size: 14.5px; }
+  .cb-next.ready { background: linear-gradient(135deg, #2563eb, #059669); box-shadow: 0 3px 12px rgba(15,23,42,0.24); }
+
+  /* Cross Result */
+  #view-cross-result { max-width: var(--max-w); margin: 0 auto; padding-top: 8px; }
+  .score-hero { font-size: 48px; font-weight: 900; color: #34d399; line-height: 1.1; }
+  .res-actions { display: grid; grid-template-columns: 1fr; gap: 10px; max-width: 600px; margin: 16px auto 0; }
+  @media (min-width: 600px) { .res-actions.has-wrong { grid-template-columns: 1fr 1fr; } }
+  .wrong-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .wrong-item:last-child { border-bottom: none; }
+
+  /* Toast & Modal */
+  #toast {
+    position: fixed; left: 50%; bottom: calc(82px + var(--safe-bottom)); transform: translateX(-50%);
+    z-index: 90; background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    max-width: 90vw; text-align: center;
+  }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 400px; width: 100%; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+  .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+</style>
+</head>
+<body>
+
+<header class="portal-header" id="portal-header">
+  <div class="header-inner">
+    <button class="brand" onclick="switchTab('tab-home')" aria-label="ポータルホームへ">
+      <div class="brand-badge">地理8</div>
+      <div class="brand-text">
+        <h1>共通テスト地理 完全攻略ポータル</h1>
+        <p>全8分野・292問 統合管理＆全分野横断チェック演習</p>
+      </div>
+    </button>
+    <div class="header-right">
+      <div class="mini-pill">
+        <span>習得</span>
+        <strong id="hdr-done" style="color:#34d399;">0</strong><span>/292</span>
+        <span style="color:#475569;">|</span>
+        <strong id="hdr-acc" style="color:#60a5fa;">0%</strong>
+      </div>
+      <button class="star-pill" onclick="switchTab('tab-stars')" title="チェック問題管理へ">
+        ★ <span id="hdr-star">0</span>
+      </button>
+    </div>
+  </div>
+  <div class="tab-nav-wrap">
+    <nav class="tab-nav" aria-label="ポータルナビゲーション">
+      <button id="nav-tab-home" class="tab-btn active" onclick="switchTab('tab-home')">🏠 ホーム</button>
+      <button id="nav-tab-stars" class="tab-btn" onclick="switchTab('tab-stars')">⭐ チェック管理</button>
+      <button id="nav-tab-manage" class="tab-btn" onclick="switchTab('tab-manage')">📦 取り込み・書き出し</button>
+    </nav>
+  </div>
+</header>
+
+<main id="portal-main">
+  <!-- TAB 1: HOME -->
+  <section id="tab-home" class="fade-in">
+    <div class="card-dark">
+      <div class="dash-layout">
+        <div class="dash-progress-col">
+          <div class="dash-top">
+            <span style="font-size:12.5px;font-weight:700;color:#94a3b8;">全8分野（計292問）総合習得率</span>
+            <strong id="dash-rate" style="font-size:22px;color:#34d399;">0%</strong>
+          </div>
+          <div class="dash-bar-bg"><div id="dash-bar" class="dash-bar-fill"></div></div>
+          <p style="font-size:12.5px;color:#cbd5e1;line-height:1.55;">各分野のホームから単元別・チェック演習に取り組めるほか、下のボタンから全8分野の★チェック問題や誤答問題を横断して一気に解けます。</p>
+        </div>
+        <div class="stat-boxes">
+          <div class="stat-box"><div class="lbl">習得済</div><div id="st-correct" class="val" style="color:#34d399;">0</div></div>
+          <div class="stat-box"><div class="lbl">誤答</div><div id="st-wrong" class="val" style="color:#fb7185;">0</div></div>
+          <div class="stat-box"><div class="lbl">未回答</div><div id="st-unans" class="val" style="color:#e2e8f0;">292</div></div>
+          <div class="stat-box"><div class="lbl">★チェック</div><div id="st-star" class="val" style="color:#fbbf24;">0</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cross-discipline Star & Wrong Drill -->
+    <div class="card cross-card">
+      <div class="sec-title">🌟 全分野横断チェック＆弱点特訓</div>
+      <div class="sec-sub">どの分野で★要復習（チェック）を入れても、ここから全分野まとめて連続演習できます。</div>
+      <div class="cross-btn-grid">
+        <button id="btn-cross-star" class="btn-cross-star" onclick="startCrossQuiz('star')" disabled>
+          <div>
+            ⭐ 全分野のチェック問題をまとめて解く（計 <span id="cross-star-cnt">0</span> 問）
+            <small id="cross-star-sub">各分野で「★ 要復習」にチェックを入れると解けます</small>
+          </div>
+          <span style="font-size:18px;">→</span>
+        </button>
+        <button id="btn-cross-wrong" class="btn-cross-wrong" onclick="startCrossQuiz('wrong')" disabled>
+          <div>
+            🔥 全分野の誤答問題をまとめて特訓（計 <span id="cross-wrong-cnt">0</span> 問）
+            <small>直近で間違えた問題だけを全分野から抽出</small>
+          </div>
+          <span style="font-size:18px;">→</span>
+        </button>
+      </div>
+      <div id="cross-star-chips" class="chip-row"></div>
+      <div class="switch-wrap">
+        <label class="ios-switch-row">
+          <span class="ios-switch-label">出題順シャッフル（分野横断ランダム）</span>
+          <span class="ios-switch"><input type="checkbox" id="chk-p-shuf-q" onchange="savePortalSettings()"><span class="ios-slider"></span></span>
+        </label>
+        <label class="ios-switch-row">
+          <span class="ios-switch-label">選択肢シャッフル</span>
+          <span class="ios-switch"><input type="checkbox" id="chk-p-shuf-c" onchange="savePortalSettings()"><span class="ios-slider"></span></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 8 Apps Grid -->
+    <div class="card">
+      <div class="sec-title">📚 全8分野 攻略アプリ（各分野ホーム＆分野別チェック演習）</div>
+      <div class="sec-sub">登録済みの分野は「ホームを開く」または「★ チェック問題」から即スタート。未登録スロットはタップか「📦 取り込み・書き出し」で8本まとめて追加できます。</div>
+      <div id="app-grid" class="app-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: STAR MANAGER -->
+  <section id="tab-stars" class="hidden fade-in">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <div>
+          <div class="sec-title">⭐ 全分野チェック問題 管理＆検索</div>
+          <div class="sec-sub" style="margin-bottom:0;">ポータル側から直接★チェックをON/OFFでき、各分野アプリと即座に完全同期します。</div>
+        </div>
+        <button id="btn-run-filtered" class="btn-sm btn-sm-solve" style="min-height:42px;padding:0 16px;" onclick="startFilteredCrossQuiz()" disabled>
+          ▶ 表示中の問題（0問）を連続演習
+        </button>
+      </div>
+      <div class="filter-grid">
+        <select id="f-app" onchange="renderStarManager()">
+          <option value="all">分野：全8分野</option>
+        </select>
+        <select id="f-mode" onchange="renderStarManager()">
+          <option value="star">表示：★チェック済みのみ</option>
+          <option value="wrong">表示：× 誤答のみ</option>
+          <option value="all">表示：全問題</option>
+        </select>
+        <input type="search" id="f-kw" class="full-span" placeholder="キーワード検索（例: 乾燥限界, 液状化, UAE, 三角グラフ）" oninput="renderStarManager()">
+      </div>
+      <div id="star-mgr-count" style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:10px;"></div>
+      <div id="star-mgr-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: IMPORT / EXPORT -->
+  <section id="tab-manage" class="hidden fade-in">
+    <div class="card">
+      <div class="sec-title">📦 8分野HTMLの一括取り込み（自動判定）</div>
+      <div class="sec-sub">8つのHTMLファイルをまとめて選択またはドラッグ＆ドロップすると、内部のSTORAGE_KEYから自動判定して該当スロットへ格納・IndexedDBに永続保存します。</div>
+      <div id="dropzone" class="dropzone" onclick="document.getElementById('bulk-file-input').click()">
+        <div style="font-size:32px;margin-bottom:6px;">📥</div>
+        <div style="font-size:15px;font-weight:900;color:#1e40af;margin-bottom:4px;">ここをタップしてHTMLファイルを選択（複数同時OK）</div>
+        <div style="font-size:12.5px;color:#475569;">またはPC・iPadから8つのHTMLファイルをまとめてドロップ</div>
+        <input type="file" id="bulk-file-input" accept=".html,.htm" multiple class="hidden" onchange="handleBulkFiles(this.files); this.value='';">
+      </div>
+      <input type="file" id="single-slot-input" accept=".html,.htm" class="hidden" onchange="handleSingleSlotFile(this.files); this.value='';">
+
+      <div id="slot-manage-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">🚀 GitHub Pages用 1ファイル書き出し（8本同梱）</div>
+      <div class="sec-sub">取り込み済みの全HTMLと問題メタデータをこのポータル自身にBase64埋め込みし、1枚のHTMLファイル（index.html等）として書き出します。そのままGitHub Pagesへアップすれば初回から全8分野が即動作します。</div>
+      <button id="btn-export-bundle" class="btn-primary-lg" onclick="exportBundledHtml()">
+        🚀 8本同梱の1ファイル版HTMLを書き出す（<span id="export-loaded-cnt">0</span>/8 登録済）
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">💾 学習進捗・★チェックのバックアップ（端末間移行）</div>
+      <div class="sec-sub">全8分野の正誤履歴と★チェック状態を1つのJSONファイルに書き出し・復元できます（iPhone⇔iPad間の移行に便利）。</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button class="btn-emerald-lg" onclick="exportProgressJson()">⬇ 進捗JSONを書き出す</button>
+        <button class="btn-outline-lg" onclick="document.getElementById('progress-json-input').click()">⬆ 進捗JSONを復元</button>
+      </div>
+      <input type="file" id="progress-json-input" accept=".json" class="hidden" onchange="importProgressJson(this.files); this.value='';">
+    </div>
+  </section>
+</main>
+
+<!-- FULLSCREEN NORMAL APP RUNNER -->
+<div id="view-app-runner" class="hidden">
+  <div class="runner-bar">
+    <button class="runner-back" onclick="closeAppRunner()">← ポータルへ戻る</button>
+    <div class="runner-title" id="runner-title">分野アプリ</div>
+    <div class="star-pill" style="pointer-events:none;">★ <span id="runner-star-cnt">0</span></div>
+  </div>
+  <iframe id="app-iframe" title="分野別攻略アプリ"></iframe>
+</div>
+
+<!-- FULLSCREEN CROSS-DISCIPLINE QUIZ -->
+<div id="view-cross-quiz" class="hidden">
+  <div class="cross-top-bar">
+    <div class="cross-top-inner">
+      <div class="cross-status-row">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="cq-app-badge" class="app-badge" style="background:#2563eb;">分野</span>
+          <span id="cq-title" style="font-size:13px;font-weight:800;color:#e2e8f0;">全分野横断チェック演習</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="cq-qid" style="font-family:ui-monospace,monospace;font-size:12px;color:#94a3b8;font-weight:800;">Q01</span>
+          <span id="cq-counter" style="font-size:13px;font-weight:900;background:#1e293b;padding:3px 10px;border-radius:8px;border:1px solid #334155;">第 1 / 1 問</span>
+        </div>
+      </div>
+      <div class="cross-prog-bg"><div id="cq-prog-fill" class="cross-prog-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="cross-scroll-area" id="cross-scroll-area">
+    <div class="cross-frame-wrap" id="cross-frame-wrap">
+      <iframe id="cross-iframe" title="全分野横断演習問題"></iframe>
+    </div>
+    <div id="view-cross-result" class="hidden fade-in">
+      <div class="card-dark" style="text-align:center;">
+        <div style="font-size:12px;font-weight:700;color:#94a3b8;letter-spacing:0.08em;">全分野横断 演習結果</div>
+        <div style="margin:10px 0;">
+          <span id="cr-correct" class="score-hero">0</span>
+          <span style="font-size:20px;color:#94a3b8;font-weight:700;"> / <span id="cr-total">0</span></span>
+        </div>
+        <div style="font-size:16px;font-weight:800;margin-bottom:14px;">正答率：<span id="cr-rate" style="color:#fbbf24;">0%</span></div>
+        <div id="cr-breakdown" class="chip-row" style="justify-content:center;margin-bottom:12px;"></div>
+        <div id="cr-actions" class="res-actions">
+          <button id="btn-cr-retry" class="btn-full-danger hidden" onclick="retryCrossWrong()">今回間違えた問題だけ即再挑戦</button>
+          <button class="btn-full-white" onclick="closeCrossQuiz()">ポータルホームへ戻る</button>
+        </div>
+      </div>
+      <div id="cr-wrong-card" class="card hidden">
+        <div class="sec-title" style="color:#be123c;margin-bottom:6px;">今回間違えた問題一覧</div>
+        <div id="cr-wrong-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="cross-bottom-bar" id="cross-bottom-bar" aria-label="横断演習操作バー">
+    <div class="cross-bottom-inner">
+      <button class="cb-home" onclick="closeCrossQuiz()">← ポータル (Esc)</button>
+      <button id="cb-star" class="cb-star on" onclick="toggleCrossStar()">★ チェックON (S)</button>
+      <button id="cb-next" class="cb-next" onclick="nextCrossQuestion()" disabled>選択肢を選んでください</button>
+    </div>
+  </nav>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div id="confirm-modal" class="modal-backdrop hidden">
+  <div class="modal-box fade-in">
+    <h3 id="cm-title" style="font-size:17px;font-weight:800;margin-bottom:8px;">確認</h3>
+    <p id="cm-desc" style="font-size:13.5px;color:#475569;line-height:1.6;"></p>
+    <div class="modal-actions">
+      <button class="btn-sm btn-sm-neutral" style="min-height:46px;font-size:14px;" onclick="closeConfirmModal()">キャンセル</button>
+      <button id="cm-ok" class="btn-sm btn-sm-danger" style="min-height:46px;font-size:14px;background:var(--rose);color:#fff;">実行する</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="hidden"></div>
+
+<!-- EMBEDDED_APPS_START -->
+<script id="embedded-apps-script">
+window.__EMBEDDED_APPS__ = null;
+</script>
+<!-- EMBEDDED_APPS_END -->
+
+<script>
+"use strict";
+
+// =========================================================================
+// 1. 8分野スロット厳密定義（合計292問）
+// =========================================================================
+const APPS = [
+  { key: "climate1",    title: "気候・雨温図 Vol.1",                 sub: "基礎解読OS・海流地形・複合グラフ・大気大循環",   total: 40, storageKey: "geo_kyote_climate_v2_vol1",          color: "#0284c7", badge: "気候1" },
+  { key: "climate2",    title: "気候・雨温図 Vol.2",                 sub: "乾燥限界・砂漠4成因・Cs・冷寒帯・日本6気候区",   total: 32, storageKey: "geo_kyote_climate_v2_vol2_stable",   color: "#059669", badge: "気候2" },
+  { key: "landform",    title: "地形・自然災害・防災",               sub: "プレート・河川微地形・海岸氷河・ハザードマップ", total: 40, storageKey: "geo_kyote_landform_disaster_v1",     color: "#d97706", badge: "地形" },
+  { key: "agri",        title: "農業・第一次産業",                   sub: "穀物・畜産・宗教タブー・食料貿易・林業水産業",   total: 40, storageKey: "geo_kyote_agri_v2_stable",           color: "#10b981", badge: "農業" },
+  { key: "industry",    title: "工業・資源・エネルギー・貿易",       sub: "工業立地・鉱産資源・電源構成・貿易・日本工業",   total: 40, storageKey: "geo_kyote_industry_trade_v2_stable", color: "#4f46e5", badge: "工業" },
+  { key: "pop_culture", title: "人口・都市・村落・民族・宗教・言語", sub: "人口転換・難民・都市構造・世界宗教・言語紛争",   total: 40, storageKey: "geo_kyote_pop_urban_culture_v1",     color: "#7c3aed", badge: "人文" },
+  { key: "pop_drill",   title: "人口・統計グラフ特訓（補強編）",     sub: "4象限散布図・特殊ピラミッド・三角グラフ・統計罠", total: 20, storageKey: "geo_kyote_pop_drill_v1",             color: "#2563eb", badge: "人口補" },
+  { key: "map_gis",     title: "地形図・GIS・統計地図・図法",        sub: "等高線・新旧地形図・GIS解析・主題図・投影法時差", total: 40, storageKey: "geo_kyote_map_gis_stat_v1",          color: "#0d9488", badge: "地図" }
+];
+
+const PORTAL_SETTINGS_KEY = "geo_kyote_portal_8in1_settings";
+const IDB_NAME = "geo_kyote_portal_8in1_db";
+const IDB_STORE = "apps";
+
+// アプリ状態
+const appData = {}; // key -> { html, fileName, size, updatedAt, meta: [{id, unit, topic, question, answerText}] }
+let portalSettings = { shuffleQ: false, shuffleC: false };
+let pendingSlotKey = null;
+let runnerState = { active: false, appKey: null, autoMode: null };
+let crossState = {
+  active: false,
+  queue: [],       // [{ appKey, qId }]
+  idx: 0,
+  answered: false,
+  loadedAppKey: null,
+  results: [],     // [{ appKey, qId, isCorrect, question, unit, topic, correctText, expAlgo }]
+  modeLabel: ""
+};
+let filteredManagerItems = [];
+let toastTimer = null;
+let confirmCallback = null;
+
+// =========================================================================
+// 2. IndexedDB 永続化ラッパー（完全 try-catch 保護）
+// =========================================================================
+function openIDB() {
+  return new Promise((resolve, reject) => {
+    try {
+      if (!window.indexedDB) { resolve(null); return; }
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE, { keyPath: "key" });
+        }
+      };
+      req.onsuccess = (e) => resolve(e.target.result);
+      req.onerror = () => resolve(null);
+    } catch (e) { resolve(null); }
+  });
+}
+
+async function idbGetAll() {
+  try {
+    const db = await openIDB();
+    if (!db) return [];
+    return await new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+  } catch (e) { return []; }
+}
+
+async function idbPut(record) {
+  try {
+    const db = await openIDB();
+    if (!db) return;
+    await new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(record);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch (e) {}
+}
+
+async function idbDelete(key) {
+  try {
+    const db = await openIDB();
+    if (!db) return;
+    await new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch (e) {}
+}
+
+// =========================================================================
+// 3. UTF-8 安全な Base64 エンコード／デコード & localStorage 読み書き
+// =========================================================================
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+function base64ToUtf8(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function readAppStore(appKey) {
+  const def = APPS.find(a => a.key === appKey);
+  if (!def) return { records: {}, stars: {}, shuffleQ: false, shuffleC: false };
+  try {
+    const raw = localStorage.getItem(def.storageKey);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        records: p.records || {},
+        stars: p.stars || {},
+        shuffleQ: !!p.shuffleQ,
+        shuffleC: !!p.shuffleC
+      };
+    }
+  } catch (e) {}
+  return { records: {}, stars: {}, shuffleQ: false, shuffleC: false };
+}
+
+function writeAppStore(appKey, st) {
+  const def = APPS.find(a => a.key === appKey);
+  if (!def) return;
+  try {
+    localStorage.setItem(def.storageKey, JSON.stringify(st));
+  } catch (e) {}
+}
+
+function loadPortalSettings() {
+  try {
+    const raw = localStorage.getItem(PORTAL_SETTINGS_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      portalSettings.shuffleQ = !!p.shuffleQ;
+      portalSettings.shuffleC = !!p.shuffleC;
+    }
+  } catch (e) {}
+  document.getElementById("chk-p-shuf-q").checked = portalSettings.shuffleQ;
+  document.getElementById("chk-p-shuf-c").checked = portalSettings.shuffleC;
+}
+
+function savePortalSettings() {
+  portalSettings.shuffleQ = document.getElementById("chk-p-shuf-q").checked;
+  portalSettings.shuffleC = document.getElementById("chk-p-shuf-c").checked;
+  try { localStorage.setItem(PORTAL_SETTINGS_KEY, JSON.stringify(portalSettings)); } catch (e) {}
+}
+
+// =========================================================================
+// 4. ユーティリティ（トースト・モーダル・シャッフル・HTMLエスケープ）
+// =========================================================================
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+}
+
+function openConfirmModal(title, desc, onOk) {
+  document.getElementById("cm-title").textContent = title;
+  document.getElementById("cm-desc").textContent = desc;
+  confirmCallback = onOk;
+  document.getElementById("confirm-modal").classList.remove("hidden");
+}
+
+function closeConfirmModal() {
+  confirmCallback = null;
+  document.getElementById("confirm-modal").classList.add("hidden");
+}
+
+document.getElementById("cm-ok").addEventListener("click", () => {
+  const fn = confirmCallback;
+  closeConfirmModal();
+  if (typeof fn === "function") fn();
+});
+
+// =========================================================================
+// 5. HTML取り込み＆スロット自動判定＆メタデータ抽出
+// =========================================================================
+function detectSlotKey(html, fileName) {
+  // 1. STORAGE_KEY の厳密マッチ
+  const m = html.match(/STORAGE_KEY\s*=\s*["']([^"']+)["']/);
+  if (m && m[1]) {
+    const found = APPS.find(a => a.storageKey === m[1].trim());
+    if (found) return found.key;
+  }
+  // 2. <title> やファイル名からのフォールバック判定
+  const titleM = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const hay = ((titleM ? titleM[1] : "") + " " + (fileName || "")).toLowerCase();
+  if (hay.includes("vol.1") || hay.includes("vol1")) return "climate1";
+  if (hay.includes("vol.2") || hay.includes("vol2")) return "climate2";
+  if (hay.includes("地形・自然災害") || hay.includes("自然災害") || hay.includes("landform")) return "landform";
+  if (hay.includes("農業") || hay.includes("第一次産業") || hay.includes("agri")) return "agri";
+  if (hay.includes("工業") || hay.includes("エネルギー") || hay.includes("industry")) return "industry";
+  if (hay.includes("補強") || hay.includes("統計グラフ特訓") || hay.includes("pop_drill")) return "pop_drill";
+  if (hay.includes("人口") || hay.includes("民族") || hay.includes("pop_urban")) return "pop_culture";
+  if (hay.includes("地形図") || hay.includes("gis") || hay.includes("図法")) return "map_gis";
+  return null;
+}
+
+function extractMetaFromHtml(html) {
+  return new Promise((resolve) => {
+    try {
+      const iframe = document.createElement("iframe");
+      iframe.style.cssText = "position:fixed;left:-9999px;top:-9999px;width:10px;height:10px;opacity:0;pointer-events:none;";
+      const extractScript = `<script>
+        (function(){
+          function sendMeta(){
+            try{
+              var qs = (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS)) ? QUESTIONS : [];
+              var meta = qs.map(function(q){
+                return {
+                  id: q.id,
+                  unit: q.unit || '',
+                  topic: q.topic || '',
+                  question: q.question || '',
+                  answerText: (q.choices && q.choices[q.answer]) ? q.choices[q.answer] : ''
+                };
+              });
+              window.parent.postMessage({ type: 'PORTAL_META_EXTRACTED', meta: meta }, '*');
+            }catch(e){
+              window.parent.postMessage({ type: 'PORTAL_META_EXTRACTED', meta: [] }, '*');
+            }
+          }
+          if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sendMeta);
+          else setTimeout(sendMeta, 20);
+        })();
+      <\/script>`;
+      const injected = html.includes("</body>") ? html.replace("</body>", extractScript + "</body>") : html + extractScript;
+      let done = false;
+      const finish = (meta) => {
+        if (done) return;
+        done = true;
+        window.removeEventListener("message", onMsg);
+        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+        resolve(meta || []);
+      };
+      const onMsg = (e) => {
+        if (e.source === iframe.contentWindow && e.data && e.data.type === "PORTAL_META_EXTRACTED") {
+          finish(e.data.meta);
+        }
+      };
+      window.addEventListener("message", onMsg);
+      setTimeout(() => finish([]), 3500);
+      iframe.srcdoc = injected;
+      document.body.appendChild(iframe);
+    } catch (e) { resolve([]); }
+  });
+}
+
+async function importSingleFile(file, forcedKey) {
+  const text = await file.text();
+  const key = forcedKey || detectSlotKey(text, file.name);
+  if (!key) return { ok: false, name: file.name };
+  const meta = await extractMetaFromHtml(text);
+  const rec = {
+    key: key,
+    html: text,
+    fileName: file.name,
+    size: file.size,
+    updatedAt: Date.now(),
+    meta: meta
+  };
+  appData[key] = rec;
+  await idbPut(rec);
+  return { ok: true, key: key, name: file.name };
+}
+
+async function handleBulkFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (files.length === 0) return;
+  showToast(`${files.length}件のHTMLを解析・取り込み中...`);
+  let okCnt = 0, ngNames = [];
+  for (const f of files) {
+    const res = await importSingleFile(f, null);
+    if (res.ok) okCnt++;
+    else ngNames.push(res.name);
+  }
+  renderAll();
+  if (ngNames.length > 0) {
+    showToast(`${okCnt}件を取り込みました（判定不可: ${ngNames.join(", ")}）`);
+  } else {
+    showToast(`${okCnt}件の分野アプリを取り込みました！`);
+  }
+}
+
+function triggerSlotUpload(key) {
+  pendingSlotKey = key;
+  document.getElementById("single-slot-input").click();
+}
+
+async function handleSingleSlotFile(fileList) {
+  const file = fileList && fileList[0];
+  if (!file || !pendingSlotKey) return;
+  const key = pendingSlotKey;
+  pendingSlotKey = null;
+  showToast("取り込み中...");
+  await importSingleFile(file, key);
+  renderAll();
+  const def = APPS.find(a => a.key === key);
+  showToast(`「${def ? def.title : key}」を登録しました！`);
+}
+
+function confirmDeleteSlot(key) {
+  const def = APPS.find(a => a.key === key);
+  openConfirmModal(
+    "登録HTMLを削除しますか？",
+    `「${def ? def.title : key}」のHTMLファイルをポータルから削除します。（学習履歴・★チェックはブラウザに残ります）`,
+    async () => {
+      delete appData[key];
+      await idbDelete(key);
+      renderAll();
+      showToast("スロットから削除しました");
+    }
+  );
+}
+
+// ドラッグ＆ドロップ設定
+(function setupDropzone() {
+  const dz = document.getElementById("dropzone");
+  if (!dz) return;
+  ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, (e) => {
+    e.preventDefault(); e.stopPropagation(); dz.classList.add("dragover");
+  }));
+  ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, (e) => {
+    e.preventDefault(); e.stopPropagation(); dz.classList.remove("dragover");
+  }));
+  dz.addEventListener("drop", (e) => {
+    if (e.dataTransfer && e.dataTransfer.files) handleBulkFiles(e.dataTransfer.files);
+  });
+})();
+
+// =========================================================================
+// 6. 子HTMLへのブリッジスクリプト注入（通常モード＆全分野横断モード両対応）
+// =========================================================================
+function injectBridge(rawHtml, appKey, isCrossMode) {
+  const crossCss = `
+    <style id="portal-bridge-style">
+      body.portal-cross-mode header,
+      body.portal-cross-mode .quiz-status-card,
+      body.portal-cross-mode #bottom-bar-quiz,
+      body.portal-cross-mode .shortcut-hint { display: none !important; }
+      body.portal-cross-mode main { padding: 4px 2px 18px !important; max-width: 100% !important; }
+      body.portal-cross-mode .card { box-shadow: 0 1px 4px rgba(15,23,42,0.06); }
+    </style>
+  `;
+  const bridgeJs = `<script id="portal-bridge-script">
+    (function(){
+      var APP_KEY = ${JSON.stringify(appKey)};
+      var IS_CROSS = ${isCrossMode ? "true" : "false"};
+
+      function sendSync(){
+        try{
+          if(typeof store !== 'undefined'){
+            window.parent.postMessage({ type: 'PORTAL_SYNC', appKey: APP_KEY, storeSnapshot: store }, '*');
+          }
+        }catch(e){}
+      }
+
+      function sendHeight(){
+        if(!IS_CROSS) return;
+        try{
+          var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, 520);
+          window.parent.postMessage({ type: 'CROSS_HEIGHT', height: h }, '*');
+        }catch(e){}
+      }
+
+      function hookFunctions(){
+        if(IS_CROSS) document.body.classList.add('portal-cross-mode');
+
+        if(typeof saveStore === 'function' && !saveStore.__portalHooked){
+          var origSave = saveStore;
+          saveStore = function(){
+            var r = origSave.apply(this, arguments);
+            sendSync();
+            return r;
+          };
+          saveStore.__portalHooked = true;
+        }
+
+        if(typeof selectChoice === 'function' && !selectChoice.__portalHooked){
+          var origSel = selectChoice;
+          selectChoice = function(idx){
+            var wasAns = (typeof quiz !== 'undefined' && quiz.answered);
+            var r = origSel.apply(this, arguments);
+            if(IS_CROSS && !wasAns && typeof quiz !== 'undefined' && quiz.answered){
+              var q = quiz.queue[quiz.idx];
+              var chosen = quiz.currentChoices[idx];
+              var isCorrect = !!(chosen && chosen.isCorrect);
+              window.parent.postMessage({
+                type: 'CROSS_ANSWERED',
+                appKey: APP_KEY,
+                qId: q.id,
+                isCorrect: isCorrect,
+                question: q.question,
+                unit: q.unit || '',
+                topic: q.topic || '',
+                correctText: (q.choices && q.choices[q.answer]) ? q.choices[q.answer] : '',
+                expAlgo: q.expAlgo || ''
+              }, '*');
+              setTimeout(sendHeight, 60);
+              setTimeout(sendHeight, 260);
+            }
+            return r;
+          };
+          selectChoice.__portalHooked = true;
+        }
+
+        if(IS_CROSS && typeof ResizeObserver !== 'undefined'){
+          var ro = new ResizeObserver(function(){ sendHeight(); });
+          ro.observe(document.body);
+        }
+
+        document.addEventListener('keydown', function(e){
+          if(e.target && ['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+          if(IS_CROSS){
+            if(e.key === 'Enter' || e.key === ' '){
+              e.preventDefault(); e.stopImmediatePropagation();
+              window.parent.postMessage({ type: 'CROSS_KEY', key: 'NEXT' }, '*');
+            } else if(e.key === 's' || e.key === 'S'){
+              e.preventDefault(); e.stopImmediatePropagation();
+              window.parent.postMessage({ type: 'CROSS_KEY', key: 'STAR' }, '*');
+            } else if(e.key === 'Escape'){
+              e.preventDefault(); e.stopImmediatePropagation();
+              window.parent.postMessage({ type: 'CROSS_KEY', key: 'ESC' }, '*');
+            }
+          } else {
+            if(e.key === 'Escape' && (typeof quiz === 'undefined' || !quiz.active)){
+              e.preventDefault();
+              window.parent.postMessage({ type: 'PORTAL_CLOSE_RUNNER' }, '*');
+            }
+          }
+        }, true);
+
+        window.addEventListener('message', function(e){
+          var d = e.data || {};
+          if(d.type === 'START_MODE'){
+            if(typeof loadStore === 'function') loadStore();
+            if(typeof startQuizMode === 'function') startQuizMode(d.mode || 'star');
+          } else if(d.type === 'RUN_SINGLE_Q'){
+            if(typeof loadStore === 'function') loadStore();
+            if(typeof store !== 'undefined') store.shuffleC = !!d.shuffleC;
+            if(typeof QUESTIONS !== 'undefined' && typeof launchQuiz === 'function'){
+              var target = QUESTIONS.find(function(x){ return String(x.id) === String(d.qId); });
+              if(target){
+                launchQuiz([target]);
+                setTimeout(sendHeight, 60);
+                setTimeout(sendHeight, 260);
+              }
+            }
+          } else if(d.type === 'TOGGLE_STAR'){
+            if(typeof toggleStar === 'function') toggleStar();
+            sendSync();
+          } else if(d.type === 'KEY_CHOICE'){
+            if(typeof selectChoice === 'function') selectChoice(d.idx);
+          }
+        });
+
+        window.parent.postMessage({ type: 'PORTAL_READY', appKey: APP_KEY, isCross: IS_CROSS }, '*');
+        setTimeout(sendHeight, 80);
+      }
+
+      if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookFunctions);
+      else setTimeout(hookFunctions, 10);
+    })();
+  <\/script>`;
+
+  if (rawHtml.includes("</body>")) {
+    return rawHtml.replace("</body>", crossCss + bridgeJs + "</body>");
+  }
+  return rawHtml + crossCss + bridgeJs;
+}
+
+// =========================================================================
+// 7. 通常モード（各分野ホーム／分野別チェック演習）
+// =========================================================================
+function openAppRunner(appKey, autoMode) {
+  const rec = appData[appKey];
+  const def = APPS.find(a => a.key === appKey);
+  if (!rec || !def) {
+    showToast("先にこの分野のHTMLを取り込んでください");
+    return;
+  }
+  runnerState = { active: true, appKey: appKey, autoMode: autoMode || null };
+  document.getElementById("runner-title").textContent = def.title + (autoMode === "star" ? "（★チェック問題）" : "");
+  updateRunnerStarCount();
+  const iframe = document.getElementById("app-iframe");
+  iframe.srcdoc = injectBridge(rec.html, appKey, false);
+  document.getElementById("view-app-runner").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function updateRunnerStarCount() {
+  if (!runnerState.active || !runnerState.appKey) return;
+  const st = readAppStore(runnerState.appKey);
+  const cnt = Object.keys(st.stars || {}).filter(k => !!st.stars[k]).length;
+  document.getElementById("runner-star-cnt").textContent = cnt;
+}
+
+function closeAppRunner() {
+  runnerState = { active: false, appKey: null, autoMode: null };
+  document.getElementById("app-iframe").srcdoc = "";
+  document.getElementById("view-app-runner").classList.add("hidden");
+  document.body.style.overflow = "";
+  renderAll();
+}
+
+// =========================================================================
+// 8. 全分野横断チェック＆弱点演習モード
+// =========================================================================
+function collectCrossQueue(mode) {
+  const list = [];
+  APPS.forEach(a => {
+    if (!appData[a.key]) return;
+    const st = readAppStore(a.key);
+    const metaIds = (appData[a.key].meta || []).map(m => m.id);
+    const ids = metaIds.length > 0 ? metaIds : Array.from({ length: a.total }, (_, i) => i + 1);
+    ids.forEach(id => {
+      if (mode === "star" && st.stars && st.stars[id]) {
+        list.push({ appKey: a.key, qId: id });
+      } else if (mode === "wrong" && st.records && st.records[id] && st.records[id].status === "wrong") {
+        list.push({ appKey: a.key, qId: id });
+      }
+    });
+  });
+  return list;
+}
+
+function startCrossQuiz(mode) {
+  let queue = collectCrossQueue(mode);
+  if (queue.length === 0) {
+    showToast(mode === "star" ? "チェック済みの問題がありません" : "誤答の問題がありません");
+    return;
+  }
+  if (portalSettings.shuffleQ) queue = shuffle(queue);
+  const label = mode === "star" ? "⭐ 全分野横断 チェック問題演習" : "🔥 全分野横断 誤答特訓";
+  launchCrossQueue(queue, label);
+}
+
+function startSingleCrossQuestion(appKey, qId) {
+  if (!appData[appKey]) { showToast("この分野のHTMLが未登録です"); return; }
+  launchCrossQueue([{ appKey, qId }], "⭐ チェック問題 ピンポイント演習");
+}
+
+function startFilteredCrossQuiz() {
+  if (filteredManagerItems.length === 0) return;
+  let queue = filteredManagerItems.map(x => ({ appKey: x.appKey, qId: x.id }));
+  if (portalSettings.shuffleQ) queue = shuffle(queue);
+  launchCrossQueue(queue, "⭐ 絞り込み問題 連続演習");
+}
+
+function launchCrossQueue(queue, label) {
+  crossState = {
+    active: true,
+    queue: queue.slice(),
+    idx: 0,
+    answered: false,
+    loadedAppKey: null,
+    results: [],
+    modeLabel: label || "全分野横断演習"
+  };
+  document.getElementById("cq-title").textContent = crossState.modeLabel;
+  document.getElementById("cross-frame-wrap").classList.remove("hidden");
+  document.getElementById("view-cross-result").classList.add("hidden");
+  document.getElementById("cross-bottom-bar").classList.remove("hidden");
+  document.getElementById("view-cross-quiz").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  loadCrossQuestion();
+}
+
+function loadCrossQuestion() {
+  const item = crossState.queue[crossState.idx];
+  const def = APPS.find(a => a.key === item.appKey);
+  const rec = appData[item.appKey];
+  crossState.answered = false;
+
+  const badge = document.getElementById("cq-app-badge");
+  badge.textContent = def ? def.badge : item.appKey;
+  badge.style.background = def ? def.color : "#2563eb";
+  document.getElementById("cq-qid").textContent = "Q" + String(item.qId).padStart(2, "0");
+  document.getElementById("cq-counter").textContent = `第 ${crossState.idx + 1} / ${crossState.queue.length} 問`;
+  document.getElementById("cq-prog-fill").style.width = `${(crossState.idx / crossState.queue.length) * 100}%`;
+
+  updateCrossStarBtn();
+  const nextBtn = document.getElementById("cb-next");
+  nextBtn.disabled = true;
+  nextBtn.classList.remove("ready");
+  nextBtn.textContent = "選択肢を選んでください";
+
+  document.getElementById("cross-scroll-area").scrollTop = 0;
+
+  const iframe = document.getElementById("cross-iframe");
+  if (crossState.loadedAppKey === item.appKey) {
+    try {
+      iframe.contentWindow.postMessage({
+        type: "RUN_SINGLE_Q",
+        qId: item.qId,
+        shuffleC: portalSettings.shuffleC
+      }, "*");
+    } catch (e) {
+      crossState.loadedAppKey = item.appKey;
+      iframe.srcdoc = injectBridge(rec.html, item.appKey, true);
+    }
+  } else {
+    crossState.loadedAppKey = item.appKey;
+    iframe.style.height = "560px";
+    iframe.srcdoc = injectBridge(rec.html, item.appKey, true);
+  }
+}
+
+function updateCrossStarBtn() {
+  if (!crossState.active || crossState.idx >= crossState.queue.length) return;
+  const item = crossState.queue[crossState.idx];
+  const st = readAppStore(item.appKey);
+  const on = !!(st.stars && st.stars[item.qId]);
+  const btn = document.getElementById("cb-star");
+  btn.classList.toggle("on", on);
+  btn.textContent = on ? "★ チェックON (S)" : "☆ チェックOFF (S)";
+}
+
+function toggleCrossStar() {
+  if (!crossState.active || crossState.idx >= crossState.queue.length) return;
+  const iframe = document.getElementById("cross-iframe");
+  try {
+    iframe.contentWindow.postMessage({ type: "TOGGLE_STAR" }, "*");
+  } catch (e) {}
+  // 念のため直後にボタン更新
+  setTimeout(updateCrossStarBtn, 60);
+}
+
+function nextCrossQuestion() {
+  if (!crossState.answered) return;
+  if (crossState.idx < crossState.queue.length - 1) {
+    crossState.idx++;
+    loadCrossQuestion();
+  } else {
+    showCrossResult();
+  }
+}
+
+function showCrossResult() {
+  const total = crossState.results.length;
+  const correct = crossState.results.filter(r => r.isCorrect).length;
+  const rate = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+  document.getElementById("cq-prog-fill").style.width = "100%";
+  document.getElementById("cr-correct").textContent = correct;
+  document.getElementById("cr-total").textContent = total;
+  document.getElementById("cr-rate").textContent = rate + "%";
+
+  // 分野別内訳
+  const byApp = {};
+  crossState.results.forEach(r => {
+    if (!byApp[r.appKey]) byApp[r.appKey] = { c: 0, t: 0 };
+    byApp[r.appKey].t++;
+    if (r.isCorrect) byApp[r.appKey].c++;
+  });
+  document.getElementById("cr-breakdown").innerHTML = APPS.filter(a => byApp[a.key]).map(a => {
+    const b = byApp[a.key];
+    return `<span class="chip"><span class="chip-dot" style="background:${a.color};"></span>${a.badge}: ${b.c}/${b.t}</span>`;
+  }).join("");
+
+  const wrongs = crossState.results.filter(r => !r.isCorrect);
+  const actWrap = document.getElementById("cr-actions");
+  const retryBtn = document.getElementById("btn-cr-retry");
+  const wrongCard = document.getElementById("cr-wrong-card");
+  if (wrongs.length > 0) {
+    actWrap.classList.add("has-wrong");
+    retryBtn.classList.remove("hidden");
+    wrongCard.classList.remove("hidden");
+    document.getElementById("cr-wrong-list").innerHTML = wrongs.map(w => {
+      const def = APPS.find(a => a.key === w.appKey);
+      return `
+        <div class="wrong-item">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:5px;">
+            <span class="app-badge" style="background:${def ? def.color : '#475569'};padding:2px 8px;font-size:10.5px;">${def ? def.badge : w.appKey}</span>
+            <span style="font-size:11.5px;font-weight:800;color:#475569;">${esc(w.topic)}</span>
+            <span style="font-size:11px;font-family:ui-monospace,monospace;color:#64748b;">Q${String(w.qId).padStart(2, "0")}</span>
+          </div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:6px;">${esc(w.question)}</div>
+          <div style="font-size:13px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:8px 11px;border-radius:8px;margin-bottom:6px;">
+            <strong>正解：</strong>${esc(w.correctText)}
+          </div>
+          <div style="font-size:13px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e293b;padding:8px 11px;border-radius:8px;">
+            <strong>① アルゴリズム：</strong>${esc(w.expAlgo)}
+          </div>
+        </div>
+      `;
+    }).join("");
+  } else {
+    actWrap.classList.remove("has-wrong");
+    retryBtn.classList.add("hidden");
+    wrongCard.classList.add("hidden");
+  }
+
+  document.getElementById("cross-frame-wrap").classList.add("hidden");
+  document.getElementById("cross-bottom-bar").classList.add("hidden");
+  document.getElementById("view-cross-result").classList.remove("hidden");
+  document.getElementById("cross-scroll-area").scrollTop = 0;
+}
+
+function retryCrossWrong() {
+  const wrongQueue = crossState.results.filter(r => !r.isCorrect).map(r => ({ appKey: r.appKey, qId: r.qId }));
+  if (wrongQueue.length > 0) {
+    launchCrossQueue(wrongQueue, "🔥 横断演習 誤答即リベンジ");
+  }
+}
+
+function closeCrossQuiz() {
+  crossState.active = false;
+  crossState.loadedAppKey = null;
+  document.getElementById("cross-iframe").srcdoc = "";
+  document.getElementById("view-cross-quiz").classList.add("hidden");
+  document.body.style.overflow = "";
+  renderAll();
+}
+
+// =========================================================================
+// 9. 親子 postMessage 受信＆キーボードショートカット
+// =========================================================================
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || typeof d !== "object") return;
+
+  if (d.type === "PORTAL_READY") {
+    if (d.isCross && crossState.active) {
+      const item = crossState.queue[crossState.idx];
+      if (item && item.appKey === d.appKey) {
+        const iframe = document.getElementById("cross-iframe");
+        iframe.contentWindow.postMessage({
+          type: "RUN_SINGLE_Q",
+          qId: item.qId,
+          shuffleC: portalSettings.shuffleC
+        }, "*");
+      }
+    } else if (!d.isCross && runnerState.active && runnerState.autoMode) {
+      const mode = runnerState.autoMode;
+      runnerState.autoMode = null;
+      const iframe = document.getElementById("app-iframe");
+      iframe.contentWindow.postMessage({ type: "START_MODE", mode: mode }, "*");
+    }
+  } else if (d.type === "PORTAL_SYNC") {
+    if (runnerState.active) updateRunnerStarCount();
+    if (crossState.active) updateCrossStarBtn();
+    renderAll();
+  } else if (d.type === "PORTAL_CLOSE_RUNNER") {
+    if (runnerState.active) closeAppRunner();
+  } else if (d.type === "CROSS_HEIGHT") {
+    if (crossState.active && d.height) {
+      document.getElementById("cross-iframe").style.height = Math.max(520, d.height + 24) + "px";
+    }
+  } else if (d.type === "CROSS_ANSWERED") {
+    if (!crossState.active) return;
+    crossState.answered = true;
+    crossState.results.push({
+      appKey: d.appKey, qId: d.qId, isCorrect: d.isCorrect,
+      question: d.question, unit: d.unit, topic: d.topic,
+      correctText: d.correctText, expAlgo: d.expAlgo
+    });
+    document.getElementById("cq-prog-fill").style.width = `${((crossState.idx + 1) / crossState.queue.length) * 100}%`;
+    const nextBtn = document.getElementById("cb-next");
+    nextBtn.disabled = false;
+    nextBtn.classList.add("ready");
+    nextBtn.textContent = crossState.idx === crossState.queue.length - 1 ? "結果を見る →" : "次の問題へ (Enter) →";
+  } else if (d.type === "CROSS_KEY") {
+    if (!crossState.active) return;
+    if (d.key === "NEXT" && crossState.answered) nextCrossQuestion();
+    else if (d.key === "STAR") toggleCrossStar();
+    else if (d.key === "ESC") closeCrossQuiz();
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (!crossState.active) return;
+  if (!document.getElementById("view-cross-result").classList.contains("hidden")) {
+    if (e.key === "Escape") { e.preventDefault(); closeCrossQuiz(); }
+    return;
+  }
+  if (e.key === "Escape") { e.preventDefault(); closeCrossQuiz(); return; }
+  if (e.key === "s" || e.key === "S") { e.preventDefault(); toggleCrossStar(); return; }
+  if (!crossState.answered && ["1", "2", "3", "4"].includes(e.key)) {
+    e.preventDefault();
+    try {
+      document.getElementById("cross-iframe").contentWindow.postMessage({ type: "KEY_CHOICE", idx: parseInt(e.key, 10) - 1 }, "*");
+    } catch (err) {}
+  } else if (crossState.answered && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    nextCrossQuestion();
+  }
+});
+
+// =========================================================================
+// 10. UI レンダリング（ホーム・チェック管理・取り込み管理）
+// =========================================================================
+function switchTab(tabId) {
+  ["tab-home", "tab-stars", "tab-manage"].forEach(id => {
+    document.getElementById(id).classList.toggle("hidden", id !== tabId);
+    document.getElementById("nav-" + id).classList.toggle("active", id === tabId);
+  });
+  if (tabId === "tab-home") renderHome();
+  if (tabId === "tab-stars") renderStarManager();
+  if (tabId === "tab-manage") renderManageTab();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderAll() {
+  renderHome();
+  renderStarManager();
+  renderManageTab();
+}
+
+function renderHome() {
+  let totCorrect = 0, totWrong = 0, totStar = 0, totDone = 0;
+  let crossStarLoaded = 0, crossWrongLoaded = 0;
+  const starChips = [];
+
+  const cardsHtml = APPS.map(a => {
+    const st = readAppStore(a.key);
+    const loaded = !!appData[a.key];
+    let c = 0, w = 0, s = 0;
+    Object.values(st.records || {}).forEach(r => {
+      if (r && r.status === "correct") c++;
+      else if (r && r.status === "wrong") w++;
+    });
+    Object.keys(st.stars || {}).forEach(k => { if (st.stars[k]) s++; });
+
+    totCorrect += c; totWrong += w; totStar += s; totDone += (c + w);
+    if (loaded) {
+      crossStarLoaded += s;
+      crossWrongLoaded += w;
+      if (s > 0) {
+        starChips.push(`<span class="chip"><span class="chip-dot" style="background:${a.color};"></span>${a.badge} ★${s}</span>`);
+      }
+    }
+
+    const pct = Math.round((c / a.total) * 100);
+    const acc = (c + w) > 0 ? Math.round((c / (c + w)) * 100) : 0;
+
+    return `
+      <div class="app-card ${loaded ? 'loaded' : 'unloaded'}">
+        <div>
+          <div class="app-card-top">
+            <span class="app-badge" style="background:${a.color};">${a.badge}（${a.total}問）</span>
+            <span class="app-status-tag ${loaded ? 'tag-ok' : 'tag-empty'}">${loaded ? '✓ 登録済' : '未登録'}</span>
+          </div>
+          <div class="app-title">${esc(a.title)}</div>
+          <div class="app-sub">${esc(a.sub)}</div>
+        </div>
+        <div>
+          <div class="prog-bar-bg" style="margin-bottom:6px;"><div class="prog-bar-fill" style="width:${pct}%;background:${a.color};"></div></div>
+          <div class="app-metrics" style="margin-bottom:10px;">
+            <span>習得 ${c}/${a.total}（正答率 ${acc}%）</span>
+            <span style="color:#d97706;">★ ${s} / <span style="color:#e11d48;">× ${w}</span></span>
+          </div>
+          ${loaded ? `
+            <div class="app-actions">
+              <button class="btn-open-home" onclick="openAppRunner('${a.key}', null)">🏠 この分野のホームを開く</button>
+              <button class="btn-open-star" onclick="openAppRunner('${a.key}', 'star')" ${s === 0 ? 'disabled' : ''}>★ チェック (${s})</button>
+            </div>
+          ` : `
+            <button class="btn-pick-slot" onclick="triggerSlotUpload('${a.key}')">📥 この分野のHTMLを選択して登録</button>
+          `}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const grandTotal = 292;
+  const masterRate = Math.round((totCorrect / grandTotal) * 100);
+  const grandAcc = totDone > 0 ? Math.round((totCorrect / totDone) * 100) : 0;
+
+  document.getElementById("hdr-done").textContent = totCorrect;
+  document.getElementById("hdr-acc").textContent = grandAcc + "%";
+  document.getElementById("hdr-star").textContent = totStar;
+  document.getElementById("dash-rate").textContent = masterRate + "%";
+  document.getElementById("dash-bar").style.width = masterRate + "%";
+  document.getElementById("st-correct").textContent = totCorrect;
+  document.getElementById("st-wrong").textContent = totWrong;
+  document.getElementById("st-unans").textContent = Math.max(0, grandTotal - totDone);
+  document.getElementById("st-star").textContent = totStar;
+
+  document.getElementById("cross-star-cnt").textContent = crossStarLoaded;
+  document.getElementById("cross-wrong-cnt").textContent = crossWrongLoaded;
+  document.getElementById("btn-cross-star").disabled = crossStarLoaded === 0;
+  document.getElementById("btn-cross-wrong").disabled = crossWrongLoaded === 0;
+  document.getElementById("cross-star-sub").textContent = crossStarLoaded > 0
+    ? "登録済み全分野の★チェック問題をシームレスに連続演習"
+    : "各分野で「★ 要復習」にチェックを入れるとここから一気に解けます";
+  document.getElementById("cross-star-chips").innerHTML = starChips.join("");
+
+  document.getElementById("app-grid").innerHTML = cardsHtml;
+}
+
+function populateFilterOptions() {
+  const sel = document.getElementById("f-app");
+  if (sel.options.length > 1) return;
+  APPS.forEach(a => {
+    const opt = document.createElement("option");
+    opt.value = a.key;
+    opt.textContent = `${a.badge}：${a.title}`;
+    sel.appendChild(opt);
+  });
+}
+
+function toggleStarFromPortal(appKey, qId) {
+  const st = readAppStore(appKey);
+  if (st.stars[qId]) delete st.stars[qId];
+  else st.stars[qId] = true;
+  writeAppStore(appKey, st);
+  renderAll();
+}
+
+function renderStarManager() {
+  populateFilterOptions();
+  const fApp = document.getElementById("f-app").value;
+  const fMode = document.getElementById("f-mode").value;
+  const kw = document.getElementById("f-kw").value.trim().toLowerCase();
+
+  const items = [];
+  APPS.forEach(a => {
+    if (fApp !== "all" && a.key !== fApp) return;
+    const rec = appData[a.key];
+    if (!rec || !Array.isArray(rec.meta)) return;
+    const st = readAppStore(a.key);
+    rec.meta.forEach(q => {
+      const isStar = !!(st.stars && st.stars[q.id]);
+      const r = st.records && st.records[q.id];
+      const status = !r ? "unanswered" : r.status;
+      if (fMode === "star" && !isStar) return;
+      if (fMode === "wrong" && status !== "wrong") return;
+      if (kw) {
+        const hay = `${a.title} ${a.badge} ${q.unit} ${q.topic} ${q.question} ${q.answerText}`.toLowerCase();
+        if (!hay.includes(kw)) return;
+      }
+      items.push({ appKey: a.key, app: a, id: q.id, unit: q.unit, topic: q.topic, question: q.question, isStar, status });
+    });
+  });
+
+  filteredManagerItems = items;
+  document.getElementById("star-mgr-count").textContent = `表示件数：${items.length} 問`;
+  const runBtn = document.getElementById("btn-run-filtered");
+  runBtn.disabled = items.length === 0;
+  runBtn.textContent = `▶ 表示中の問題（${items.length}問）を連続演習`;
+
+  const listEl = document.getElementById("star-mgr-list");
+  if (items.length === 0) {
+    const loadedCnt = APPS.filter(a => !!appData[a.key]).length;
+    listEl.innerHTML = `<div style="padding:28px;text-align:center;color:#64748b;font-size:13.5px;">${
+      loadedCnt === 0
+        ? "まだ分野HTMLが取り込まれていません。「📦 取り込み・書き出し」タブから8本のHTMLを追加してください。"
+        : "条件に一致する問題はありません。"
+    }</div>`;
+    return;
+  }
+
+  listEl.innerHTML = items.map(it => {
+    const stTag = it.status === "correct"
+      ? `<span class="app-status-tag tag-ok">○ 正解済</span>`
+      : it.status === "wrong"
+      ? `<span class="app-status-tag" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3;">× 誤答</span>`
+      : `<span class="app-status-tag tag-empty">未回答</span>`;
+    return `
+      <div class="q-list-item">
+        <div class="q-list-top">
+          <div class="q-list-badges">
+            <span class="app-badge" style="background:${it.app.color};padding:2px 8px;font-size:10.5px;">${it.app.badge}</span>
+            <span style="font-family:ui-monospace,monospace;font-size:12px;font-weight:800;color:#64748b;">Q${String(it.id).padStart(2, "0")}</span>
+            <span style="font-size:11.5px;font-weight:800;color:#334155;">${esc(it.topic)}</span>
+            ${stTag}
+          </div>
+          <div class="q-list-actions">
+            <button class="btn-sm btn-sm-star ${it.isStar ? 'on' : ''}" onclick="toggleStarFromPortal('${it.appKey}', ${it.id})">
+              ${it.isStar ? '★ チェックON' : '☆ チェック'}
+            </button>
+            <button class="btn-sm btn-sm-solve" onclick="startSingleCrossQuestion('${it.appKey}', ${it.id})">
+              この1問を解く →
+            </button>
+          </div>
+        </div>
+        <div class="q-list-text">${esc(it.question)}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderManageTab() {
+  const loadedCnt = APPS.filter(a => !!appData[a.key]).length;
+  document.getElementById("export-loaded-cnt").textContent = loadedCnt;
+  document.getElementById("btn-export-bundle").disabled = loadedCnt === 0;
+
+  document.getElementById("slot-manage-list").innerHTML = APPS.map(a => {
+    const rec = appData[a.key];
+    const kb = rec ? Math.round((rec.size || rec.html.length) / 1024) + " KB" : "";
+    const metaCnt = rec && rec.meta ? rec.meta.length : 0;
+    return `
+      <div class="slot-row">
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="app-badge" style="background:${a.color};padding:2px 8px;font-size:10.5px;">${a.badge}</span>
+            <strong style="font-size:14px;">${esc(a.title)}</strong>
+            <span class="app-status-tag ${rec ? 'tag-ok' : 'tag-empty'}">${rec ? `登録済 (${metaCnt}問抽出 / ${kb})` : '未登録'}</span>
+          </div>
+          ${rec ? `<div style="font-size:11.5px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(rec.fileName)}</div>` : ""}
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button class="btn-sm btn-sm-neutral" onclick="triggerSlotUpload('${a.key}')">${rec ? '差し替え' : '選択'}</button>
+          ${rec ? `<button class="btn-sm btn-sm-danger" onclick="confirmDeleteSlot('${a.key}')">削除</button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// =========================================================================
+// 11. 8本同梱 1ファイルHTML書き出し & 進捗JSONバックアップ
+// =========================================================================
+function exportBundledHtml() {
+  const loadedKeys = APPS.map(a => a.key).filter(k => !!appData[k]);
+  if (loadedKeys.length === 0) {
+    showToast("先にHTMLファイルを1つ以上取り込んでください");
+    return;
+  }
+  showToast("1ファイル版HTMLを生成中...");
+  try {
+    const payload = {};
+    loadedKeys.forEach(k => {
+      const r = appData[k];
+      payload[k] = {
+        fileName: r.fileName,
+        size: r.size,
+        updatedAt: r.updatedAt,
+        meta: r.meta || [],
+        htmlB64: utf8ToBase64(r.html)
+      };
+    });
+
+    // クリーンな元テンプレートをベースに置換マーカー部分だけを差し替え（二重埋め込み防止）
+    const baseHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const startMark = "<!-- EMBEDDED_APPS_START -->";
+    const endMark = "<!-- EMBEDDED_APPS_END -->";
+    const sIdx = baseHtml.indexOf(startMark);
+    const eIdx = baseHtml.indexOf(endMark);
+    if (sIdx === -1 || eIdx === -1) throw new Error("marker missing");
+
+    const embedBlock = startMark + "\n<script id=\"embedded-apps-script\">\nwindow.__EMBEDDED_APPS__ = " +
+      JSON.stringify(payload) + ";\n<\/script>\n" + endMark;
+
+    // 実行中のUI状態（hidden解除や描画済みDOM）が残らないように、埋め込み後のHTMLをそのままダウンロード
+    const finalHtml = baseHtml.slice(0, sIdx) + embedBlock + baseHtml.slice(eIdx + endMark.length);
+    const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "geo_kyote_portal_all8_index.html";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast(`全${loadedKeys.length}分野同梱のHTMLを書き出しました！`);
+  } catch (err) {
+    showToast("書き出し中にエラーが発生しました");
+  }
+}
+
+function exportProgressJson() {
+  try {
+    const data = { version: 1, exportedAt: new Date().toISOString(), stores: {} };
+    APPS.forEach(a => { data.stores[a.storageKey] = readAppStore(a.key); });
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "geo_kyote_progress_backup.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast("進捗・★チェックのバックアップを書き出しました");
+  } catch (e) {
+    showToast("バックアップ書き出しに失敗しました");
+  }
+}
+
+async function importProgressJson(fileList) {
+  const file = fileList && fileList[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    const stores = parsed && parsed.stores;
+    if (!stores || typeof stores !== "object") throw new Error("invalid");
+    let cnt = 0;
+    APPS.forEach(a => {
+      if (stores[a.storageKey]) {
+        writeAppStore(a.key, stores[a.storageKey]);
+        cnt++;
+      }
+    });
+    renderAll();
+    showToast(`${cnt}分野の進捗・★チェックを復元しました！`);
+  } catch (e) {
+    showToast("JSONの読み込みに失敗しました");
+  }
+}
+
+// =========================================================================
+// 12. 起動初期化（IndexedDB ＋ 同梱Base64の自動展開）
+// =========================================================================
+async function initPortal() {
+  loadPortalSettings();
+
+  // 1. IndexedDBから読み込み
+  const saved = await idbGetAll();
+  saved.forEach(rec => {
+    if (rec && rec.key && rec.html) appData[rec.key] = rec;
+  });
+
+  // 2. 同梱Base64があれば、未登録スロットへ自動展開
+  if (window.__EMBEDDED_APPS__ && typeof window.__EMBEDDED_APPS__ === "object") {
+    for (const a of APPS) {
+      const emb = window.__EMBEDDED_APPS__[a.key];
+      if (emb && emb.htmlB64 && !appData[a.key]) {
+        try {
+          const html = base64ToUtf8(emb.htmlB64);
+          const rec = {
+            key: a.key,
+            html: html,
+            fileName: emb.fileName || (a.key + ".html"),
+            size: emb.size || html.length,
+            updatedAt: emb.updatedAt || Date.now(),
+            meta: emb.meta || []
+          };
+          appData[a.key] = rec;
+          await idbPut(rec);
+        } catch (e) {}
+      }
+    }
+  }
+
+  renderAll();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initPortal);
+} else {
+  initPortal();
+}
+</script>
+</body>
+</html>
