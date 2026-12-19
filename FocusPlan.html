@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FocusPlan — 勉強計画 & 思考整理</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0A0C10;
+      --bg-surface: #12151C;
+      --bg-surface-hover: #181C26;
+      --bg-elevated: #1A1F2B;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent-cyan: #38BDF8;
+      --accent-emerald: #10B981;
+      --input-bg: #0D1017;
+      --ring-track: rgba(255, 255, 255, 0.07);
+      --shadow-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-surface-hover: #F1F5F9;
+      --bg-elevated: #F1F5F9;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-cyan: #0284C7;
+      --accent-emerald: #059669;
+      --input-bg: #F8FAFC;
+      --ring-track: rgba(15, 23, 42, 0.08);
+      --shadow-modal: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .surface-card-interactive:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-surface-hover);
+    }
+
+    .input-base {
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-base:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-cyan);
+      color: #06121A;
+      font-weight: 600;
+      border-radius: 10px;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    html[data-theme="light"] .btn-primary {
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      background-color: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: 10px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background-color: var(--bg-surface-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Progress bar animation */
+    .progress-fill {
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    /* Check animation */
+    @keyframes checkPop {
+      0% { transform: scale(0.82); }
+      55% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .check-pop {
+      animation: checkPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Toast animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-enter {
+      animation: toastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Safe area bottom padding for mobile tab bar */
+    .pb-safe-nav {
+      padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) {
+      .pb-safe-nav {
+        padding-bottom: 2.5rem;
+      }
+    }
+
+    /* Hide scrollbar for horizontal scroll strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30">
+
+  <!-- App Shell -->
+  <div class="flex min-h-screen">
+
+    <!-- Desktop / Tablet Landscape Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-60 md:fixed md:inset-y-0 z-30 border-r" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+      <div class="flex items-center justify-between px-5 h-16 border-b" style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3);">
+            <svg class="w-4 h-4" style="color: var(--accent-cyan);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+          </div>
+          <span class="font-semibold tracking-tight text-sm">FocusPlan</span>
+        </div>
+        <button id="themeToggleDesktop" class="p-2 rounded-lg btn-ghost border-0" title="テーマ切替" aria-label="テーマ切替"></button>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 space-y-1" id="desktopNav">
+        <!-- Populated by JS -->
+      </nav>
+
+      <div class="p-4 border-t" style="border-color: var(--border-subtle);">
+        <div class="text-xs mb-1.5 flex items-center justify-between" style="color: var(--text-muted);">
+          <span>全体進捗</span>
+          <span id="sidebarOverallPct" class="tabular-nums font-medium" style="color: var(--text-primary);">0%</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--ring-track);">
+          <div id="sidebarOverallBar" class="h-full rounded-full progress-fill" style="width: 0%; background-color: var(--accent-emerald);"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Header -->
+    <header class="md:hidden fixed top-0 inset-x-0 h-14 z-30 flex items-center justify-between px-4 border-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-base) 88%, transparent); border-color: var(--border-subtle);">
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded-md flex items-center justify-center" style="background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3);">
+          <svg class="w-3.5 h-3.5" style="color: var(--accent-cyan);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+        </div>
+        <span class="font-semibold tracking-tight text-sm">FocusPlan</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="mobileTodayLabel" class="text-xs tabular-nums" style="color: var(--text-muted);"></span>
+        <button id="themeToggleMobile" class="p-2 rounded-lg btn-ghost border-0" title="テーマ切替" aria-label="テーマ切替"></button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 md:pl-60 pt-16 md:pt-0 pb-safe-nav min-w-0">
+      <div id="appContent" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-8">
+        <!-- Active view rendered here -->
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav id="mobileNav" class="md:hidden fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md flex items-center justify-around px-2 pt-1.5" style="background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent); border-color: var(--border-subtle); padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));">
+      <!-- Populated by JS -->
+    </nav>
+  </div>
+
+  <!-- Modal Backdrop & Container -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background-color: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px);">
+    <div id="modalBox" class="w-full max-w-lg rounded-2xl border overflow-hidden max-h-[90vh] flex flex-col" style="background-color: var(--bg-surface); border-color: var(--border-strong); box-shadow: var(--shadow-modal);">
+      <div class="flex items-center justify-between px-5 py-4 border-b" style="border-color: var(--border-subtle);">
+        <h3 id="modalTitle" class="font-semibold text-base tracking-tight"></h3>
+        <button id="modalCloseBtn" class="p-1.5 rounded-lg btn-ghost border-0" aria-label="閉じる">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input type="file" id="jsonImportInput" accept="application/json" class="hidden" />
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // CONSTANTS & COLOR PALETTE
+      // =========================================================================
+      const STORAGE_KEY = 'focusplan_v1_state';
+
+      const PHASE_COLORS = {
+        cyan:    { name: 'シアン',       hex: '#38BDF8', bg: 'rgba(56, 189, 248, 0.13)', border: 'rgba(56, 189, 248, 0.35)' },
+        indigo:  { name: 'インディゴ',   hex: '#818CF8', bg: 'rgba(129, 140, 248, 0.13)', border: 'rgba(129, 140, 248, 0.35)' },
+        violet:  { name: 'バイオレット', hex: '#A78BFA', bg: 'rgba(167, 139, 250, 0.13)', border: 'rgba(167, 139, 250, 0.35)' },
+        emerald: { name: 'エメラルド',   hex: '#10B981', bg: 'rgba(16, 185, 129, 0.13)',  border: 'rgba(16, 185, 129, 0.35)' },
+        amber:   { name: 'アンバー',     hex: '#F59E0B', bg: 'rgba(245, 158, 11, 0.13)',  border: 'rgba(245, 158, 11, 0.35)' },
+        rose:    { name: 'ローズ',       hex: '#FB7185', bg: 'rgba(251, 113, 133, 0.13)', border: 'rgba(251, 113, 133, 0.35)' }
+      };
+
+      const MIND_CATEGORIES = [
+        { id: 'all',      label: 'すべて' },
+        { id: 'weakness', label: '課題・弱点' },
+        { id: 'strategy', label: '戦略・作戦' },
+        { id: 'rule',     label: 'ミス防止ルール' },
+        { id: 'memo',     label: 'モヤモヤ・メモ' }
+      ];
+
+      const DEFAULT_SUBJECTS = ['英語', '数学', '物理', '化学', '国語', '地理', '情報', 'その他'];
+
+      const PRIORITY_META = {
+        high:   { label: '高', color: '#FB7185', bg: 'rgba(251, 113, 133, 0.12)' },
+        medium: { label: '中', color: '#F59E0B', bg: 'rgba(245, 158, 11, 0.12)' },
+        low:    { label: '低', color: '#94A3B8', bg: 'rgba(148, 163, 184, 0.12)' }
+      };
+
+      const NAV_ITEMS = [
+        {
+          id: 'home',
+          label: 'Home',
+          sub: 'ダッシュボード',
+          icon: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>'
+        },
+        {
+          id: 'phases',
+          label: 'Phases',
+          sub: '計画 & To-Do',
+          icon: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"></rect><path d="M9 12h12"></path><path d="M9 18h12"></path><circle cx="5" cy="12" r="1"></circle><circle cx="5" cy="18" r="1"></circle></svg>'
+        },
+        {
+          id: 'mind',
+          label: 'Mind',
+          sub: '頭の中の整理',
+          icon: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"></path></svg>'
+        },
+        {
+          id: 'progress',
+          label: 'Progress',
+          sub: '進捗 & 設定',
+          icon: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>'
+        }
+      ];
+
+      // =========================================================================
+      // DEFAULT PRESET DATA
+      // =========================================================================
+      function createDefaultState() {
+        return {
+          theme: 'dark',
+          subjects: [...DEFAULT_SUBJECTS],
+          exams: [
+            { id: 'exam_1', name: '共通テスト', date: '2027-01-16' },
+            { id: 'exam_2', name: '二次試験',   date: '2027-02-25' }
+          ],
+          phases: [
+            {
+              id: 'phase_1',
+              name: 'Phase 1：共テ基礎・穴潰し期',
+              startDate: '2026-12-19',
+              endDate: '2026-12-31',
+              goal: '暗記系と弱点単元を最優先で固める',
+              color: 'cyan'
+            },
+            {
+              id: 'phase_2',
+              name: 'Phase 2：共テ直前・実戦仕上げ期',
+              startDate: '2027-01-01',
+              endDate: '2027-01-15',
+              goal: '予想問題パック演習と時間配分・検算の固定',
+              color: 'indigo'
+            },
+            {
+              id: 'phase_3',
+              name: 'Phase 3：二次シフト・弱点集中期',
+              startDate: '2027-01-18',
+              endDate: '2027-02-10',
+              goal: '自由英作・電磁気・理論計算を集中的に引き上げる',
+              color: 'violet'
+            },
+            {
+              id: 'phase_4',
+              name: 'Phase 4：過去問・最終調整期',
+              startDate: '2027-02-11',
+              endDate: '2027-02-24',
+              goal: '本番形式の記述精度と時間管理を仕上げる',
+              color: 'emerald'
+            }
+          ],
+          tasks: [
+            {
+              id: 'task_1',
+              phaseId: 'phase_1',
+              title: '地理 統計・系統地理の弱点まとめノート総復習',
+              subject: '地理',
+              priority: 'high',
+              type: 'check',
+              completed: false,
+              current: 0,
+              target: 1,
+              unit: ''
+            },
+            {
+              id: 'task_2',
+              phaseId: 'phase_1',
+              title: '情報Ⅰ 共テ形式・プログラミング演習',
+              subject: '情報',
+              priority: 'medium',
+              type: 'counter',
+              completed: false,
+              current: 3,
+              target: 8,
+              unit: '回'
+            },
+            {
+              id: 'task_3',
+              phaseId: 'phase_2',
+              title: '予想問題パック（緑パック等）全科目通し演習',
+              subject: 'その他',
+              priority: 'high',
+              type: 'counter',
+              completed: false,
+              current: 1,
+              target: 3,
+              unit: 'セット'
+            },
+            {
+              id: 'task_4',
+              phaseId: 'phase_2',
+              title: '英語リスニング 1回読み後半の集中維持トレーニング',
+              subject: '英語',
+              priority: 'medium',
+              type: 'check',
+              completed: false,
+              current: 0,
+              target: 1,
+              unit: ''
+            },
+            {
+              id: 'task_5',
+              phaseId: 'phase_3',
+              title: '自由英作文 減点されない定型フレーズ＆添削演習',
+              subject: '英語',
+              priority: 'high',
+              type: 'counter',
+              completed: false,
+              current: 0,
+              target: 15,
+              unit: '題'
+            },
+            {
+              id: 'task_6',
+              phaseId: 'phase_3',
+              title: '物理・電磁気（回路・電磁誘導）重要問題集の解き直し',
+              subject: '物理',
+              priority: 'high',
+              type: 'counter',
+              completed: false,
+              current: 4,
+              target: 20,
+              unit: '問'
+            },
+            {
+              id: 'task_7',
+              phaseId: 'phase_4',
+              title: '志望校 過去問演習（英数物化・本番時間計測）',
+              subject: '数学',
+              priority: 'high',
+              type: 'counter',
+              completed: false,
+              current: 0,
+              target: 5,
+              unit: '年分'
+            }
+          ],
+          minds: [
+            {
+              id: 'mind_1',
+              category: 'rule',
+              content: '【鉄則】問題文の「有効数字・係数指定・単位」は必ず四角で囲む。展開と運動方程式の符号は立式直後に1秒だけ見直す。',
+              pinned: true,
+              convertedTaskId: null,
+              createdAt: '2026-12-19'
+            },
+            {
+              id: 'mind_2',
+              category: 'weakness',
+              content: '化学の2種弱酸混合の電離平衡と、溶解度積の計算パターンがまだ曖昧。共テ後に最優先で潰す。',
+              pinned: false,
+              convertedTaskId: null,
+              createdAt: '2026-12-19'
+            },
+            {
+              id: 'mind_3',
+              category: 'strategy',
+              content: '共テ本番で化学や英Lが難化してもパニックにならないよう、全体で−20点までのクッションを頭に入れておく。',
+              pinned: false,
+              convertedTaskId: null,
+              createdAt: '2026-12-19'
+            }
+          ]
+        };
+      }
+
+      // =========================================================================
+      // STATE & UI FILTERS
+      // =========================================================================
+      let state = loadState();
+      let currentTab = 'home';
+      let ui = {
+        selectedPhaseId: 'all',
+        subjectFilter: 'all',
+        statusFilter: 'all', // 'all' | 'active' | 'completed'
+        searchQuery: '',
+        mindCategory: 'all'
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return createDefaultState();
+          return {
+            theme: parsed.theme === 'light' ? 'light' : 'dark',
+            subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : [...DEFAULT_SUBJECTS],
+            exams: Array.isArray(parsed.exams) ? parsed.exams : [],
+            phases: Array.isArray(parsed.phases) ? parsed.phases : [],
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+            minds: Array.isArray(parsed.minds) ? parsed.minds : []
+          };
+        } catch (e) {
+          console.error('Failed to load state:', e);
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.error('Failed to save state:', e);
+        }
+      }
+
+      // =========================================================================
+      // HELPERS & CALCULATIONS
+      // =========================================================================
+      function uid(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getTodayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseDate(dateStr) {
+        if (!dateStr) return null;
+        const parts = dateStr.split('-').map(Number);
+        if (parts.length !== 3) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function diffDays(fromStr, toStr) {
+        const a = parseDate(fromStr);
+        const b = parseDate(toStr);
+        if (!a || !b) return 0;
+        return Math.round((b - a) / (1000 * 60 * 60 * 24));
+      }
+
+      function formatShortDate(dateStr) {
+        if (!dateStr) return '';
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        return `${Number(parts[1])}/${Number(parts[2])}`;
+      }
+
+      function formatFullToday() {
+        const d = new Date();
+        const days = ['日', '月', '火', '水', '木', '金', '土'];
+        return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} (${days[d.getDay()]})`;
+      }
+
+      function getTaskProgress(task) {
+        if (task.type === 'counter') {
+          const target = Math.max(1, Number(task.target) || 1);
+          const current = Math.min(target, Math.max(0, Number(task.current) || 0));
+          return current / target;
+        }
+        return task.completed ? 1 : 0;
+      }
+
+      function isTaskDone(task) {
+        return getTaskProgress(task) >= 1;
+      }
+
+      function getTaskStatus(task) {
+        const p = getTaskProgress(task);
+        if (p >= 1) return 'completed';
+        if (p > 0) return 'in_progress';
+        return 'todo';
+      }
+
+      function calcProgressStats(tasks) {
+        if (!tasks.length) {
+          return { total: 0, completed: 0, pct: 0 };
+        }
+        let sum = 0;
+        let completed = 0;
+        for (const t of tasks) {
+          const p = getTaskProgress(t);
+          sum += p;
+          if (p >= 1) completed++;
+        }
+        return {
+          total: tasks.length,
+          completed,
+          pct: Math.round((sum / tasks.length) * 100)
+        };
+      }
+
+      function getCurrentPhase() {
+        if (!state.phases.length) return null;
+        const today = getTodayStr();
+        const exact = state.phases.find(p => p.startDate <= today && today <= p.endDate);
+        if (exact) return exact;
+        const upcoming = state.phases.find(p => p.startDate > today);
+        if (upcoming) return upcoming;
+        return state.phases[state.phases.length - 1];
+      }
+
+      function getPhaseColor(colorKey) {
+        return PHASE_COLORS[colorKey] || PHASE_COLORS.cyan;
+      }
+
+      // =========================================================================
+      // TOAST & MODAL
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(message) {
+        const container = document.getElementById('toastContainer');
+        container.innerHTML = `
+          <div class="toast-enter px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 border shadow-lg"
+               style="background-color: var(--bg-elevated); border-color: var(--border-strong); color: var(--text-primary);">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--accent-emerald);"></span>
+            <span>${escapeHtml(message)}</span>
+          </div>
+        `;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          container.innerHTML = '';
+        }, 2400);
+      }
+
+      function openModal(title, bodyHtml) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = bodyHtml;
+        const overlay = document.getElementById('modalOverlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+
+      function closeModal() {
+        const overlay = document.getElementById('modalOverlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        document.getElementById('modalBody').innerHTML = '';
+      }
+
+      document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+      document.getElementById('modalOverlay').addEventListener('click', (e) => {
+        if (e.target.id === 'modalOverlay') closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      // =========================================================================
+      // THEME
+      // =========================================================================
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const iconHtml = state.theme === 'dark'
+          ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
+          : '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+        document.getElementById('themeToggleDesktop').innerHTML = iconHtml;
+        document.getElementById('themeToggleMobile').innerHTML = iconHtml;
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      }
+
+      document.getElementById('themeToggleDesktop').addEventListener('click', toggleTheme);
+      document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
+
+      // =========================================================================
+      // NAVIGATION RENDER
+      // =========================================================================
+      function renderNav() {
+        const desktopNav = document.getElementById('desktopNav');
+        desktopNav.innerHTML = NAV_ITEMS.map(item => {
+          const active = currentTab === item.id;
+          return `
+            <button data-nav="${item.id}" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors"
+              style="background-color: ${active ? 'var(--bg-elevated)' : 'transparent'}; color: ${active ? 'var(--text-primary)' : 'var(--text-secondary)'}; border: 1px solid ${active ? 'var(--border-subtle)' : 'transparent'};">
+              <span style="color: ${active ? 'var(--accent-cyan)' : 'var(--text-muted)'};">${item.icon}</span>
+              <div class="min-w-0">
+                <div class="text-sm font-medium leading-tight">${item.label}</div>
+                <div class="text-[11px] leading-tight mt-0.5" style="color: var(--text-muted);">${item.sub}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        const mobileNav = document.getElementById('mobileNav');
+        mobileNav.innerHTML = NAV_ITEMS.map(item => {
+          const active = currentTab === item.id;
+          return `
+            <button data-nav="${item.id}" class="flex flex-col items-center justify-center py-1 px-3 rounded-lg min-w-[64px]"
+              style="color: ${active ? 'var(--accent-cyan)' : 'var(--text-muted)'};">
+              ${item.icon}
+              <span class="text-[10px] font-medium mt-1">${item.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentTab = btn.dataset.nav;
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          });
+        });
+
+        // Sidebar overall progress
+        const stats = calcProgressStats(state.tasks);
+        document.getElementById('sidebarOverallPct').textContent = `${stats.pct}%`;
+        document.getElementById('sidebarOverallBar').style.width = `${stats.pct}%`;
+        document.getElementById('mobileTodayLabel').textContent = formatFullToday();
+      }
+
+      // =========================================================================
+      // TASK ROW COMPONENT (Reusable for Home & Phases)
+      // =========================================================================
+      function renderTaskRow(task, options = {}) {
+        const done = isTaskDone(task);
+        const pct = Math.round(getTaskProgress(task) * 100);
+        const pMeta = PRIORITY_META[task.priority] || PRIORITY_META.medium;
+        const phase = state.phases.find(p => p.id === task.phaseId);
+        const phaseColor = phase ? getPhaseColor(phase.color) : PHASE_COLORS.cyan;
+
+        return `
+          <div class="surface-card surface-card-interactive p-3.5 sm:p-4 flex flex-col gap-2.5" style="${done ? 'opacity: 0.62;' : ''}">
+            <div class="flex items-start gap-3">
+              <!-- Checkbox / Done indicator -->
+              <button data-action="toggle-task" data-id="${task.id}" aria-label="完了切替"
+                class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-all ${done ? 'check-pop' : ''}"
+                style="background-color: ${done ? 'var(--accent-emerald)' : 'transparent'}; border: 1.5px solid ${done ? 'var(--accent-emerald)' : 'var(--border-strong)'};">
+                ${done ? '<svg class="w-3.5 h-3.5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+              </button>
+
+              <!-- Title & Meta -->
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-medium leading-snug break-words ${done ? 'line-through' : ''}" style="color: ${done ? 'var(--text-muted)' : 'var(--text-primary)'};">
+                  ${escapeHtml(task.title)}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium" style="background-color: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border-subtle);">
+                    ${escapeHtml(task.subject)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium" style="background-color: ${pMeta.bg}; color: ${pMeta.color};">
+                    優先度:${pMeta.label}
+                  </span>
+                  ${options.showPhase && phase ? `
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-medium truncate max-w-[180px]" style="background-color: ${phaseColor.bg}; color: ${phaseColor.hex};">
+                      ${escapeHtml(phase.name.split('：')[0])}
+                    </span>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="flex items-center gap-1 shrink-0">
+                ${task.type === 'counter' ? `
+                  <div class="flex items-center gap-1 mr-1 rounded-lg p-0.5" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle);">
+                    <button data-action="dec-task" data-id="${task.id}" class="w-7 h-7 rounded-md flex items-center justify-center text-sm font-semibold hover:opacity-80" style="color: var(--text-secondary);" aria-label="減らす">−</button>
+                    <span class="px-1.5 text-xs font-semibold tabular-nums" style="color: var(--text-primary);">${task.current}<span style="color: var(--text-muted);">/${task.target}${escapeHtml(task.unit || '')}</span></span>
+                    <button data-action="inc-task" data-id="${task.id}" class="w-7 h-7 rounded-md flex items-center justify-center text-sm font-semibold hover:opacity-80" style="color: var(--accent-cyan);" aria-label="増やす">＋</button>
+                  </div>
+                ` : ''}
+                ${!options.compact ? `
+                  <button data-action="edit-task" data-id="${task.id}" class="p-1.5 rounded-lg btn-ghost border-0" title="編集" aria-label="編集">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  </button>
+                  <button data-action="delete-task" data-id="${task.id}" class="p-1.5 rounded-lg btn-ghost border-0 hover:text-rose-400" title="削除" aria-label="削除">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            ${task.type === 'counter' ? `
+              <div class="pl-8 flex items-center gap-2.5">
+                <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background-color: var(--ring-track);">
+                  <div class="h-full rounded-full progress-fill" style="width: ${pct}%; background-color: ${done ? 'var(--accent-emerald)' : 'var(--accent-cyan)'};"></div>
+                </div>
+                <span class="text-[11px] tabular-nums w-8 text-right" style="color: var(--text-muted);">${pct}%</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // VIEW 1: HOME (DASHBOARD)
+      // =========================================================================
+      function renderHome() {
+        const today = getTodayStr();
+        const stats = calcProgressStats(state.tasks);
+        const currentPhase = getCurrentPhase();
+
+        // SVG Donut math
+        const radius = 44;
+        const circumference = 2 * Math.PI * radius;
+        const dashOffset = circumference * (1 - stats.pct / 100);
+
+        // Current phase tasks (incomplete, sorted by priority)
+        const priorityRank = { high: 0, medium: 1, low: 2 };
+        const focusTasks = currentPhase
+          ? state.tasks
+              .filter(t => t.phaseId === currentPhase.id && !isTaskDone(t))
+              .sort((a, b) => (priorityRank[a.priority] ?? 1) - (priorityRank[b.priority] ?? 1))
+              .slice(0, 4)
+          : [];
+        const focusStats = currentPhase
+          ? calcProgressStats(state.tasks.filter(t => t.phaseId === currentPhase.id))
+          : { total: 0, completed: 0, pct: 0 };
+        const focusColor = currentPhase ? getPhaseColor(currentPhase.color) : PHASE_COLORS.cyan;
+        const focusDaysLeft = currentPhase ? diffDays(today, currentPhase.endDate) : 0;
+
+        return `
+          <div class="space-y-6">
+            <!-- Header & Countdown -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <div class="text-xs font-medium tracking-wider uppercase mb-1 tabular-nums" style="color: var(--text-muted);">
+                  ${formatFullToday()}
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Dashboard</h1>
+              </div>
+              <button data-action="manage-exams" class="btn-ghost px-3 py-2 text-xs font-medium flex items-center gap-1.5 self-start sm:self-auto">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                試験日を編集
+              </button>
+            </div>
+
+            <!-- Exam Countdown Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${Math.min(Math.max(state.exams.length, 1), 3)} gap-3.5">
+              ${state.exams.length ? state.exams.map((exam, idx) => {
+                const days = diffDays(today, exam.date);
+                const isPast = days < 0;
+                const isToday = days === 0;
+                const accent = idx === 0 ? 'var(--accent-cyan)' : 'var(--accent-emerald)';
+                return `
+                  <button data-action="manage-exams" class="surface-card surface-card-interactive p-4 sm:p-5 text-left flex items-center justify-between">
+                    <div>
+                      <div class="text-xs font-medium mb-1" style="color: var(--text-secondary);">${escapeHtml(exam.name)}</div>
+                      <div class="text-xs tabular-nums" style="color: var(--text-muted);">${escapeHtml(exam.date.replace(/-/g, '.'))}</div>
+                    </div>
+                    <div class="text-right">
+                      ${isToday
+                        ? `<div class="text-2xl font-bold" style="color: ${accent};">本番当日</div>`
+                        : isPast
+                          ? `<div class="text-lg font-semibold tabular-nums" style="color: var(--text-muted);">終了 (${Math.abs(days)}日前)</div>`
+                          : `<div class="flex items-baseline gap-1 justify-end">
+                              <span class="text-xs" style="color: var(--text-muted);">あと</span>
+                              <span class="text-3xl sm:text-4xl font-bold tracking-tight tabular-nums" style="color: ${accent};">${days}</span>
+                              <span class="text-xs font-medium" style="color: var(--text-secondary);">日</span>
+                            </div>`
+                      }
+                    </div>
+                  </button>
+                `;
+              }).join('') : `
+                <button data-action="manage-exams" class="surface-card surface-card-interactive p-5 text-center text-sm" style="color: var(--text-muted);">
+                  ＋ 試験日を追加してカウントダウンを開始
+                </button>
+              `}
+            </div>
+
+            <!-- Overall Progress & Phase Timeline -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <!-- Donut Ring -->
+              <div class="surface-card p-5 lg:col-span-4 flex items-center gap-5">
+                <div class="relative w-28 h-28 shrink-0">
+                  <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="${radius}" fill="none" stroke="var(--ring-track)" stroke-width="8"></circle>
+                    <circle cx="50" cy="50" r="${radius}" fill="none" stroke="var(--accent-emerald)" stroke-width="8"
+                      stroke-linecap="round"
+                      stroke-dasharray="${circumference}"
+                      stroke-dashoffset="${dashOffset}"
+                      style="transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);"></circle>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span class="text-2xl font-bold tabular-nums tracking-tight">${stats.pct}%</span>
+                  </div>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-medium uppercase tracking-wider mb-1" style="color: var(--text-muted);">全体進捗</div>
+                  <div class="text-lg font-semibold tabular-nums">
+                    ${stats.completed} <span class="text-sm font-normal" style="color: var(--text-muted);">/ ${stats.total} タスク完了</span>
+                  </div>
+                  <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-secondary);">
+                    回数トラッカーの途中進捗も含めて算出しています。
+                  </p>
+                </div>
+              </div>
+
+              <!-- Phase Timeline Bar -->
+              <div class="surface-card p-5 lg:col-span-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3.5">
+                  <h2 class="text-sm font-semibold">フェーズ・タイムライン</h2>
+                  <button data-goto-phases="all" class="text-xs font-medium hover:underline" style="color: var(--accent-cyan);">すべて見る →</button>
+                </div>
+                <div class="space-y-3">
+                  ${state.phases.length ? state.phases.map(phase => {
+                    const pStats = calcProgressStats(state.tasks.filter(t => t.phaseId === phase.id));
+                    const c = getPhaseColor(phase.color);
+                    const isCurrent = currentPhase && currentPhase.id === phase.id;
+                    return `
+                      <button data-goto-phases="${phase.id}" class="w-full text-left group">
+                        <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${c.hex};"></span>
+                            <span class="font-medium truncate group-hover:underline" style="color: ${isCurrent ? 'var(--text-primary)' : 'var(--text-secondary)'};">${escapeHtml(phase.name)}</span>
+                            ${isCurrent ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0" style="background-color: ${c.bg}; color: ${c.hex};">NOW</span>` : ''}
+                          </div>
+                          <div class="flex items-center gap-3 shrink-0 tabular-nums">
+                            <span class="hidden sm:inline text-[11px]" style="color: var(--text-muted);">${formatShortDate(phase.startDate)} – ${formatShortDate(phase.endDate)}</span>
+                            <span class="font-semibold w-9 text-right" style="color: ${c.hex};">${pStats.pct}%</span>
+                          </div>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--ring-track);">
+                          <div class="h-full rounded-full progress-fill" style="width: ${pStats.pct}%; background-color: ${c.hex};"></div>
+                        </div>
+                      </button>
+                    `;
+                  }).join('') : `<div class="text-xs py-4 text-center" style="color: var(--text-muted);">フェーズがまだありません</div>`}
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Brain Dump Bar -->
+            <form id="quickMindForm" class="surface-card p-3 sm:p-3.5 flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color: rgba(56, 189, 248, 0.1); color: var(--accent-cyan);">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              </div>
+              <input id="quickMindInput" type="text" placeholder="頭の中のモヤモヤ・思いつき・ミス対策を1行でメモ..." class="flex-1 bg-transparent text-sm focus:outline-none min-w-0" style="color: var(--text-primary);" />
+              <button type="submit" class="btn-primary px-3.5 py-2 text-xs shrink-0">メモ追加</button>
+            </form>
+
+            <!-- Current Phase Focus Card -->
+            ${currentPhase ? `
+              <section class="space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold" style="background-color: ${focusColor.bg}; color: ${focusColor.hex};">現在のフォーカス</span>
+                    <h2 class="text-base font-semibold tracking-tight">${escapeHtml(currentPhase.name)}</h2>
+                  </div>
+                  <div class="text-xs tabular-nums" style="color: var(--text-muted);">
+                    ${focusDaysLeft >= 0 ? `フェーズ残り <strong style="color: var(--text-primary);">${focusDaysLeft}</strong> 日` : '期間終了'}
+                    ・ 進捗 <strong style="color: ${focusColor.hex};">${focusStats.pct}%</strong>
+                  </div>
+                </div>
+                ${currentPhase.goal ? `<p class="text-xs" style="color: var(--text-secondary);">${escapeHtml(currentPhase.goal)}</p>` : ''}
+
+                <div class="space-y-2.5">
+                  ${focusTasks.length
+                    ? focusTasks.map(t => renderTaskRow(t, { compact: true })).join('')
+                    : `<div class="surface-card p-6 text-center text-sm" style="color: var(--text-muted);">このフェーズの未完了タスクはありません。素晴らしいペースです！</div>`
+                  }
+                </div>
+              </section>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // VIEW 2: PHASES & TO-DO
+      // =========================================================================
+      function renderPhasesView() {
+        const currentPhase = getCurrentPhase();
+        const allStats = calcProgressStats(state.tasks);
+
+        // Filter tasks
+        let filtered = state.tasks.filter(t => {
+          if (ui.selectedPhaseId !== 'all' && t.phaseId !== ui.selectedPhaseId) return false;
+          if (ui.subjectFilter !== 'all' && t.subject !== ui.subjectFilter) return false;
+          if (ui.statusFilter === 'active' && isTaskDone(t)) return false;
+          if (ui.statusFilter === 'completed' && !isTaskDone(t)) return false;
+          if (ui.searchQuery.trim()) {
+            const q = ui.searchQuery.trim().toLowerCase();
+            if (!t.title.toLowerCase().includes(q) && !t.subject.toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+
+        // Sort: incomplete first, then priority
+        const priorityRank = { high: 0, medium: 1, low: 2 };
+        filtered.sort((a, b) => {
+          const da = isTaskDone(a) ? 1 : 0;
+          const db = isTaskDone(b) ? 1 : 0;
+          if (da !== db) return da - db;
+          return (priorityRank[a.priority] ?? 1) - (priorityRank[b.priority] ?? 1);
+        });
+
+        const activePhaseObj = ui.selectedPhaseId !== 'all'
+          ? state.phases.find(p => p.id === ui.selectedPhaseId)
+          : null;
+
+        return `
+          <div class="space-y-6">
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-bold tracking-tight">Phases & To-Do</h1>
+                <p class="text-xs mt-1" style="color: var(--text-secondary);">残り期間をフェーズ分割し、タスクと回数トラッカーで進捗を管理します。</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button data-action="add-phase" class="btn-ghost px-3 py-2 text-xs font-medium">＋ フェーズ追加</button>
+                <button data-action="add-task" class="btn-primary px-3.5 py-2 text-xs">＋ タスク追加</button>
+              </div>
+            </div>
+
+            <!-- Phase Switcher Strip -->
+            <div class="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+              <!-- All Phases Card -->
+              <button data-select-phase="all" class="surface-card p-3.5 text-left shrink-0 w-44 transition-all"
+                style="border-color: ${ui.selectedPhaseId === 'all' ? 'var(--accent-cyan)' : 'var(--border-subtle)'}; background-color: ${ui.selectedPhaseId === 'all' ? 'var(--bg-elevated)' : 'var(--bg-surface)'};">
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-semibold">すべて</span>
+                  <span class="tabular-nums font-semibold" style="color: var(--accent-cyan);">${allStats.pct}%</span>
+                </div>
+                <div class="text-[11px] mb-2 tabular-nums" style="color: var(--text-muted);">${allStats.completed}/${allStats.total} 完了</div>
+                <div class="w-full h-1 rounded-full overflow-hidden" style="background-color: var(--ring-track);">
+                  <div class="h-full rounded-full progress-fill" style="width: ${allStats.pct}%; background-color: var(--accent-cyan);"></div>
+                </div>
+              </button>
+
+              ${state.phases.map((phase, idx) => {
+                const pStats = calcProgressStats(state.tasks.filter(t => t.phaseId === phase.id));
+                const c = getPhaseColor(phase.color);
+                const selected = ui.selectedPhaseId === phase.id;
+                const isNow = currentPhase && currentPhase.id === phase.id;
+                return `
+                  <button data-select-phase="${phase.id}" class="surface-card p-3.5 text-left shrink-0 w-56 transition-all"
+                    style="border-color: ${selected ? c.hex : 'var(--border-subtle)'}; background-color: ${selected ? 'var(--bg-elevated)' : 'var(--bg-surface)'};">
+                    <div class="flex items-center justify-between gap-2 text-xs mb-1">
+                      <span class="font-semibold truncate" style="color: var(--text-primary);">${escapeHtml(phase.name)}</span>
+                      <span class="tabular-nums font-semibold shrink-0" style="color: ${c.hex};">${pStats.pct}%</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] mb-2 tabular-nums" style="color: var(--text-muted);">
+                      <span>${formatShortDate(phase.startDate)} – ${formatShortDate(phase.endDate)}</span>
+                      ${isNow ? `<span class="text-[10px] font-semibold" style="color: ${c.hex};">NOW</span>` : `<span>${pStats.completed}/${pStats.total}</span>`}
+                    </div>
+                    <div class="w-full h-1 rounded-full overflow-hidden" style="background-color: var(--ring-track);">
+                      <div class="h-full rounded-full progress-fill" style="width: ${pStats.pct}%; background-color: ${c.hex};"></div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Selected Phase Detail Banner -->
+            ${activePhaseObj ? (() => {
+              const c = getPhaseColor(activePhaseObj.color);
+              const idx = state.phases.findIndex(p => p.id === activePhaseObj.id);
+              return `
+                <div class="surface-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-left: 3px solid ${c.hex};">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <h2 class="text-sm font-semibold">${escapeHtml(activePhaseObj.name)}</h2>
+                      <span class="text-xs tabular-nums" style="color: var(--text-muted);">${activePhaseObj.startDate.replace(/-/g, '.')} – ${activePhaseObj.endDate.replace(/-/g, '.')}</span>
+                    </div>
+                    ${activePhaseObj.goal ? `<p class="text-xs mt-1" style="color: var(--text-secondary);">${escapeHtml(activePhaseObj.goal)}</p>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button data-action="move-phase-left" data-id="${activePhaseObj.id}" ${idx === 0 ? 'disabled' : ''} class="btn-ghost px-2 py-1.5 text-xs disabled:opacity-30" title="左へ移動">←</button>
+                    <button data-action="move-phase-right" data-id="${activePhaseObj.id}" ${idx === state.phases.length - 1 ? 'disabled' : ''} class="btn-ghost px-2 py-1.5 text-xs disabled:opacity-30" title="右へ移動">→</button>
+                    <button data-action="edit-phase" data-id="${activePhaseObj.id}" class="btn-ghost px-2.5 py-1.5 text-xs">編集</button>
+                    <button data-action="delete-phase" data-id="${activePhaseObj.id}" class="btn-ghost px-2.5 py-1.5 text-xs hover:text-rose-400">削除</button>
+                  </div>
+                </div>
+              `;
+            })() : ''}
+
+            <!-- Filters & Search -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <div class="relative flex-1">
+                <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input id="taskSearchInput" type="text" value="${escapeHtml(ui.searchQuery)}" placeholder="タスクを検索..." class="input-base w-full pl-9 pr-3 py-2 text-xs sm:text-sm" />
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="subjectFilterSelect" class="input-base px-3 py-2 text-xs sm:text-sm">
+                  <option value="all" ${ui.subjectFilter === 'all' ? 'selected' : ''}>全科目</option>
+                  ${state.subjects.map(s => `<option value="${escapeHtml(s)}" ${ui.subjectFilter === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+                </select>
+                <select id="statusFilterSelect" class="input-base px-3 py-2 text-xs sm:text-sm">
+                  <option value="all" ${ui.statusFilter === 'all' ? 'selected' : ''}>すべて表示</option>
+                  <option value="active" ${ui.statusFilter === 'active' ? 'selected' : ''}>未完了のみ</option>
+                  <option value="completed" ${ui.statusFilter === 'completed' ? 'selected' : ''}>完了のみ</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Task List -->
+            <div class="space-y-2.5">
+              ${filtered.length
+                ? filtered.map(t => renderTaskRow(t, { showPhase: ui.selectedPhaseId === 'all' })).join('')
+                : `<div class="surface-card p-10 text-center">
+                    <div class="text-sm font-medium mb-1" style="color: var(--text-secondary);">該当するタスクがありません</div>
+                    <p class="text-xs mb-4" style="color: var(--text-muted);">新しいタスクを追加するか、フィルタ条件を変更してください。</p>
+                    <button data-action="add-task" class="btn-primary px-4 py-2 text-xs">＋ タスクを追加</button>
+                  </div>`
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // VIEW 3: MIND (BRAIN DUMP)
+      // =========================================================================
+      function renderMindView() {
+        const pinnedMinds = state.minds.filter(m => m.pinned);
+        const filteredMinds = state.minds.filter(m => {
+          if (ui.mindCategory !== 'all' && m.category !== ui.mindCategory) return false;
+          return true;
+        });
+
+        const catLabelMap = Object.fromEntries(MIND_CATEGORIES.map(c => [c.id, c.label]));
+
+        return `
+          <div class="space-y-6">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight">Mind / Brain Dump</h1>
+              <p class="text-xs mt-1" style="color: var(--text-secondary);">不安・課題・ミス防止ルールをとにかく書き出し、必要なものはワンクリックでTo-Doに変換できます。</p>
+            </div>
+
+            <!-- New Mind Input Box -->
+            <form id="mindAddForm" class="surface-card p-4 space-y-3">
+              <textarea id="mindContentInput" rows="2" placeholder="今、頭の中にある課題・気づき・モヤモヤをそのまま書き出す..." class="input-base w-full p-3 text-sm resize-none"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <select id="mindCategoryInput" class="input-base px-2.5 py-1.5 text-xs">
+                    ${MIND_CATEGORIES.filter(c => c.id !== 'all').map(c => `<option value="${c.id}">${c.label}</option>`).join('')}
+                  </select>
+                  <label class="flex items-center gap-1.5 text-xs cursor-pointer select-none" style="color: var(--text-secondary);">
+                    <input type="checkbox" id="mindPinInput" class="rounded accent-sky-400" />
+                    鉄則ボードにピン留め
+                  </label>
+                </div>
+                <button type="submit" class="btn-primary px-4 py-1.5 text-xs">書き出す</button>
+              </div>
+            </form>
+
+            <!-- Pinned Rules Board -->
+            ${pinnedMinds.length ? `
+              <section class="space-y-2.5">
+                <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider" style="color: var(--accent-cyan);">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
+                  鉄則ボード（ピン留め）
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${pinnedMinds.map(m => `
+                    <div class="surface-card p-4 flex flex-col justify-between gap-3" style="border-color: rgba(56, 189, 248, 0.35); background: linear-gradient(180deg, rgba(56, 189, 248, 0.06) 0%, var(--bg-surface) 100%);">
+                      <p class="text-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(m.content)}</p>
+                      <div class="flex items-center justify-between text-[11px]" style="color: var(--text-muted);">
+                        <span>${catLabelMap[m.category] || 'メモ'}</span>
+                        <button data-action="toggle-pin" data-id="${m.id}" class="hover:underline" style="color: var(--accent-cyan);">ピン解除</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </section>
+            ` : ''}
+
+            <!-- Category Tabs -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              ${MIND_CATEGORIES.map(c => {
+                const active = ui.mindCategory === c.id;
+                return `
+                  <button data-mind-cat="${c.id}" class="px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition-colors"
+                    style="background-color: ${active ? 'var(--bg-elevated)' : 'transparent'}; color: ${active ? 'var(--text-primary)' : 'var(--text-secondary)'}; border: 1px solid ${active ? 'var(--border-strong)' : 'var(--border-subtle)'};">
+                    ${c.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Mind Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${filteredMinds.length ? filteredMinds.map(m => `
+                <div class="surface-card p-4 flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-medium" style="background-color: var(--bg-elevated); color: var(--text-secondary);">
+                        ${catLabelMap[m.category] || 'メモ'}
+                      </span>
+                      <div class="flex items-center gap-1">
+                        ${m.convertedTaskId ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold" style="background-color: rgba(16, 185, 129, 0.14); color: var(--accent-emerald);">To-Do済</span>` : ''}
+                        <button data-action="toggle-pin" data-id="${m.id}" class="p-1.5 rounded-lg btn-ghost border-0" title="ピン留め切替" style="color: ${m.pinned ? 'var(--accent-cyan)' : 'var(--text-muted)'};">
+                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${m.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
+                        </button>
+                        <button data-action="delete-mind" data-id="${m.id}" class="p-1.5 rounded-lg btn-ghost border-0 hover:text-rose-400" title="削除">
+                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                      </div>
+                    </div>
+                    <p class="text-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(m.content)}</p>
+                  </div>
+                  <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-subtle);">
+                    <span class="text-[11px] tabular-nums" style="color: var(--text-muted);">${escapeHtml(m.createdAt || '')}</span>
+                    <button data-action="convert-mind" data-id="${m.id}" class="text-xs font-medium flex items-center gap-1 hover:underline" style="color: var(--accent-cyan);">
+                      <span>To-Doに変換</span>
+                      <span>→</span>
+                    </button>
+                  </div>
+                </div>
+              `).join('') : `
+                <div class="surface-card p-8 text-center md:col-span-2 text-sm" style="color: var(--text-muted);">
+                  このカテゴリのメモはまだありません。
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // VIEW 4: PROGRESS & DATA MANAGEMENT
+      // =========================================================================
+      function renderProgressView() {
+        const subjectRows = state.subjects.map(subj => {
+          const list = state.tasks.filter(t => t.subject === subj);
+          const s = calcProgressStats(list);
+          return { subject: subj, ...s };
+        }).filter(r => r.total > 0);
+
+        return `
+          <div class="space-y-6">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight">Progress & Settings</h1>
+              <p class="text-xs mt-1" style="color: var(--text-secondary);">科目別・フェーズ別の進捗状況と、データのバックアップ・初期化を管理します。</p>
+            </div>
+
+            <!-- Subject Progress -->
+            <section class="surface-card p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold">科目別の進捗</h2>
+                <button data-action="manage-subjects" class="text-xs font-medium hover:underline" style="color: var(--accent-cyan);">科目タグを編集</button>
+              </div>
+              <div class="space-y-3.5">
+                ${subjectRows.length ? subjectRows.map(row => `
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                      <span class="font-medium">${escapeHtml(row.subject)}</span>
+                      <span class="tabular-nums" style="color: var(--text-secondary);">
+                        <strong style="color: var(--text-primary);">${row.pct}%</strong> (${row.completed}/${row.total})
+                      </span>
+                    </div>
+                    <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--ring-track);">
+                      <div class="h-full rounded-full progress-fill" style="width: ${row.pct}%; background-color: ${row.pct >= 80 ? 'var(--accent-emerald)' : 'var(--accent-cyan)'};"></div>
+                    </div>
+                  </div>
+                `).join('') : `<div class="text-xs py-4 text-center" style="color: var(--text-muted);">タスクが登録されると科目別の進捗が表示されます。</div>`}
+              </div>
+            </section>
+
+            <!-- Phase Comparison -->
+            <section class="surface-card p-5 space-y-4">
+              <h2 class="text-sm font-semibold">フェーズ別の進捗比較</h2>
+              <div class="space-y-3.5">
+                ${state.phases.length ? state.phases.map(phase => {
+                  const pTasks = state.tasks.filter(t => t.phaseId === phase.id);
+                  const s = calcProgressStats(pTasks);
+                  const remaining = s.total - s.completed;
+                  const c = getPhaseColor(phase.color);
+                  return `
+                    <div class="p-3.5 rounded-xl border" style="background-color: var(--bg-elevated); border-color: var(--border-subtle);">
+                      <div class="flex items-center justify-between gap-2 text-xs mb-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.hex};"></span>
+                          <span class="font-semibold truncate">${escapeHtml(phase.name)}</span>
+                        </div>
+                        <span class="tabular-nums shrink-0" style="color: var(--text-secondary);">
+                          残り <strong style="color: var(--text-primary);">${remaining}</strong> 件 ・ <strong style="color: ${c.hex};">${s.pct}%</strong>
+                        </span>
+                      </div>
+                      <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--ring-track);">
+                        <div class="h-full rounded-full progress-fill" style="width: ${s.pct}%; background-color: ${c.hex};"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('') : `<div class="text-xs py-4 text-center" style="color: var(--text-muted);">フェーズがありません。</div>`}
+              </div>
+            </section>
+
+            <!-- Data Management -->
+            <section class="surface-card p-5 space-y-4">
+              <h2 class="text-sm font-semibold">データ管理（自動保存中）</h2>
+              <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+                すべてのデータはブラウザの <code class="px-1 py-0.5 rounded" style="background-color: var(--bg-elevated);">localStorage</code> に自動保存されます。PC・iPad・iPhone間でデータを移行する場合はJSONエクスポート／インポートを使ってください。
+              </p>
+              <div class="flex flex-wrap gap-2.5">
+                <button data-action="export-json" class="btn-ghost px-3.5 py-2 text-xs font-medium">JSONエクスポート</button>
+                <button data-action="import-json" class="btn-ghost px-3.5 py-2 text-xs font-medium">JSONインポート</button>
+                <button data-action="clear-tasks" class="btn-ghost px-3.5 py-2 text-xs font-medium hover:text-rose-400">初期タスク・メモをクリア</button>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // MODALS (TASK, PHASE, EXAM, CONVERT MIND, SUBJECTS, CONFIRM)
+      // =========================================================================
+      function openTaskModal(taskId = null, preset = {}) {
+        const task = taskId ? state.tasks.find(t => t.id === taskId) : null;
+        const isEdit = Boolean(task);
+        const defaultPhaseId = preset.phaseId || (ui.selectedPhaseId !== 'all' ? ui.selectedPhaseId : (getCurrentPhase()?.id || state.phases[0]?.id || ''));
+
+        const titleVal = task ? task.title : (preset.title || '');
+        const phaseVal = task ? task.phaseId : defaultPhaseId;
+        const subjectVal = task ? task.subject : (preset.subject || state.subjects[0] || 'その他');
+        const priorityVal = task ? task.priority : 'medium';
+        const typeVal = task ? task.type : 'check';
+        const currentVal = task ? task.current : 0;
+        const targetVal = task ? task.target : 5;
+        const unitVal = task ? (task.unit || '') : '問';
+
+        openModal(isEdit ? 'タスクを編集' : '新しいタスク', `
+          <form id="taskModalForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">タスク名</label>
+              <input name="title" type="text" required value="${escapeHtml(titleVal)}" placeholder="例：物理 重要問題集 電磁気" class="input-base w-full px-3 py-2 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">フェーズ</label>
+                <select name="phaseId" class="input-base w-full px-3 py-2 text-sm">
+                  ${state.phases.map(p => `<option value="${p.id}" ${p.id === phaseVal ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">科目</label>
+                <select name="subject" class="input-base w-full px-3 py-2 text-sm">
+                  ${state.subjects.map(s => `<option value="${escapeHtml(s)}" ${s === subjectVal ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">優先度</label>
+                <select name="priority" class="input-base w-full px-3 py-2 text-sm">
+                  <option value="high" ${priorityVal === 'high' ? 'selected' : ''}>高</option>
+                  <option value="medium" ${priorityVal === 'medium' ? 'selected' : ''}>中</option>
+                  <option value="low" ${priorityVal === 'low' ? 'selected' : ''}>低</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">進捗タイプ</label>
+                <select name="type" id="taskTypeSelect" class="input-base w-full px-3 py-2 text-sm">
+                  <option value="check" ${typeVal === 'check' ? 'selected' : ''}>チェックボックス型</option>
+                  <option value="counter" ${typeVal === 'counter' ? 'selected' : ''}>回数・量トラッカー型</option>
+                </select>
+              </div>
+            </div>
+            <div id="counterFields" class="${typeVal === 'counter' ? 'grid' : 'hidden'} grid-cols-3 gap-2.5 p-3 rounded-xl" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle);">
+              <div>
+                <label class="block text-[11px] mb-1" style="color: var(--text-muted);">現在数</label>
+                <input name="current" type="number" min="0" value="${currentVal}" class="input-base w-full px-2.5 py-1.5 text-sm tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[11px] mb-1" style="color: var(--text-muted);">目標数</label>
+                <input name="target" type="number" min="1" value="${targetVal}" class="input-base w-full px-2.5 py-1.5 text-sm tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[11px] mb-1" style="color: var(--text-muted);">単位</label>
+                <input name="unit" type="text" value="${escapeHtml(unitVal)}" placeholder="問/年分" class="input-base w-full px-2.5 py-1.5 text-sm" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="cancelModalBtn" class="btn-ghost px-4 py-2 text-xs">キャンセル</button>
+              <button type="submit" class="btn-primary px-4 py-2 text-xs">${isEdit ? '保存する' : '追加する'}</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+        document.getElementById('taskTypeSelect').addEventListener('change', (e) => {
+          const cf = document.getElementById('counterFields');
+          cf.classList.toggle('hidden', e.target.value !== 'counter');
+          cf.classList.toggle('grid', e.target.value === 'counter');
+        });
+
+        document.getElementById('taskModalForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const type = fd.get('type');
+          const target = Math.max(1, Number(fd.get('target')) || 1);
+          const current = Math.min(target, Math.max(0, Number(fd.get('current')) || 0));
+
+          const payload = {
+            title: String(fd.get('title')).trim(),
+            phaseId: String(fd.get('phaseId')),
+            subject: String(fd.get('subject')),
+            priority: String(fd.get('priority')),
+            type,
+            current: type === 'counter' ? current : (task?.completed ? 1 : 0),
+            target: type === 'counter' ? target : 1,
+            unit: type === 'counter' ? String(fd.get('unit') || '').trim() : '',
+            completed: type === 'counter' ? current >= target : Boolean(task?.completed)
+          };
+
+          if (isEdit) {
+            Object.assign(task, payload);
+            showToast('タスクを更新しました');
+          } else {
+            const newId = uid('task');
+            state.tasks.unshift({ id: newId, ...payload });
+            if (preset.fromMindId) {
+              const m = state.minds.find(x => x.id === preset.fromMindId);
+              if (m) m.convertedTaskId = newId;
+              showToast('メモをTo-Doに変換しました');
+            } else {
+              showToast('タスクを追加しました');
+            }
+          }
+          saveState();
+          closeModal();
+          renderAll();
+        });
+      }
+
+      function openPhaseModal(phaseId = null) {
+        const phase = phaseId ? state.phases.find(p => p.id === phaseId) : null;
+        const isEdit = Boolean(phase);
+        const today = getTodayStr();
+
+        openModal(isEdit ? 'フェーズを編集' : '新しいフェーズ', `
+          <form id="phaseModalForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">フェーズ名</label>
+              <input name="name" type="text" required value="${escapeHtml(phase?.name || '')}" placeholder="例：Phase 5：直前総仕上げ期" class="input-base w-full px-3 py-2 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">開始日</label>
+                <input name="startDate" type="date" required value="${phase?.startDate || today}" class="input-base w-full px-3 py-2 text-sm tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">終了日</label>
+                <input name="endDate" type="date" required value="${phase?.endDate || today}" class="input-base w-full px-3 py-2 text-sm tabular-nums" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">テーマ・狙い（1行メモ）</label>
+              <input name="goal" type="text" value="${escapeHtml(phase?.goal || '')}" placeholder="この期間で達成したいこと" class="input-base w-full px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-2" style="color: var(--text-secondary);">テーマカラー</label>
+              <div class="flex flex-wrap gap-2">
+                ${Object.entries(PHASE_COLORS).map(([key, c]) => `
+                  <label class="cursor-pointer">
+                    <input type="radio" name="color" value="${key}" ${(phase?.color || 'cyan') === key ? 'checked' : ''} class="sr-only peer" />
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs border peer-checked:ring-2"
+                      style="background-color: ${c.bg}; border-color: ${c.border}; color: ${c.hex}; --tw-ring-color: ${c.hex};">
+                      <span class="w-2 h-2 rounded-full" style="background-color: ${c.hex};"></span>
+                      ${c.name}
+                    </span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="cancelModalBtn" class="btn-ghost px-4 py-2 text-xs">キャンセル</button>
+              <button type="submit" class="btn-primary px-4 py-2 text-xs">${isEdit ? '保存する' : '追加する'}</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+        document.getElementById('phaseModalForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const payload = {
+            name: String(fd.get('name')).trim(),
+            startDate: String(fd.get('startDate')),
+            endDate: String(fd.get('endDate')),
+            goal: String(fd.get('goal') || '').trim(),
+            color: String(fd.get('color') || 'cyan')
+          };
+          if (isEdit) {
+            Object.assign(phase, payload);
+            showToast('フェーズを更新しました');
+          } else {
+            const newId = uid('phase');
+            state.phases.push({ id: newId, ...payload });
+            ui.selectedPhaseId = newId;
+            showToast('フェーズを追加しました');
+          }
+          saveState();
+          closeModal();
+          renderAll();
+        });
+      }
+
+      function openExamsModal() {
+        const renderList = () => `
+          <div class="space-y-3">
+            ${state.exams.map((ex, i) => `
+              <div class="flex items-center gap-2">
+                <input data-exam-name="${i}" type="text" value="${escapeHtml(ex.name)}" placeholder="試験名" class="input-base flex-1 px-3 py-2 text-sm" />
+                <input data-exam-date="${i}" type="date" value="${ex.date}" class="input-base px-2.5 py-2 text-sm tabular-nums" />
+                <button type="button" data-remove-exam="${i}" class="p-2 rounded-lg btn-ghost border-0 hover:text-rose-400" aria-label="削除">✕</button>
+              </div>
+            `).join('')}
+            <button type="button" id="addExamRowBtn" class="btn-ghost w-full py-2 text-xs font-medium">＋ 試験日を追加</button>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="cancelModalBtn" class="btn-ghost px-4 py-2 text-xs">キャンセル</button>
+              <button type="button" id="saveExamsBtn" class="btn-primary px-4 py-2 text-xs">保存する</button>
+            </div>
+          </div>
+        `;
+
+        openModal('試験日の管理', renderList());
+
+        const bind = () => {
+          document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+          document.getElementById('addExamRowBtn').addEventListener('click', () => {
+            syncInputs();
+            state.exams.push({ id: uid('exam'), name: '新しい試験', date: getTodayStr() });
+            document.getElementById('modalBody').innerHTML = renderList();
+            bind();
+          });
+          document.querySelectorAll('[data-remove-exam]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              syncInputs();
+              state.exams.splice(Number(btn.dataset.removeExam), 1);
+              document.getElementById('modalBody').innerHTML = renderList();
+              bind();
+            });
+          });
+          document.getElementById('saveExamsBtn').addEventListener('click', () => {
+            syncInputs();
+            state.exams = state.exams.filter(ex => ex.name.trim() && ex.date);
+            saveState();
+            closeModal();
+            renderAll();
+            showToast('試験日を保存しました');
+          });
+        };
+
+        const syncInputs = () => {
+          state.exams.forEach((ex, i) => {
+            const nameEl = document.querySelector(`[data-exam-name="${i}"]`);
+            const dateEl = document.querySelector(`[data-exam-date="${i}"]`);
+            if (nameEl) ex.name = nameEl.value;
+            if (dateEl) ex.date = dateEl.value;
+          });
+        };
+
+        bind();
+      }
+
+      function openSubjectsModal() {
+        openModal('科目タグの管理', `
+          <div class="space-y-4">
+            <div class="flex flex-wrap gap-2" id="subjectTagList">
+              ${state.subjects.map(s => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle);">
+                  ${escapeHtml(s)}
+                  ${s !== 'その他' ? `<button type="button" data-del-subj="${escapeHtml(s)}" class="hover:text-rose-400">×</button>` : ''}
+                </span>
+              `).join('')}
+            </div>
+            <form id="addSubjectForm" class="flex gap-2">
+              <input id="newSubjectInput" type="text" placeholder="新しい科目名（例：生物・日本史）" class="input-base flex-1 px-3 py-2 text-sm" />
+              <button type="submit" class="btn-primary px-3.5 py-2 text-xs">追加</button>
+            </form>
+          </div>
+        `);
+
+        document.querySelectorAll('[data-del-subj]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.delSubj;
+            state.subjects = state.subjects.filter(s => s !== target);
+            saveState();
+            openSubjectsModal();
+            renderAll();
+          });
+        });
+
+        document.getElementById('addSubjectForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = document.getElementById('newSubjectInput').value.trim();
+          if (!val || state.subjects.includes(val)) return;
+          state.subjects.push(val);
+          saveState();
+          openSubjectsModal();
+          renderAll();
+          showToast(`科目「${val}」を追加しました`);
+        });
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        openModal(title, `
+          <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(message)}</p>
+          <div class="flex justify-end gap-2 pt-3">
+            <button type="button" id="cancelModalBtn" class="btn-ghost px-4 py-2 text-xs">キャンセル</button>
+            <button type="button" id="confirmModalBtn" class="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-500 text-white hover:opacity-90">実行する</button>
+          </div>
+        `);
+        document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+        document.getElementById('confirmModalBtn').addEventListener('click', () => {
+          closeModal();
+          onConfirm();
+        });
+      }
+
+      // =========================================================================
+      // MAIN RENDER & EVENT BINDING
+      // =========================================================================
+      function renderAll() {
+        applyTheme();
+        renderNav();
+
+        const container = document.getElementById('appContent');
+        if (currentTab === 'home') container.innerHTML = renderHome();
+        else if (currentTab === 'phases') container.innerHTML = renderPhasesView();
+        else if (currentTab === 'mind') container.innerHTML = renderMindView();
+        else if (currentTab === 'progress') container.innerHTML = renderProgressView();
+
+        bindViewEvents();
+      }
+
+      function bindViewEvents() {
+        // Go to specific phase from Home
+        document.querySelectorAll('[data-goto-phases]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.selectedPhaseId = btn.dataset.gotoPhases;
+            currentTab = 'phases';
+            renderAll();
+          });
+        });
+
+        // Select phase in Phases view
+        document.querySelectorAll('[data-select-phase]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.selectedPhaseId = btn.dataset.selectPhase;
+            renderAll();
+          });
+        });
+
+        // Quick Mind Form (Home)
+        const quickForm = document.getElementById('quickMindForm');
+        if (quickForm) {
+          quickForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('quickMindInput');
+            const val = input.value.trim();
+            if (!val) return;
+            state.minds.unshift({
+              id: uid('mind'),
+              category: 'memo',
+              content: val,
+              pinned: false,
+              convertedTaskId: null,
+              createdAt: getTodayStr()
+            });
+            input.value = '';
+            saveState();
+            showToast('Mindにメモを追加しました');
+          });
+        }
+
+        // Mind Add Form
+        const mindForm = document.getElementById('mindAddForm');
+        if (mindForm) {
+          mindForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const content = document.getElementById('mindContentInput').value.trim();
+            if (!content) return;
+            state.minds.unshift({
+              id: uid('mind'),
+              category: document.getElementById('mindCategoryInput').value,
+              content,
+              pinned: document.getElementById('mindPinInput').checked,
+              convertedTaskId: null,
+              createdAt: getTodayStr()
+            });
+            saveState();
+            renderAll();
+            showToast('メモを保存しました');
+          });
+        }
+
+        // Mind category tabs
+        document.querySelectorAll('[data-mind-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.mindCategory = btn.dataset.mindCat;
+            renderAll();
+          });
+        });
+
+        // Phases filters
+        const searchInput = document.getElementById('taskSearchInput');
+        if (searchInput) {
+          searchInput.addEventListener('input', (e) => {
+            ui.searchQuery = e.target.value;
+            renderAll();
+            const el = document.getElementById('taskSearchInput');
+            if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+          });
+        }
+        const subjSel = document.getElementById('subjectFilterSelect');
+        if (subjSel) {
+          subjSel.addEventListener('change', (e) => {
+            ui.subjectFilter = e.target.value;
+            renderAll();
+          });
+        }
+        const statSel = document.getElementById('statusFilterSelect');
+        if (statSel) {
+          statSel.addEventListener('change', (e) => {
+            ui.statusFilter = e.target.value;
+            renderAll();
+          });
+        }
+
+        // Generic data-action handlers
+        document.querySelectorAll('[data-action]').forEach(el => {
+          el.addEventListener('click', () => {
+            const action = el.dataset.action;
+            const id = el.dataset.id;
+
+            if (action === 'manage-exams') {
+              openExamsModal();
+            } else if (action === 'add-task') {
+              if (!state.phases.length) {
+                showToast('先にフェーズを1つ作成してください');
+                openPhaseModal();
+                return;
+              }
+              openTaskModal();
+            } else if (action === 'edit-task') {
+              openTaskModal(id);
+            } else if (action === 'delete-task') {
+              state.tasks = state.tasks.filter(t => t.id !== id);
+              saveState();
+              renderAll();
+              showToast('タスクを削除しました');
+            } else if (action === 'toggle-task') {
+              const t = state.tasks.find(x => x.id === id);
+              if (!t) return;
+              if (t.type === 'counter') {
+                const done = isTaskDone(t);
+                t.current = done ? 0 : t.target;
+                t.completed = !done;
+              } else {
+                t.completed = !t.completed;
+              }
+              saveState();
+              renderAll();
+              if (isTaskDone(t)) showToast('タスクを完了しました！');
+            } else if (action === 'inc-task') {
+              const t = state.tasks.find(x => x.id === id);
+              if (!t) return;
+              t.current = Math.min(t.target, (Number(t.current) || 0) + 1);
+              t.completed = t.current >= t.target;
+              saveState();
+              renderAll();
+              if (t.completed) showToast('目標達成！タスクを完了しました');
+            } else if (action === 'dec-task') {
+              const t = state.tasks.find(x => x.id === id);
+              if (!t) return;
+              t.current = Math.max(0, (Number(t.current) || 0) - 1);
+              t.completed = t.current >= t.target;
+              saveState();
+              renderAll();
+            } else if (action === 'add-phase') {
+              openPhaseModal();
+            } else if (action === 'edit-phase') {
+              openPhaseModal(id);
+            } else if (action === 'delete-phase') {
+              openConfirmModal('フェーズを削除', 'このフェーズと、紐づくタスクをすべて削除しますか？', () => {
+                state.phases = state.phases.filter(p => p.id !== id);
+                state.tasks = state.tasks.filter(t => t.phaseId !== id);
+                if (ui.selectedPhaseId === id) ui.selectedPhaseId = 'all';
+                saveState();
+                renderAll();
+                showToast('フェーズを削除しました');
+              });
+            } else if (action === 'move-phase-left' || action === 'move-phase-right') {
+              const idx = state.phases.findIndex(p => p.id === id);
+              const swap = action === 'move-phase-left' ? idx - 1 : idx + 1;
+              if (idx >= 0 && swap >= 0 && swap < state.phases.length) {
+                const tmp = state.phases[idx];
+                state.phases[idx] = state.phases[swap];
+                state.phases[swap] = tmp;
+                saveState();
+                renderAll();
+              }
+            } else if (action === 'toggle-pin') {
+              const m = state.minds.find(x => x.id === id);
+              if (!m) return;
+              m.pinned = !m.pinned;
+              saveState();
+              renderAll();
+            } else if (action === 'delete-mind') {
+              state.minds = state.minds.filter(x => x.id !== id);
+              saveState();
+              renderAll();
+              showToast('メモを削除しました');
+            } else if (action === 'convert-mind') {
+              const m = state.minds.find(x => x.id === id);
+              if (!m) return;
+              if (!state.phases.length) {
+                showToast('先にフェーズを作成してください');
+                return;
+              }
+              openTaskModal(null, { title: m.content.slice(0, 60), fromMindId: m.id });
+            } else if (action === 'manage-subjects') {
+              openSubjectsModal();
+            } else if (action === 'export-json') {
+              const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `focusplan_backup_${getTodayStr()}.json`;
+              a.click();
+              URL.revokeObjectURL(url);
+              showToast('JSONファイルをエクスポートしました');
+            } else if (action === 'import-json') {
+              document.getElementById('jsonImportInput').click();
+            } else if (action === 'clear-tasks') {
+              openConfirmModal('タスク・メモをクリア', '現在のタスクとMindメモをすべて削除して真っ白から始めますか？（フェーズと試験日は残ります）', () => {
+                state.tasks = [];
+                state.minds = [];
+                saveState();
+                renderAll();
+                showToast('タスクとメモをクリアしました');
+              });
+            }
+          });
+        });
+      }
+
+      // JSON Import Handler
+      document.getElementById('jsonImportInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !Array.isArray(parsed.phases) || !Array.isArray(parsed.tasks)) {
+              showToast('無効なJSONファイルです');
+              return;
+            }
+            state = {
+              theme: parsed.theme === 'light' ? 'light' : 'dark',
+              subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : [...DEFAULT_SUBJECTS],
+              exams: Array.isArray(parsed.exams) ? parsed.exams : [],
+              phases: parsed.phases,
+              tasks: parsed.tasks,
+              minds: Array.isArray(parsed.minds) ? parsed.minds : []
+            };
+            saveState();
+            renderAll();
+            showToast('データをインポートしました');
+          } catch (err) {
+            showToast('JSONの読み込みに失敗しました');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Initial Boot
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
