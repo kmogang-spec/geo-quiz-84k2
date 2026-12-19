@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地理演習 親機ダッシュボード</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-sub: #475569;
+    --text-muted: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --ok: #16a34a;
+    --ok-soft: #f0fdf4;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.14);
+    --radius: 12px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --surface-3: #273449;
+    --border: #263348;
+    --text: #f1f5f9;
+    --text-sub: #cbd5e1;
+    --text-muted: #94a3b8;
+    --accent: #60a5fa;
+    --accent-hover: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --danger: #f87171;
+    --danger-soft: rgba(239, 68, 68, 0.16);
+    --warn: #fbbf24;
+    --warn-soft: rgba(245, 158, 11, 0.16);
+    --ok: #4ade80;
+    --ok-soft: rgba(34, 197, 94, 0.16);
+    --shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    padding-bottom: 56px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, select, input, textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* ヘッダー */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--text);
+    color: var(--surface);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: -0.03em;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .brand .sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ボタン */
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s, transform 0.08s;
+    min-height: 36px;
+  }
+
+  .btn:hover {
+    background: var(--surface-2);
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .btn-danger {
+    color: var(--danger);
+    border-color: var(--border);
+    background: var(--surface);
+  }
+
+  .btn-danger:hover {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+  }
+
+  .btn-sm {
+    padding: 6px 11px;
+    font-size: 12px;
+    min-height: 32px;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 18px;
+  }
+
+  /* ステータスバー */
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    font-size: 13px;
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .dot.live {
+    background: var(--ok);
+    box-shadow: 0 0 0 3px var(--ok-soft);
+  }
+
+  .dot.demo {
+    background: var(--warn);
+    box-shadow: 0 0 0 3px var(--warn-soft);
+  }
+
+  .dot.err {
+    background: var(--danger);
+    box-shadow: 0 0 0 3px var(--danger-soft);
+  }
+
+  .student-picker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .select-box {
+    padding: 7px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 190px;
+    min-height: 36px;
+  }
+
+  /* KPIカード */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 860px) {
+    .kpi-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    color: var(--text-sub);
+    font-weight: 700;
+  }
+
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 800;
+    margin-top: 4px;
+    letter-spacing: -0.02em;
+  }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .c-ok { color: var(--ok); }
+  .c-warn { color: var(--warn); }
+  .c-danger { color: var(--danger); }
+  .c-accent { color: var(--accent); }
+
+  /* タブ */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .tab-btn:hover {
+    color: var(--text);
+  }
+
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab-badge {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    font-size: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-sub);
+  }
+
+  .tab-btn.active .tab-badge {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent);
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* カード */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .card-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ヒートマップ */
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+
+  .cat-tile {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: var(--surface-2);
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .cat-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+  }
+
+  .cat-tile-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .cat-name {
+    font-weight: 800;
+    font-size: 14px;
+  }
+
+  .cat-rate {
+    font-weight: 800;
+    font-size: 19px;
+  }
+
+  .bar-bg {
+    height: 8px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.3s ease;
+  }
+
+  .cat-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-sub);
+    gap: 6px;
+  }
+
+  /* 2カラム概要 */
+  .overview-split {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .overview-split {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* テーブル */
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 700;
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr.clickable-row {
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+
+  tbody tr.clickable-row:hover {
+    background: var(--surface-2);
+  }
+
+  /* ピル */
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pill-danger { background: var(--danger-soft); color: var(--danger); }
+  .pill-warn { background: var(--warn-soft); color: var(--warn); }
+  .pill-ok { background: var(--ok-soft); color: var(--ok); }
+  .pill-accent { background: var(--accent-soft); color: var(--accent); }
+  .pill-muted { background: var(--surface-3); color: var(--text-sub); }
+
+  /* フィルターバー */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+
+  .filter-bar input,
+  .filter-bar select {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 13px;
+    min-height: 36px;
+  }
+
+  .filter-bar input[type="search"] {
+    min-width: 220px;
+    flex: 1;
+    max-width: 340px;
+  }
+
+  /* AIチャットログ */
+  .chat-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: var(--surface-2);
+  }
+
+  .chat-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .chat-q {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    white-space: pre-wrap;
+  }
+
+  .chat-a summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    user-select: none;
+    padding: 4px 0;
+  }
+
+  .chat-a-body {
+    margin-top: 8px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    white-space: pre-wrap;
+    line-height: 1.65;
+  }
+
+  /* フォーム */
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 5px;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 13px;
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  .memo-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 720px) {
+    .memo-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* モーダル（GAS接続設定） */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 540px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  /* 空表示 */
+  .empty {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  /* トースト */
+  .toast {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 60;
+    background: var(--text);
+    color: var(--surface);
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.2s, transform 0.2s;
+    max-width: calc(100vw - 36px);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">GEO</div>
+    <div>
+      <h1>地理演習 親機ダッシュボード</h1>
+      <div class="sub">進捗・弱点・AI質問ログ リアルタイム管理</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-sm" id="btnDemo">デモ表示</button>
+    <button class="btn btn-sm" id="btnOpenConfig">GAS接続設定</button>
+    <button class="btn btn-sm btn-primary" id="btnRefresh">最新を取得</button>
+    <button class="btn btn-sm" id="btnTheme">ライト/ダーク</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ステータス＆生徒切替バー -->
+  <section class="status-bar">
+    <div class="status-left">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText" style="font-weight:600;">初期化中...</span>
+      <span id="lastUpdatedText" style="color:var(--text-muted); font-size:12px;"></span>
+    </div>
+    <div class="student-picker">
+      <label for="studentSelect" style="font-size:12px; font-weight:700; color:var(--text-sub);">対象生徒：</label>
+      <select id="studentSelect" class="select-box">
+        <option value="__ALL__">全生徒まとめ</option>
+      </select>
+      <button class="btn btn-sm" id="btnExportCsv">CSV出力</button>
+    </div>
+  </section>
+
+  <!-- KPIサマリーカード -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">総回答数</div>
+      <div class="kpi-value c-accent" id="kpiTotal">-</div>
+      <div class="kpi-sub" id="kpiTotalSub">着手したユニーク問題数：-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">直近の総合正答率</div>
+      <div class="kpi-value" id="kpiRate">-</div>
+      <div class="kpi-sub" id="kpiRateSub">各問題の最新回答ベース</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">要解説ピックアップ</div>
+      <div class="kpi-value c-danger" id="kpiWeak">-</div>
+      <div class="kpi-sub" id="kpiWeakSub">うち質問フラグ付き：-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">AIへの質問件数</div>
+      <div class="kpi-value c-warn" id="kpiChats">-</div>
+      <div class="kpi-sub" id="kpiChatsSub">最終活動：-</div>
+    </div>
+  </section>
+
+  <!-- 5つのタブ -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="overview">全体・分野ヒートマップ</button>
+    <button class="tab-btn" data-tab="weak">要解説ワースト問題 <span class="tab-badge" id="badgeWeak">0</span></button>
+    <button class="tab-btn" data-tab="chats">AI質問ログ <span class="tab-badge" id="badgeChats">0</span></button>
+    <button class="tab-btn" data-tab="history">回答タイムライン <span class="tab-badge" id="badgeHistory">0</span></button>
+    <button class="tab-btn" data-tab="students">生徒一覧・指導メモ</button>
+  </nav>
+
+  <!-- タブ1：全体・分野ヒートマップ -->
+  <section class="tab-panel active" id="tab-overview">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">分野別 正答率ヒートマップ</div>
+          <div class="card-desc">苦手な分野から順に表示しています。タイルをクリックすると「要解説ワースト問題」でその分野に自動絞り込みします。</div>
+        </div>
+      </div>
+      <div id="heatmapContainer" class="heatmap-grid"></div>
+    </div>
+
+    <div class="overview-split">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">次の授業で最優先すべき問題 TOP5</div>
+            <div class="card-desc">質問フラグ・連続ミス・誤答率から自動抽出</div>
+          </div>
+        </div>
+        <div id="topWeakContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">直近のAIチャット質問（最新5件）</div>
+            <div class="card-desc">生徒が演習中にAIへ聞いたリアルな疑問</div>
+          </div>
+        </div>
+        <div id="recentChatsContainer"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- タブ2：要解説ワースト問題 -->
+  <section class="tab-panel" id="tab-weak">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">要解説ワースト問題リスト</div>
+          <div class="card-desc">優先度（質問フラグ &gt; 連続ミス &gt; 直近不正解 &gt; 通算誤答率）で自動ソートしています。</div>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <select id="weakCategoryFilter">
+          <option value="__ALL__">全分野</option>
+        </select>
+        <select id="weakTypeFilter">
+          <option value="priority" selected>要復習のみ（ミスあり／質問フラグ）</option>
+          <option value="all">すべて表示</option>
+          <option value="helpOnly">質問フラグ付きのみ</option>
+          <option value="streakOnly">直近不正解のみ</option>
+        </select>
+        <input type="search" id="weakSearch" placeholder="問題名・ID・分野で検索...">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>優先度・状態</th>
+              <th>分野・問題</th>
+              <th>最新 / 通算正答率</th>
+              <th>連続ミス / 累計ミス</th>
+              <th>直近の誤答と正答</th>
+              <th>最終回答</th>
+            </tr>
+          </thead>
+          <tbody id="weakTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- タブ3：AI質問ログ -->
+  <section class="tab-panel" id="tab-chats">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">AI質問ログ</div>
+          <div class="card-desc">生徒の質問とAIの回答を時系列で確認できます。</div>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <select id="chatCategoryFilter">
+          <option value="__ALL__">全分野</option>
+        </select>
+        <input type="search" id="chatSearch" placeholder="質問文・問題名・IDで検索...">
+      </div>
+      <div id="chatListContainer"></div>
+    </div>
+  </section>
+
+  <!-- タブ4：回答タイムライン -->
+  <section class="tab-panel" id="tab-history">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">回答タイムライン（最新200件）</div>
+          <div class="card-desc">いつ・どのペースで演習しているかを確認できます。</div>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <select id="historyCategoryFilter">
+          <option value="__ALL__">全分野</option>
+        </select>
+        <select id="historyResultFilter">
+          <option value="all">すべて</option>
+          <option value="wrong">不正解のみ</option>
+          <option value="help">質問フラグのみ</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日時</th>
+              <th>生徒</th>
+              <th>分野</th>
+              <th>問題</th>
+              <th>結果</th>
+              <th>所要時間</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- タブ5：生徒一覧・指導メモ -->
+  <section class="tab-panel" id="tab-students">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">生徒一覧・比較サマリー</div>
+          <div class="card-desc">行をクリックするとその生徒に絞り込み、下の指導メモ編集フォームへ自動反映します。</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>表示名 / ID</th>
+              <th>総回答数</th>
+              <th>最新正答率</th>
+              <th>要解説フラグ</th>
+              <th>AI質問数</th>
+              <th>最終アクセス</th>
+              <th>指導メモ要約</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">生徒の表示名・指導メモ編集</div>
+          <div class="card-desc">本名を使わずニックネーム等で管理し、次回授業の申し送りメモをGAS（スプレッドシート）へ保存できます。</div>
+        </div>
+      </div>
+      <div class="memo-grid">
+        <div class="field">
+          <label for="memoStudentId">生徒ID</label>
+          <input type="text" id="memoStudentId" placeholder="例: student_01">
+          <label for="memoDisplayName" style="margin-top:12px;">表示名（ニックネーム等）</label>
+          <input type="text" id="memoDisplayName" placeholder="例: 生徒A（火曜・共通テスト地理）">
+        </div>
+        <div class="field">
+          <label for="memoText">指導メモ（弱点・次回宿題・注意点など）</label>
+          <textarea id="memoText" rows="4" placeholder="例: 雨温図のCsとCwの判別が曖昧。次回冒頭で亜熱帯高圧帯の季節移動を図解する。"></textarea>
+          <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+            <button class="btn btn-primary" id="btnSaveMemo">指導メモを保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- GAS接続設定モーダル -->
+<div class="modal-backdrop" id="configModal" role="dialog" aria-modal="true" aria-labelledby="configModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="configModalTitle" style="font-size:16px; font-weight:800;">GAS 接続設定</h2>
+      <button class="btn btn-sm" id="btnCloseConfig">閉じる</button>
+    </div>
+    <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">
+      スプレッドシートでデプロイしたGASウェブアプリURLと、スクリプトプロパティに設定した管理者PIN（<code>ADMIN_PIN</code>）を入力してください。
+    </p>
+    <div class="field" style="margin-bottom:12px;">
+      <label for="inputGasUrl">GAS ウェブアプリURL</label>
+      <input type="url" id="inputGasUrl" placeholder="https://script.google.com/macros/s/....../exec">
+    </div>
+    <div class="field">
+      <label for="inputPin">管理者PIN（ADMIN_PIN）</label>
+      <input type="password" id="inputPin" placeholder="設定したPINを入力">
+    </div>
+    <p style="font-size:11px; color:var(--text-muted); margin-top:10px;">
+      ※ 入力値はこのブラウザの localStorage にのみ保存されます。
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-sm btn-danger" id="btnClearConfig">設定をクリア</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sm" id="btnCancelConfig">キャンセル</button>
+        <button class="btn btn-sm btn-primary" id="btnSaveConfig">保存して接続</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- トースト通知 -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // localStorage キー定義
+  const STORAGE_URL = 'geo_parent_gas_url';
+  const STORAGE_PIN = 'geo_parent_admin_pin';
+  const STORAGE_THEME = 'geo_parent_theme';
+
+  // アプリ状態
+  const state = {
+    mode: 'idle', // 'live' | 'demo' | 'error'
+    raw: { answers: [], chats: [], students: {} },
+    selectedStudent: '__ALL__',
+    weakListCache: [],
+    clearConfirmArmed: false,
+    clearConfirmTimer: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  // ==========================================
+  // 初期化
+  // ==========================================
+  function init() {
+    const savedTheme = localStorage.getItem(STORAGE_THEME) || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
+    const savedUrl = localStorage.getItem(STORAGE_URL) || '';
+    const savedPin = localStorage.getItem(STORAGE_PIN) || '';
+    $('inputGasUrl').value = savedUrl;
+    $('inputPin').value = savedPin;
+
+    bindEvents();
+
+    if (savedUrl && savedPin) {
+      fetchLiveData();
+    } else {
+      loadDemoData(false);
+    }
+  }
+
+  function bindEvents() {
+    // テーマ切替
+    $('btnTheme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem(STORAGE_THEME, next);
+      showToast(next === 'dark' ? 'ダークモードに切り替えました' : 'ライトモードに切り替えました');
+    });
+
+    // 設定モーダル開閉
+    $('btnOpenConfig').addEventListener('click', openConfigModal);
+    $('btnCloseConfig').addEventListener('click', closeConfigModal);
+    $('btnCancelConfig').addEventListener('click', closeConfigModal);
+    $('configModal').addEventListener('click', (e) => {
+      if (e.target === $('configModal')) closeConfigModal();
+    });
+
+    // 設定保存して接続
+    $('btnSaveConfig').addEventListener('click', () => {
+      const url = $('inputGasUrl').value.trim();
+      const pin = $('inputPin').value.trim();
+      if (!url || !pin) {
+        showToast('GAS URLと管理者PINの両方を入力してください');
+        return;
+      }
+      localStorage.setItem(STORAGE_URL, url);
+      localStorage.setItem(STORAGE_PIN, pin);
+      closeConfigModal();
+      fetchLiveData();
+    });
+
+    // 設定クリア（confirm不使用の2段階クリック確認）
+    $('btnClearConfig').addEventListener('click', () => {
+      if (!state.clearConfirmArmed) {
+        state.clearConfirmArmed = true;
+        $('btnClearConfig').textContent = 'もう一度押すと削除';
+        clearTimeout(state.clearConfirmTimer);
+        state.clearConfirmTimer = setTimeout(resetClearButton, 3500);
+        return;
+      }
+      localStorage.removeItem(STORAGE_URL);
+      localStorage.removeItem(STORAGE_PIN);
+      $('inputGasUrl').value = '';
+      $('inputPin').value = '';
+      resetClearButton();
+      closeConfigModal();
+      loadDemoData(false);
+      showToast('接続設定をクリアし、デモモードに切り替えました');
+    });
+
+    // デモ表示
+    $('btnDemo').addEventListener('click', () => {
+      loadDemoData(true);
+    });
+
+    // 最新を取得
+    $('btnRefresh').addEventListener('click', () => {
+      const url = localStorage.getItem(STORAGE_URL) || '';
+      const pin = localStorage.getItem(STORAGE_PIN) || '';
+      if (!url || !pin) {
+        openConfigModal();
+        showToast('本番データを取得するにはGAS接続設定を入力してください');
+        return;
+      }
+      fetchLiveData();
+    });
+
+    // 対象生徒切替
+    $('studentSelect').addEventListener('change', (e) => {
+      state.selectedStudent = e.target.value;
+      renderAll();
+      syncMemoEditor();
+    });
+
+    // タブ切替
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // フィルター
+    ['weakCategoryFilter', 'weakTypeFilter', 'weakSearch'].forEach((id) => {
+      $(id).addEventListener('input', renderWeakTab);
+      $(id).addEventListener('change', renderWeakTab);
+    });
+    ['chatCategoryFilter', 'chatSearch'].forEach((id) => {
+      $(id).addEventListener('input', renderChatsTab);
+      $(id).addEventListener('change', renderChatsTab);
+    });
+    ['historyCategoryFilter', 'historyResultFilter'].forEach((id) => {
+      $(id).addEventListener('change', renderHistoryTab);
+    });
+
+    // 指導メモ保存
+    $('btnSaveMemo').addEventListener('click', saveStudentMemo);
+
+    // CSV出力
+    $('btnExportCsv').addEventListener('click', exportCsv);
+  }
+
+  function openConfigModal() {
+    resetClearButton();
+    $('inputGasUrl').value = localStorage.getItem(STORAGE_URL) || '';
+    $('inputPin').value = localStorage.getItem(STORAGE_PIN) || '';
+    $('configModal').classList.add('open');
+  }
+
+  function closeConfigModal() {
+    resetClearButton();
+    $('configModal').classList.remove('open');
+  }
+
+  function resetClearButton() {
+    state.clearConfirmArmed = false;
+    clearTimeout(state.clearConfirmTimer);
+    $('btnClearConfig').textContent = '設定をクリア';
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === tabName);
+    });
+    document.querySelectorAll('.tab-panel').forEach((p) => {
+      p.classList.toggle('active', p.id === 'tab-' + tabName);
+    });
+  }
+
+  // ==========================================
+  // GAS 通信
+  // ==========================================
+  async function fetchLiveData() {
+    const url = localStorage.getItem(STORAGE_URL) || '';
+    const pin = localStorage.getItem(STORAGE_PIN) || '';
+    if (!url || !pin) {
+      openConfigModal();
+      return;
+    }
+
+    setStatus('idle', 'GASから最新データを取得中...');
+    $('btnRefresh').disabled = true;
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'getDashboard', pin: pin })
+      });
+
+      if (!res.ok) {
+        throw new Error('HTTP ' + res.status);
+      }
+
+      const data = await res.json();
+      if (!data.ok) {
+        state.mode = 'error';
+        setStatus('err', '接続エラー：' + (data.error || '認証またはサーバーエラー'));
+        if (data.authError) openConfigModal();
+        showToast(data.error || 'データ取得に失敗しました');
+        return;
+      }
+
+      state.mode = 'live';
+      state.raw = {
+        answers: Array.isArray(data.answers) ? data.answers : [],
+        chats: Array.isArray(data.chats) ? data.chats : [],
+        students: data.students && typeof data.students === 'object' ? data.students : {}
+      };
+
+      setStatus('live', 'GASリアルタイム接続中');
+      $('lastUpdatedText').textContent = '最終更新：' + formatDateTime(data.generatedAt || new Date().toISOString());
+      populateStudentSelect();
+      populateCategoryFilters();
+      renderAll();
+      syncMemoEditor();
+      showToast('最新データを取得しました');
+    } catch (err) {
+      state.mode = 'error';
+      setStatus('err', '通信エラー：URLまたはGASの公開設定（全員アクセス可）を確認してください');
+      showToast('通信エラー：' + err.message);
+    } finally {
+      $('btnRefresh').disabled = false;
+    }
+  }
+
+  async function saveStudentMemo() {
+    const studentId = $('memoStudentId').value.trim();
+    const displayName = $('memoDisplayName').value.trim() || studentId;
+    const memo = $('memoText').value.trim();
+
+    if (!studentId) {
+      showToast('生徒IDを入力してください');
+      return;
+    }
+
+    // デモモード時はローカル状態へ即時反映
+    if (state.mode === 'demo') {
+      state.raw.students[studentId] = {
+        studentId: studentId,
+        displayName: displayName,
+        memo: memo,
+        lastActive: (state.raw.students[studentId] && state.raw.students[studentId].lastActive) || new Date().toISOString()
+      };
+      populateStudentSelect();
+      renderStudentsTab();
+      showToast('デモ環境上で指導メモを更新しました');
+      return;
+    }
+
+    const url = localStorage.getItem(STORAGE_URL) || '';
+    const pin = localStorage.getItem(STORAGE_PIN) || '';
+    if (!url || !pin) {
+      openConfigModal();
+      showToast('先にGAS接続設定を行ってください');
+      return;
+    }
+
+    $('btnSaveMemo').disabled = true;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'saveStudentMemo',
+          pin: pin,
+          studentId: studentId,
+          displayName: displayName,
+          memo: memo
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showToast('保存失敗：' + (data.error || 'エラー'));
+        return;
+      }
+      state.raw.students[studentId] = {
+        studentId: studentId,
+        displayName: displayName,
+        memo: memo,
+        lastActive: (state.raw.students[studentId] && state.raw.students[studentId].lastActive) || new Date().toISOString()
+      };
+      populateStudentSelect();
+      renderStudentsTab();
+      showToast('指導メモをスプレッドシートに保存しました');
+    } catch (err) {
+      showToast('保存エラー：' + err.message);
+    } finally {
+      $('btnSaveMemo').disabled = false;
+    }
+  }
+
+  // ==========================================
+  // 集計ロジック
+  // ==========================================
+  function getFilteredAnswers() {
+    if (state.selectedStudent === '__ALL__') return state.raw.answers;
+    return state.raw.answers.filter((a) => a.studentId === state.selectedStudent);
+  }
+
+  function getFilteredChats() {
+    if (state.selectedStudent === '__ALL__') return state.raw.chats;
+    return state.raw.chats.filter((c) => c.studentId === state.selectedStudent);
+  }
+
+  function getStudentLabel(studentId) {
+    const info = state.raw.students[studentId];
+    return info && info.displayName ? info.displayName : studentId;
+  }
+
+  function buildQuestionStats(answers) {
+    const map = {};
+    const sorted = answers.slice().sort((a, b) => (a.timestamp || '').localeCompare(b.timestamp || ''));
+
+    sorted.forEach((row) => {
+      const key = row.category + '::' + (row.questionId || row.questionTitle);
+      if (!map[key]) {
+        map[key] = {
+          key: key,
+          category: row.category || '未分類',
+          questionId: row.questionId || '',
+          questionTitle: row.questionTitle || row.questionId || '無題',
+          attempts: 0,
+          correctCount: 0,
+          wrongCount: 0,
+          streakWrong: 0,
+          latestCorrect: false,
+          needHelpCount: 0,
+          latestNeedHelp: false,
+          lastWrongChoice: '',
+          correctAnswer: row.correctAnswer || '',
+          lastTimestamp: ''
+        };
+      }
+      const st = map[key];
+      st.attempts++;
+      if (row.isCorrect) {
+        st.correctCount++;
+        st.streakWrong = 0;
+        st.latestCorrect = true;
+      } else {
+        st.wrongCount++;
+        st.streakWrong++;
+        st.latestCorrect = false;
+        st.lastWrongChoice = row.selectedAnswer || '（未記録）';
+      }
+      if (row.needHelp) st.needHelpCount++;
+      st.latestNeedHelp = !!row.needHelp;
+      if (row.correctAnswer) st.correctAnswer = row.correctAnswer;
+      st.lastTimestamp = row.timestamp;
+    });
+
+    return Object.values(map)
+      .map((st) => {
+        st.accuracy = st.attempts ? Math.round((st.correctCount / st.attempts) * 100) : 0;
+        st.priorityScore =
+          (st.latestNeedHelp ? 1000 : 0) +
+          (st.needHelpCount * 220) +
+          (st.streakWrong * 130) +
+          (!st.latestCorrect ? 80 : 0) +
+          (100 - st.accuracy) +
+          (st.wrongCount * 10);
+        return st;
+      })
+      .sort((a, b) => b.priorityScore - a.priorityScore);
+  }
+
+  function buildCategoryStats(qStats) {
+    const catMap = {};
+    qStats.forEach((q) => {
+      if (!catMap[q.category]) {
+        catMap[q.category] = {
+          category: q.category,
+          uniqueQuestions: 0,
+          latestCorrectQuestions: 0,
+          totalAttempts: 0,
+          totalCorrect: 0,
+          helpFlags: 0
+        };
+      }
+      const c = catMap[q.category];
+      c.uniqueQuestions++;
+      if (q.latestCorrect) c.latestCorrectQuestions++;
+      c.totalAttempts += q.attempts;
+      c.totalCorrect += q.correctCount;
+      if (q.latestNeedHelp || q.needHelpCount > 0) c.helpFlags++;
+    });
+
+    return Object.values(catMap)
+      .map((c) => {
+        c.latestRate = c.uniqueQuestions ? Math.round((c.latestCorrectQuestions / c.uniqueQuestions) * 100) : 0;
+        c.totalRate = c.totalAttempts ? Math.round((c.totalCorrect / c.totalAttempts) * 100) : 0;
+        return c;
+      })
+      .sort((a, b) => a.latestRate - b.latestRate);
+  }
+
+  // ==========================================
+  // 描画処理
+  // ==========================================
+  function renderAll() {
+    const answers = getFilteredAnswers();
+    const chats = getFilteredChats();
+    const qStats = buildQuestionStats(answers);
+    const catStats = buildCategoryStats(qStats);
+
+    state.weakListCache = qStats;
+
+    // KPI更新
+    const uniqueCount = qStats.length;
+    const latestCorrectTotal = qStats.filter((q) => q.latestCorrect).length;
+    const latestRate = uniqueCount ? Math.round((latestCorrectTotal / uniqueCount) * 100) : null;
+    const priorityWeakCount = qStats.filter((q) => q.latestNeedHelp || q.needHelpCount > 0 || !q.latestCorrect || q.streakWrong >= 2).length;
+    const helpFlagCount = qStats.filter((q) => q.latestNeedHelp || q.needHelpCount > 0).length;
+
+    $('kpiTotal').textContent = answers.length + '回';
+    $('kpiTotalSub').textContent = '着手したユニーク問題数：' + uniqueCount + '問';
+
+    const rateEl = $('kpiRate');
+    if (latestRate === null) {
+      rateEl.textContent = '-';
+      rateEl.className = 'kpi-value';
+      $('kpiRateSub').textContent = '回答データ待ち';
+    } else {
+      rateEl.textContent = latestRate + '%';
+      rateEl.className = 'kpi-value ' + (latestRate >= 80 ? 'c-ok' : latestRate >= 60 ? 'c-warn' : 'c-danger');
+      $('kpiRateSub').textContent = latestCorrectTotal + ' / ' + uniqueCount + ' 問が直近正解';
+    }
+
+    $('kpiWeak').textContent = priorityWeakCount + '問';
+    $('kpiWeakSub').textContent = 'うち質問フラグ付き：' + helpFlagCount + '問';
+
+    $('kpiChats').textContent = chats.length + '件';
+    const lastTs = getLatestTimestamp(answers, chats);
+    $('kpiChatsSub').textContent = '最終活動：' + (lastTs ? formatDateTime(lastTs) : '-');
+
+    // タブバッジ
+    $('badgeWeak').textContent = priorityWeakCount;
+    $('badgeChats').textContent = chats.length;
+    $('badgeHistory').textContent = answers.length;
+
+    renderOverview(catStats, qStats, chats);
+    renderWeakTab();
+    renderChatsTab();
+    renderHistoryTab();
+    renderStudentsTab();
+  }
+
+  function renderOverview(catStats, qStats, chats) {
+    // ヒートマップ
+    const hm = $('heatmapContainer');
+    if (!catStats.length) {
+      hm.innerHTML = '<div class="empty">回答データがありません。</div>';
+    } else {
+      hm.innerHTML = catStats.map((c) => {
+        const colorVar = c.latestRate >= 80 ? 'var(--ok)' : c.latestRate >= 60 ? 'var(--warn)' : 'var(--danger)';
+        const helpTag = c.helpFlags > 0 ? '<span class="pill pill-danger">質問 ' + c.helpFlags + '</span>' : '';
+        return `
+          <div class="cat-tile" data-cat="${escapeAttr(c.category)}">
+            <div class="cat-tile-top">
+              <div class="cat-name">${escapeHtml(c.category)}</div>
+              <div class="cat-rate" style="color:${colorVar}">${c.latestRate}%</div>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" style="width:${c.latestRate}%; background:${colorVar};"></div>
+            </div>
+            <div class="cat-meta">
+              <span>${c.uniqueQuestions}問着手 / 計${c.totalAttempts}回</span>
+              <span>通算${c.totalRate}% ${helpTag}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      hm.querySelectorAll('.cat-tile').forEach((tile) => {
+        tile.addEventListener('click', () => {
+          $('weakCategoryFilter').value = tile.dataset.cat;
+          $('weakTypeFilter').value = 'priority';
+          renderWeakTab();
+          switchTab('weak');
+        });
+      });
+    }
+
+    // 最優先TOP5
+    const topWeak = qStats
+      .filter((q) => q.latestNeedHelp || q.needHelpCount > 0 || !q.latestCorrect || q.wrongCount > 0)
+      .slice(0, 5);
+    const topWeakEl = $('topWeakContainer');
+    if (!topWeak.length) {
+      topWeakEl.innerHTML = '<div class="empty">要解説の弱点問題はありません。</div>';
+    } else {
+      topWeakEl.innerHTML = topWeak.map((q) => {
+        const tags = [];
+        if (q.latestNeedHelp || q.needHelpCount > 0) tags.push('<span class="pill pill-danger">質問フラグ</span>');
+        if (q.streakWrong >= 2) tags.push('<span class="pill pill-danger">' + q.streakWrong + '連続ミス</span>');
+        else if (!q.latestCorrect) tags.push('<span class="pill pill-warn">直近不正解</span>');
+        return `
+          <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+              <span class="pill pill-muted">${escapeHtml(q.category)}</span>
+              ${tags.join('')}
+            </div>
+            <div style="font-size:13px; font-weight:700;">${escapeHtml(q.questionTitle)}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+              ID: ${escapeHtml(q.questionId)} / 通算正答率 ${q.accuracy}%（${q.correctCount}/${q.attempts}）
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 直近AI質問5件
+    const recentChats = chats
+      .slice()
+      .sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''))
+      .slice(0, 5);
+    const recentEl = $('recentChatsContainer');
+    if (!recentChats.length) {
+      recentEl.innerHTML = '<div class="empty">AIへの質問履歴はありません。</div>';
+    } else {
+      recentEl.innerHTML = recentChats.map((c) => `
+        <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+          <div style="font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between; gap:6px;">
+            <span><strong>${escapeHtml(getStudentLabel(c.studentId))}</strong> · ${escapeHtml(c.category)}</span>
+            <span>${formatDateTime(c.timestamp)}</span>
+          </div>
+          <div style="font-size:12px; color:var(--accent); font-weight:700; margin-top:2px;">${escapeHtml(c.questionTitle)}</div>
+          <div style="font-size:13px; margin-top:4px;">「${escapeHtml(truncate(c.userMessage, 90))}」</div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function renderWeakTab() {
+    const catFilter = $('weakCategoryFilter').value;
+    const typeFilter = $('weakTypeFilter').value;
+    const keyword = $('weakSearch').value.trim().toLowerCase();
+
+    let rows = state.weakListCache.slice();
+    if (catFilter !== '__ALL__') rows = rows.filter((q) => q.category === catFilter);
+    if (typeFilter === 'priority') rows = rows.filter((q) => q.latestNeedHelp || q.needHelpCount > 0 || !q.latestCorrect || q.wrongCount > 0);
+    if (typeFilter === 'helpOnly') rows = rows.filter((q) => q.latestNeedHelp || q.needHelpCount > 0);
+    if (typeFilter === 'streakOnly') rows = rows.filter((q) => !q.latestCorrect);
+    if (keyword) {
+      rows = rows.filter((q) =>
+        (q.questionTitle + ' ' + q.questionId + ' ' + q.category).toLowerCase().includes(keyword)
+      );
+    }
+
+    const tbody = $('weakTableBody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">該当する問題はありません。</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map((q) => {
+      const badges = [];
+      if (q.latestNeedHelp || q.needHelpCount > 0) badges.push('<span class="pill pill-danger">質問フラグ</span>');
+      if (q.streakWrong >= 2) badges.push('<span class="pill pill-danger">' + q.streakWrong + '連続ミス</span>');
+      else if (!q.latestCorrect) badges.push('<span class="pill pill-warn">直近不正解</span>');
+      else if (q.wrongCount > 0) badges.push('<span class="pill pill-accent">克服済</span>');
+      else badges.push('<span class="pill pill-ok">安定正解</span>');
+
+      const latestBadge = q.latestCorrect
+        ? '<span class="pill pill-ok">○ 正解</span>'
+        : '<span class="pill pill-danger">× 不正解</span>';
+
+      return `
+        <tr>
+          <td><div style="display:flex; flex-direction:column; gap:4px; align-items:flex-start;">${badges.join('')}</div></td>
+          <td>
+            <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(q.category)} / ${escapeHtml(q.questionId)}</div>
+            <div style="font-weight:700;">${escapeHtml(q.questionTitle)}</div>
+          </td>
+          <td>
+            ${latestBadge}
+            <div style="font-size:12px; color:var(--text-sub); margin-top:3px;">通算 ${q.accuracy}%（${q.correctCount}/${q.attempts}）</div>
+          </td>
+          <td>
+            <div style="font-weight:700; color:${q.streakWrong >= 2 ? 'var(--danger)' : 'inherit'}">連続ミス：${q.streakWrong}</div>
+            <div style="font-size:12px; color:var(--text-muted);">累計ミス：${q.wrongCount}回</div>
+          </td>
+          <td>
+            ${q.lastWrongChoice ? '<div style="font-size:12px; color:var(--danger);">誤答：' + escapeHtml(q.lastWrongChoice) + '</div>' : '<span style="color:var(--text-muted);">-</span>'}
+            ${q.correctAnswer ? '<div style="font-size:11px; color:var(--text-muted); margin-top:2px;">正答：' + escapeHtml(q.correctAnswer) + '</div>' : ''}
+          </td>
+          <td style="white-space:nowrap; font-size:12px; color:var(--text-muted);">${formatDateTime(q.lastTimestamp)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderChatsTab() {
+    const catFilter = $('chatCategoryFilter').value;
+    const keyword = $('chatSearch').value.trim().toLowerCase();
+
+    let rows = getFilteredChats()
+      .slice()
+      .sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+
+    if (catFilter !== '__ALL__') rows = rows.filter((c) => c.category === catFilter);
+    if (keyword) {
+      rows = rows.filter((c) =>
+        (c.userMessage + ' ' + c.aiReply + ' ' + c.questionTitle + ' ' + c.questionId).toLowerCase().includes(keyword)
+      );
+    }
+
+    const container = $('chatListContainer');
+    if (!rows.length) {
+      container.innerHTML = '<div class="empty">該当するAI質問ログはありません。</div>';
+      return;
+    }
+
+    container.innerHTML = rows.map((c) => `
+      <div class="chat-item">
+        <div class="chat-meta">
+          <span class="pill pill-accent">${escapeHtml(getStudentLabel(c.studentId))}</span>
+          <span class="pill pill-muted">${escapeHtml(c.category)}</span>
+          <span style="font-weight:700; color:var(--text);">${escapeHtml(c.questionTitle)} (${escapeHtml(c.questionId)})</span>
+          <span style="margin-left:auto;">${formatDateTime(c.timestamp)}</span>
+        </div>
+        <div class="chat-q">生徒の質問：${escapeHtml(c.userMessage)}</div>
+        <details class="chat-a">
+          <summary>AIの回答を開く</summary>
+          <div class="chat-a-body">${escapeHtml(c.aiReply)}</div>
+        </details>
+      </div>
+    `).join('');
+  }
+
+  function renderHistoryTab() {
+    const catFilter = $('historyCategoryFilter').value;
+    const resFilter = $('historyResultFilter').value;
+
+    let rows = getFilteredAnswers()
+      .slice()
+      .sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+
+    if (catFilter !== '__ALL__') rows = rows.filter((r) => r.category === catFilter);
+    if (resFilter === 'wrong') rows = rows.filter((r) => !r.isCorrect);
+    if (resFilter === 'help') rows = rows.filter((r) => r.needHelp);
+
+    const tbody = $('historyTableBody');
+    const sliced = rows.slice(0, 200);
+    if (!sliced.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">該当する回答履歴はありません。</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = sliced.map((r) => `
+      <tr>
+        <td style="white-space:nowrap; font-size:12px; color:var(--text-muted);">${formatDateTime(r.timestamp)}</td>
+        <td style="white-space:nowrap;">${escapeHtml(getStudentLabel(r.studentId))}</td>
+        <td><span class="pill pill-muted">${escapeHtml(r.category)}</span></td>
+        <td>
+          <div style="font-weight:600;">${escapeHtml(r.questionTitle || r.questionId)}</div>
+          <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(r.questionId)}</div>
+        </td>
+        <td style="white-space:nowrap;">
+          ${r.isCorrect ? '<span class="pill pill-ok">正解</span>' : '<span class="pill pill-danger">不正解</span>'}
+          ${r.needHelp ? ' <span class="pill pill-warn">質問フラグ</span>' : ''}
+        </td>
+        <td style="white-space:nowrap; font-size:12px; color:var(--text-muted);">${r.timeSpentSec ? r.timeSpentSec + '秒' : '-'}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderStudentsTab() {
+    const ids = collectAllStudentIds();
+    const tbody = $('studentsTableBody');
+    if (!ids.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">生徒データがありません。</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = ids.map((sid) => {
+      const sAnswers = state.raw.answers.filter((a) => a.studentId === sid);
+      const sChats = state.raw.chats.filter((c) => c.studentId === sid);
+      const qStats = buildQuestionStats(sAnswers);
+      const latestCorrect = qStats.filter((q) => q.latestCorrect).length;
+      const rate = qStats.length ? Math.round((latestCorrect / qStats.length) * 100) : null;
+      const helpCount = qStats.filter((q) => q.latestNeedHelp || q.needHelpCount > 0).length;
+      const info = state.raw.students[sid] || {};
+      const lastTs = getLatestTimestamp(sAnswers, sChats) || info.lastActive || '';
+      const rateColor = rate === null ? 'inherit' : rate >= 80 ? 'var(--ok)' : rate >= 60 ? 'var(--warn)' : 'var(--danger)';
+
+      return `
+        <tr class="clickable-row" data-sid="${escapeAttr(sid)}">
+          <td>
+            <div style="font-weight:700;">${escapeHtml(info.displayName || sid)}</div>
+            <div style="font-size:11px; color:var(--text-muted);">ID: ${escapeHtml(sid)}</div>
+          </td>
+          <td>${sAnswers.length}回（${qStats.length}問）</td>
+          <td>${rate === null ? '-' : '<strong style="color:' + rateColor + '">' + rate + '%</strong>'}</td>
+          <td>${helpCount > 0 ? '<span class="pill pill-danger">' + helpCount + '問</span>' : '0'}</td>
+          <td>${sChats.length}件</td>
+          <td style="white-space:nowrap; font-size:12px; color:var(--text-muted);">${lastTs ? formatDateTime(lastTs) : '-'}</td>
+          <td style="font-size:12px; color:var(--text-sub); max-width:260px;">${info.memo ? escapeHtml(truncate(info.memo, 60)) : '<span style="color:var(--text-muted);">-</span>'}</td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('tr[data-sid]').forEach((tr) => {
+      tr.addEventListener('click', () => {
+        const sid = tr.dataset.sid;
+        $('studentSelect').value = sid;
+        state.selectedStudent = sid;
+        renderAll();
+        syncMemoEditor();
+        showToast(getStudentLabel(sid) + ' に絞り込みました');
+      });
+    });
+  }
+
+  // ==========================================
+  // 選択肢・メモ同期・CSV出力
+  // ==========================================
+  function collectAllStudentIds() {
+    const set = new Set();
+    state.raw.answers.forEach((a) => a.studentId && set.add(a.studentId));
+    state.raw.chats.forEach((c) => c.studentId && set.add(c.studentId));
+    Object.keys(state.raw.students || {}).forEach((id) => id && set.add(id));
+    return Array.from(set).sort();
+  }
+
+  function populateStudentSelect() {
+    const ids = collectAllStudentIds();
+    const sel = $('studentSelect');
+    const prev = state.selectedStudent;
+
+    sel.innerHTML =
+      '<option value="__ALL__">全生徒まとめ（' + ids.length + '名）</option>' +
+      ids.map((id) => `<option value="${escapeAttr(id)}">${escapeHtml(getStudentLabel(id))} (${escapeHtml(id)})</option>`).join('');
+
+    if (prev !== '__ALL__' && ids.includes(prev)) {
+      sel.value = prev;
+    } else {
+      sel.value = '__ALL__';
+      state.selectedStudent = '__ALL__';
+    }
+  }
+
+  function populateCategoryFilters() {
+    const set = new Set();
+    state.raw.answers.forEach((a) => a.category && set.add(a.category));
+    state.raw.chats.forEach((c) => c.category && set.add(c.category));
+    const cats = Array.from(set).sort();
+
+    ['weakCategoryFilter', 'chatCategoryFilter', 'historyCategoryFilter'].forEach((id) => {
+      const sel = $(id);
+      const prev = sel.value;
+      sel.innerHTML =
+        '<option value="__ALL__">全分野</option>' +
+        cats.map((c) => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+      if (cats.includes(prev)) sel.value = prev;
+    });
+  }
+
+  function syncMemoEditor() {
+    if (state.selectedStudent === '__ALL__') return;
+    const sid = state.selectedStudent;
+    const info = state.raw.students[sid] || {};
+    $('memoStudentId').value = sid;
+    $('memoDisplayName').value = info.displayName || sid;
+    $('memoText').value = info.memo || '';
+  }
+
+  function exportCsv() {
+    const rows = getFilteredAnswers();
+    if (!rows.length) {
+      showToast('出力する回答データがありません');
+      return;
+    }
+    const header = [
+      'timestamp', 'studentId', 'displayName', 'category',
+      'questionId', 'questionTitle', 'isCorrect',
+      'selectedAnswer', 'correctAnswer', 'needHelp', 'timeSpentSec'
+    ];
+    const lines = [header.join(',')];
+    rows.forEach((r) => {
+      const vals = [
+        r.timestamp, r.studentId, getStudentLabel(r.studentId), r.category,
+        r.questionId, r.questionTitle, r.isCorrect ? '1' : '0',
+        r.selectedAnswer, r.correctAnswer, r.needHelp ? '1' : '0', r.timeSpentSec
+      ].map((v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"');
+      lines.push(vals.join(','));
+    });
+
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'geo_answers_' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+    showToast('CSVファイルを出力しました');
+  }
+
+  // ==========================================
+  // デモデータ
+  // ==========================================
+  function loadDemoData(notify) {
+    const now = Date.now();
+    const ago = (mins) => new Date(now - mins * 60000).toISOString();
+
+    state.mode = 'demo';
+    state.raw = {
+      students: {
+        student_01: {
+          studentId: 'student_01',
+          displayName: '生徒A（火曜・共通テスト地理）',
+          memo: '雨温図の「緯度・海流・内陸度」の結びつけが弱め。次回はチリ沿岸と地中海沿岸の比較から入る。',
+          lastActive: ago(8)
+        },
+        student_02: {
+          studentId: 'student_02',
+          displayName: '生徒B（金曜・直前仕上げ）',
+          memo: '農業は安定。欧州の石油化学（ロッテルダム）とスペイン自動車立地の因果を口頭確認する。',
+          lastActive: ago(110)
+        }
+      },
+      answers: [
+        { timestamp: ago(320), studentId: 'student_01', category: '雨温図・気候', questionId: 'CLM-04', questionTitle: 'サンティアゴ（チリ）の雨温図判別', isCorrect: false, selectedAnswer: 'ローマ（北半球Cs）', correctAnswer: 'サンティアゴ（南半球Cs）', needHelp: false, timeSpentSec: 42 },
+        { timestamp: ago(95), studentId: 'student_01', category: '雨温図・気候', questionId: 'CLM-04', questionTitle: 'サンティアゴ（チリ）の雨温図判別', isCorrect: false, selectedAnswer: 'パース', correctAnswer: 'サンティアゴ（南半球Cs）', needHelp: true, timeSpentSec: 55 },
+        { timestamp: ago(80), studentId: 'student_01', category: '雨温図・気候', questionId: 'CLM-11', questionTitle: 'ウランバートルの年較差と降水時期', isCorrect: true, selectedAnswer: 'ウランバートル', correctAnswer: 'ウランバートル', needHelp: false, timeSpentSec: 26 },
+        { timestamp: ago(65), studentId: 'student_01', category: '農業', questionId: 'AGR-03', questionTitle: 'アメリカ合衆国の冬小麦と春小麦の分布', isCorrect: true, selectedAnswer: '北が春小麦・南が冬小麦', correctAnswer: '北が春小麦・南が冬小麦', needHelp: false, timeSpentSec: 19 },
+        { timestamp: ago(50), studentId: 'student_01', category: '工業', questionId: 'IND-07', questionTitle: 'オランダ・ロッテルダムの石油化学工業', isCorrect: false, selectedAnswer: '国内の豊富な原油産出', correctAnswer: '大型港湾と内陸パイプライン網', needHelp: true, timeSpentSec: 38 },
+        { timestamp: ago(35), studentId: 'student_01', category: '工業', questionId: 'IND-12', questionTitle: 'スペインの自動車生産が伸びた背景', isCorrect: true, selectedAnswer: '低労働コストと欧州市場アクセス', correctAnswer: '低労働コストと欧州市場アクセス', needHelp: false, timeSpentSec: 21 },
+        { timestamp: ago(18), studentId: 'student_01', category: '人口・資源', questionId: 'POP-02', questionTitle: 'アフリカの木材伐採が薪炭材中心である理由', isCorrect: false, selectedAnswer: '製紙・パルプ輸出の拡大', correctAnswer: '生活燃料としての薪・炭需要', needHelp: false, timeSpentSec: 31 },
+        { timestamp: ago(10), studentId: 'student_01', category: '農業', questionId: 'AGR-08', questionTitle: '南アメリカの商業用木材生産の特徴', isCorrect: true, selectedAnswer: 'パルプ・紙向けの商業伐採と植林', correctAnswer: 'パルプ・紙向けの商業伐採と植林', needHelp: false, timeSpentSec: 24 },
+        { timestamp: ago(210), studentId: 'student_02', category: '農業', questionId: 'AGR-03', questionTitle: 'アメリカ合衆国の冬小麦と春小麦の分布', isCorrect: true, selectedAnswer: '北が春小麦・南が冬小麦', correctAnswer: '北が春小麦・南が冬小麦', needHelp: false, timeSpentSec: 14 },
+        { timestamp: ago(185), studentId: 'student_02', category: '工業', questionId: 'IND-07', questionTitle: 'オランダ・ロッテルダムの石油化学工業', isCorrect: true, selectedAnswer: '大型港湾と内陸パイプライン網', correctAnswer: '大型港湾と内陸パイプライン網', needHelp: false, timeSpentSec: 17 },
+        { timestamp: ago(140), studentId: 'student_02', category: '雨温図・気候', questionId: 'CLM-09', questionTitle: 'リマ（ペルー）が低緯度なのに低温少雨な理由', isCorrect: false, selectedAnswer: '標高3000mの高地にあるため', correctAnswer: 'ペルー海流（寒流）の影響', needHelp: true, timeSpentSec: 44 },
+        { timestamp: ago(115), studentId: 'student_02', category: '人口・資源', questionId: 'POP-05', questionTitle: '高地都市キト（エクアドル）の気温の日較差', isCorrect: true, selectedAnswer: '空気が薄く放射冷却が強いため日較差大', correctAnswer: '空気が薄く放射冷却が強いため日較差大', needHelp: false, timeSpentSec: 22 }
+      ],
+      chats: [
+        {
+          timestamp: ago(92),
+          studentId: 'student_01',
+          category: '雨温図・気候',
+          questionId: 'CLM-04',
+          questionTitle: 'サンティアゴ（チリ）の雨温図判別',
+          userMessage: '南半球のCsまでは分かったんですが、パースとサンティアゴって雨温図だけでどうやって見分ければいいですか？',
+          aiReply: '良いところに気づきました！同じ南半球のCsでも、「海流・標高・海からの距離」で気温と降水量に明確な差が出ます。\n\n1. サンティアゴは寒流（ペルー海流）の影響を受けやすく、さらに標高約500mの内陸盆地にあるため、冬の最低気温が10℃未満まで下がり、年降水量も300〜400mm程度とかなり少なめです。\n2. パースはインド洋沿いの低地にあり、冬でも13℃前後と温暖で、年降水量は700〜800mmとサンティアゴの約2倍近く降ります。'
+        },
+        {
+          timestamp: ago(48),
+          studentId: 'student_01',
+          category: '工業',
+          questionId: 'IND-07',
+          questionTitle: 'オランダ・ロッテルダムの石油化学工業',
+          userMessage: 'ドイツの方が工業大国なのに、なんで石油化学の中心はオランダのロッテルダムなんですか？',
+          aiReply: '結論から言うと、「大型タンカーが入れる海の玄関口」と「ライン川・内陸パイプラインの起点」をオランダが押さえているからです。\n\n原油は海から運ぶため、まずはロッテルダム（ユーロポート）で荷揚げして精製・基礎原料化（川上）を行うのが最も低コストです。ドイツはその原料を受け取り、自動車部品や高機能プラスチック（川下）へ加工する役割分担になっています。'
+        },
+        {
+          timestamp: ago(138),
+          studentId: 'student_02',
+          category: '雨温図・気候',
+          questionId: 'CLM-09',
+          questionTitle: 'リマ（ペルー）が低緯度なのに低温少雨な理由',
+          userMessage: '寒流が流れているとなんで雨が降らなくなるんですか？',
+          aiReply: '海面が冷やされると、そのすぐ上の空気も冷えて重くなり、上昇気流が起きなくなるからです。\n\n雨が降るには「空気が上昇して冷え、雲ができる」プロセスが必要です。リマ沖では冷たいペルー海流が下から空気を冷やし続けるため、大気が安定してしまい、雲が育たず海岸砂漠になります。'
+        }
+      ]
+    };
+
+    setStatus('demo', 'デモモード表示中（右上の「GAS接続設定」から本番データに接続）');
+    $('lastUpdatedText').textContent = 'サンプルデータ表示中';
+    populateStudentSelect();
+    populateCategoryFilters();
+    renderAll();
+    syncMemoEditor();
+    if (notify) showToast('デモデータを読み込みました');
+  }
+
+  // ==========================================
+  // ユーティリティ
+  // ==========================================
+  function setStatus(type, msg) {
+    const dot = $('statusDot');
+    dot.className = 'dot' + (type === 'live' ? ' live' : type === 'demo' ? ' demo' : type === 'err' ? ' err' : '');
+    $('statusText').textContent = msg;
+  }
+
+  function getLatestTimestamp(answers, chats) {
+    let latest = '';
+    answers.forEach((a) => { if (a.timestamp && a.timestamp > latest) latest = a.timestamp; });
+    chats.forEach((c) => { if (c.timestamp && c.timestamp > latest) latest = c.timestamp; });
+    return latest;
+  }
+
+  function formatDateTime(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    const m = d.getMonth() + 1;
+    const day = d.getDate();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${m}/${day} ${hh}:${mm}`;
+  }
+
+  function truncate(str, n) {
+    if (!str) return '';
+    return str.length > n ? str.slice(0, n) + '…' : str;
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escapeAttr(str) {
+    return escapeHtml(str);
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
