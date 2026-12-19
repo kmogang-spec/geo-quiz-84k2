@@ -1,0 +1,2984 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>共通テスト地理 雨温図・気候 完全攻略ツール Vol.2（解説徹底強化・AI質問＆親機連携子機版・全32問）</title>
+<style>
+  :root {
+    --navy: #0f172a;
+    --navy-sub: #1e293b;
+    --navy-bd: #334155;
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --border-mid: #cbd5e1;
+
+    --u1: #d97706; --u1-bg: #fffbeb; --u1-bd: #fde68a; --u1-tx: #92400e;
+    --u2: #059669; --u2-bg: #ecfdf5; --u2-bd: #a7f3d0; --u2-tx: #065f46;
+    --u3: #2563eb; --u3-bg: #eff6ff; --u3-bd: #bfdbfe; --u3-tx: #1e40af;
+    --u4: #e11d48; --u4-bg: #fff1f2; --u4-bd: #fecdd3; --u4-tx: #9f1239;
+
+    --emerald: #059669; --emerald-lt: #10b981; --emerald-bg: #ecfdf5;
+    --rose: #e11d48; --rose-bg: #fff1f2;
+    --amber: #d97706; --amber-bg: #fffbeb;
+
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --radius: 16px;
+    --max-w: 1160px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; overflow-x: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.65;
+    touch-action: manipulation; -webkit-text-size-adjust: 100%;
+  }
+  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; touch-action: manipulation; }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  input, select { font-family: inherit; }
+  .hidden { display: none !important; }
+  .fade-in { animation: fadeIn 0.2s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Header */
+  header {
+    background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 35;
+    border-bottom: 1px solid var(--navy-bd);
+    padding-top: var(--safe-top); padding-left: var(--safe-left); padding-right: var(--safe-right);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.28);
+  }
+  .header-inner {
+    max-width: var(--max-w); margin: 0 auto; padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-align: left; min-width: 0; flex: 1; }
+  .brand-badge {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--u1), var(--u2), var(--u3));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; color: #fff; flex-shrink: 0;
+  }
+  .brand-text { min-width: 0; }
+  .brand h1 { font-size: 15px; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand p { font-size: 11px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .mini-pill {
+    background: var(--navy-sub); border: 1px solid var(--navy-bd);
+    padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .btn-reset-top {
+    min-height: 36px; padding: 0 11px; border-radius: 10px;
+    background: var(--navy-sub); border: 1px solid #475569; color: #e2e8f0;
+    font-weight: 700; font-size: 12px;
+  }
+  .btn-reset-top:hover { background: #881337; border-color: var(--rose); color: #fff; }
+
+  .tab-nav-wrap { background: var(--navy-sub); border-top: 1px solid rgba(255,255,255,0.06); }
+  .tab-nav {
+    max-width: var(--max-w); margin: 0 auto; padding: 6px 12px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  }
+  .tab-btn {
+    min-height: 38px; padding: 6px 4px; border-radius: 10px; color: #cbd5e1;
+    font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 4px;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .tab-btn.active { background: linear-gradient(135deg, var(--u2), var(--u3)); color: #fff; }
+
+  /* Main */
+  main {
+    width: 100%; max-width: var(--max-w); margin: 0 auto;
+    padding: 16px calc(16px + var(--safe-right)) calc(32px + var(--safe-bottom)) calc(16px + var(--safe-left));
+    flex: 1;
+  }
+  main.bottom-pad { padding-bottom: calc(108px + var(--safe-bottom)); }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05); margin-bottom: 16px;
+  }
+  .card-dark {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff; border: 1px solid var(--navy-bd); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18); margin-bottom: 16px;
+  }
+  .sec-title { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sec-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+
+  /* Badges */
+  .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 800; }
+  .badge-u1 { background: var(--u1-bg); color: var(--u1-tx); border: 1px solid var(--u1-bd); }
+  .badge-u2 { background: var(--u2-bg); color: var(--u2-tx); border: 1px solid var(--u2-bd); }
+  .badge-u3 { background: var(--u3-bg); color: var(--u3-tx); border: 1px solid var(--u3-bd); }
+  .badge-u4 { background: var(--u4-bg); color: var(--u4-tx); border: 1px solid var(--u4-bd); }
+  .badge-gray { background: #f1f5f9; color: #334155; border: 1px solid var(--border-mid); }
+
+  /* Dashboard */
+  .dash-layout { display: flex; flex-direction: column; gap: 14px; }
+  @media (min-width: 900px) {
+    .dash-layout { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; }
+    .dash-progress-col { flex: 1; }
+    .stat-boxes { width: 390px; margin-top: 0 !important; flex-shrink: 0; }
+  }
+  .dash-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .dash-bar-bg { width: 100%; height: 11px; background: var(--navy-sub); border-radius: 99px; overflow: hidden; margin: 8px 0 10px; }
+  .dash-bar-fill { height: 100%; background: linear-gradient(90deg, var(--u1), var(--u2), var(--u3), var(--u4)); width: 0%; transition: width 0.35s ease; }
+  .stat-boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .stat-box { background: var(--navy-sub); border: 1px solid var(--navy-bd); border-radius: 12px; padding: 10px 4px; text-align: center; }
+  .stat-box .lbl { font-size: 10.5px; color: #94a3b8; font-weight: 600; }
+  .stat-box .val { font-size: 19px; font-weight: 800; margin-top: 2px; }
+
+  /* Unit Matrix */
+  .unit-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 600px) { .unit-grid { grid-template-columns: 1fr 1fr; } }
+  .matrix-cell {
+    text-align: left; width: 100%; min-height: 110px; padding: 15px; border-radius: 14px;
+    border: 2px solid var(--border); background: #fff;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .matrix-cell:hover { border-color: #64748b; background: #f8fafc; }
+  .matrix-cell.done { border-color: var(--emerald-lt); background: var(--emerald-bg); }
+  .cell-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .cell-title { font-size: 14.5px; font-weight: 800; color: var(--text); }
+  .cell-bar-bg { width: 100%; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .cell-bar { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+  .cell-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  /* Mode Grid & Switches */
+  .mode-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+  @media (min-width: 640px) { .mode-grid { grid-template-columns: 1fr 1fr; } }
+  .mode-btn {
+    width: 100%; min-height: 56px; padding: 12px 15px; border-radius: 13px;
+    border: 2px solid var(--border); background: #fff; color: var(--text);
+    font-weight: 800; font-size: 14px; text-align: left;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .mode-btn:hover:not(:disabled) { border-color: var(--navy); background: #f8fafc; }
+  .mode-btn.accent-all { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .mode-btn.accent-all small { color: #cbd5e1; }
+  .mode-btn small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+
+  .switch-wrap { border-top: 1px solid var(--border); padding-top: 10px; display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 640px) { .switch-wrap { grid-template-columns: 1fr 1fr; gap: 14px; } }
+  .ios-switch-row {
+    display: flex; align-items: center; justify-content: space-between; min-height: 46px;
+    padding: 6px 12px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border);
+    cursor: pointer; user-select: none;
+  }
+  .ios-switch-label { font-size: 13.5px; font-weight: 700; }
+  .ios-switch { position: relative; width: 51px; height: 31px; flex-shrink: 0; }
+  .ios-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .ios-slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; transition: background-color 0.2s; }
+  .ios-slider::before { content: ""; position: absolute; width: 27px; height: 27px; left: 2px; top: 2px; background: #fff; border-radius: 50%; box-shadow: 0 2px 5px rgba(15,23,42,0.22); transition: transform 0.2s; }
+  .ios-switch input:checked + .ios-slider { background: var(--u2); }
+  .ios-switch input:checked + .ios-slider::before { transform: translateX(20px); }
+
+  /* Quiz Split */
+  .quiz-status-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
+  .quiz-status-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .badge-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .q-counter { font-size: 13px; font-weight: 800; background: #f1f5f9; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--border); }
+  .q-progress-bg { width: 100%; height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 7px; }
+  .q-progress-fill { height: 100%; background: linear-gradient(90deg, var(--u2), var(--u3)); width: 0%; transition: width 0.25s; }
+  .q-meta-row { display: flex; justify-content: space-between; font-size: 11.5px; color: #64748b; font-weight: 600; }
+
+  .quiz-split { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 900px) { .quiz-split { grid-template-columns: 1.08fr 0.92fr; gap: 18px; align-items: start; } }
+
+  /* Visual Container */
+  .visual-box {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 13px;
+    padding: 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .visual-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .visual-row.cols-2 { grid-template-columns: 1fr 1fr; }
+  .visual-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 520px) { .visual-row.cols-3 { grid-template-columns: 1fr 1fr; } }
+  .svg-frame { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 6px; overflow: hidden; }
+  .svg-frame svg { display: block; width: 100%; height: auto; }
+  .svg-caption { font-size: 11px; font-weight: 800; color: var(--muted); text-align: center; margin-top: 4px; }
+
+  .q-text { font-size: 15.5px; font-weight: 800; line-height: 1.65; margin-bottom: 14px; word-break: break-word; }
+  .choices-wrap { display: flex; flex-direction: column; gap: 9px; }
+  .choice-btn {
+    width: 100%; min-height: 52px; text-align: left; padding: 12px 14px; border-radius: 13px;
+    border: 2px solid var(--border); background: #fff; color: var(--text);
+    display: flex; align-items: flex-start; gap: 11px; font-size: 14.5px; font-weight: 600; line-height: 1.55;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: #64748b; background: #f8fafc; }
+  .choice-key {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9;
+    color: #334155; font-weight: 800; font-size: 13px; flex-shrink: 0; margin-top: 1px;
+  }
+  .choice-btn.correct { border-color: var(--emerald-lt); background: var(--emerald-bg); opacity: 1; }
+  .choice-btn.correct .choice-key { background: var(--emerald); color: #fff; }
+  .choice-btn.wrong { border-color: #f43f5e; background: var(--rose-bg); opacity: 1; }
+  .choice-btn.wrong .choice-key { background: var(--rose); color: #fff; }
+  .choice-btn.dim { opacity: 0.52; background: #f8fafc; }
+
+  .exp-placeholder { display: none; }
+  @media (min-width: 900px) {
+    .exp-placeholder {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      min-height: 400px; background: #f8fafc; border: 2px dashed var(--border-mid);
+      border-radius: var(--radius); padding: 28px; color: var(--muted);
+    }
+    .exp-placeholder.hidden { display: none !important; }
+  }
+
+  .result-banner {
+    border-radius: 14px; padding: 13px 15px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 12px; border: 2px solid; scroll-margin-top: 116px;
+  }
+  .result-banner.ok { background: var(--emerald-bg); border-color: #34d399; color: #064e3b; }
+  .result-banner.ng { background: var(--rose-bg); border-color: #fb7185; color: #881337; }
+  .result-icon { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: #fff; flex-shrink: 0; }
+  .ok .result-icon { background: var(--emerald); }
+  .ng .result-icon { background: var(--rose); }
+
+  .exp-block { border-radius: 12px; padding: 14px 15px; margin-bottom: 10px; font-size: 14px; line-height: 1.72; word-break: break-word; }
+  .exp-block:last-child { margin-bottom: 0; }
+  .exp-block h3 { font-size: 13px; font-weight: 800; margin-bottom: 5px; }
+  .exp-algo { background: var(--u3-bg); border-left: 4px solid var(--u3); color: #1e293b; }
+  .exp-algo h3 { color: var(--u3-tx); }
+  .exp-mech { background: var(--u2-bg); border-left: 4px solid var(--u2); color: #1e293b; }
+  .exp-mech h3 { color: var(--u2-tx); }
+  .exp-trap { background: var(--u1-bg); border: 1px solid var(--u1-bd); color: #1e293b; }
+  .exp-trap h3 { color: var(--u1-tx); }
+
+  /* Bottom Bar */
+  .bottom-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 10px calc(16px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(16px + var(--safe-left));
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+  }
+  .bottom-bar-inner { max-width: var(--max-w); margin: 0 auto; display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: center; }
+  .bb-home { min-height: 50px; padding: 0 14px; border-radius: 12px; background: #f1f5f9; border: 1px solid var(--border-mid); color: #334155; font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .bb-star { min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border-mid); background: #fff; color: var(--muted); font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .bb-star.active { background: var(--amber-bg); border-color: #f59e0b; color: #b45309; }
+  .bb-next { width: 100%; min-height: 50px; padding: 0 16px; border-radius: 12px; background: #94a3b8; color: #fff; font-weight: 800; font-size: 14.5px; }
+  .bb-next.ready { background: linear-gradient(135deg, var(--u2), var(--u3)); box-shadow: 0 3px 12px rgba(15,23,42,0.24); }
+  .shortcut-hint { margin-top: 12px; text-align: center; font-size: 12px; color: #64748b; }
+  .shortcut-hint kbd { background: #e2e8f0; color: #1e293b; padding: 2px 6px; border-radius: 5px; font-family: ui-monospace, monospace; font-weight: 700; font-size: 11px; }
+
+  /* Result */
+  .score-hero { font-size: 48px; font-weight: 900; color: #34d399; line-height: 1.1; }
+  .result-actions { display: grid; grid-template-columns: 1fr; gap: 10px; max-width: 640px; margin: 0 auto; }
+  @media (min-width: 600px) { .result-actions.has-wrong { grid-template-columns: 1fr 1fr; } }
+  .btn-full-danger { width: 100%; min-height: 52px; border-radius: 12px; background: var(--rose); color: #fff; font-weight: 800; font-size: 15px; }
+  .btn-full-white { width: 100%; min-height: 52px; border-radius: 12px; background: #fff; color: var(--navy); font-weight: 800; font-size: 15px; }
+  .wrong-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .wrong-item:last-child { border-bottom: none; }
+
+  /* Lab */
+  .lab-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 860px) { .lab-grid { grid-template-columns: 1.05fr 0.95fr; align-items: start; } }
+  .ctrl-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 13px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .slider-row { display: flex; flex-direction: column; gap: 4px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 800; }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--u2); height: 28px; cursor: pointer; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill-btn { padding: 7px 12px; border-radius: 9px; border: 1.5px solid var(--border-mid); background: #fff; font-size: 12.5px; font-weight: 800; color: var(--muted); }
+  .pill-btn.active { background: var(--u2); border-color: var(--u2); color: #fff; }
+  .preset-btn { padding: 6px 10px; border-radius: 8px; background: var(--u3-bg); border: 1px solid var(--u3-bd); color: var(--u3-tx); font-size: 12px; font-weight: 800; }
+  .preset-btn:hover { background: #dbeafe; }
+  .judge-box { border-radius: 12px; padding: 13px 15px; border: 2px solid; font-size: 13.5px; line-height: 1.65; }
+  .judge-bw { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+  .judge-bs { background: #fefce8; border-color: #eab308; color: #713f12; }
+  .judge-wet { background: #ecfdf5; border-color: #10b981; color: #064e3b; }
+
+  /* Browse */
+  .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  @media (min-width: 860px) { .filter-grid { grid-template-columns: 1.4fr 1fr 1.6fr; } .filter-grid .full-span { grid-column: auto !important; } }
+  .filter-grid select, .filter-grid input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border-mid); background: #fff; font-size: 14px; }
+  .filter-grid .full-span { grid-column: 1 / -1; }
+  .acc-item { border: 1px solid var(--border); border-radius: 13px; background: #fff; margin-bottom: 10px; overflow: hidden; }
+  .acc-head { width: 100%; text-align: left; padding: 13px 15px; display: flex; flex-direction: column; gap: 6px; background: #fff; }
+  .acc-head:hover { background: #f8fafc; }
+  .acc-body { padding: 14px 15px; border-top: 1px solid var(--border); background: #f8fafc; }
+  .btn-batch { min-height: 36px; padding: 0 12px; border-radius: 9px; background: #f1f5f9; border: 1px solid var(--border-mid); color: #334155; font-size: 12px; font-weight: 700; }
+
+  /* Modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 390px; width: 100%; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+  .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .btn-modal-cancel { min-height: 48px; border-radius: 12px; background: #f1f5f9; color: #334155; font-weight: 800; font-size: 14px; }
+  .btn-modal-danger { min-height: 48px; border-radius: 12px; background: var(--rose); color: #fff; font-weight: 800; font-size: 14px; }
+
+  /* 解説の改行整形＆可読性強化 */
+  .exp-block p { white-space: pre-line; line-height: 1.78; font-size: 13.8px; }
+  .exp-block h3 { font-size: 13.2px; font-weight: 800; margin-bottom: 7px; letter-spacing: 0.01em; }
+
+  /* ヘッダー連携ボタン */
+  .btn-sync-top {
+    min-height: 36px; padding: 0 11px; border-radius: 10px;
+    background: var(--navy-sub); border: 1px solid #475569; color: #e2e8f0;
+    font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;
+    white-space: nowrap;
+  }
+  .btn-sync-top.connected { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.14); }
+  .btn-sync-top:hover { background: #334155; color: #fff; }
+
+  /* 解説パネル内アクション（質問フラグ＋AI質問ボタン） */
+  .exp-action-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; padding-top: 12px;
+    border-top: 1px dashed var(--border-mid);
+  }
+  @media (max-width: 520px) { .exp-action-row { grid-template-columns: 1fr; } }
+  .btn-help-flag {
+    min-height: 44px; padding: 8px 12px; border-radius: 11px;
+    border: 1.5px solid #fda4af; background: #fff1f2; color: #be123c;
+    font-size: 12.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn-help-flag:hover { background: #ffe4e6; }
+  .btn-help-flag.active {
+    background: #e11d48; border-color: #e11d48; color: #fff;
+    box-shadow: 0 3px 10px rgba(225,29,72,0.28);
+  }
+  .btn-ask-this {
+    min-height: 44px; padding: 8px 12px; border-radius: 11px;
+    border: 1.5px solid #93c5fd; background: #eff6ff; color: #1d4ed8;
+    font-size: 12.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn-ask-this:hover { background: #dbeafe; }
+
+  /* 全画面常駐 AIチャット起動ボタン（FAB） */
+  .ai-fab {
+    position: fixed; right: calc(16px + var(--safe-right)); bottom: calc(18px + var(--safe-bottom));
+    z-index: 48; min-height: 48px; padding: 0 16px; border-radius: 999px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff;
+    font-size: 13.5px; font-weight: 800; letter-spacing: 0.01em;
+    display: inline-flex; align-items: center; gap: 7px;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.42);
+    border: 2px solid rgba(255,255,255,0.25);
+    transition: transform 0.15s, bottom 0.2s, box-shadow 0.15s;
+  }
+  .ai-fab:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37, 99, 235, 0.52); }
+  .ai-fab:active { transform: scale(0.97); }
+  body.has-bottom-bar:not(.portal-cross-mode) .ai-fab { bottom: calc(82px + var(--safe-bottom)); }
+  .ai-fab-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #fde047;
+    box-shadow: 0 0 0 2px rgba(253,224,71,0.35);
+  }
+  .ai-fab-dot.live { background: #4ade80; box-shadow: 0 0 0 2px rgba(74,222,128,0.35); }
+
+  /* AIチャットドロワー */
+  .ai-drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52);
+    z-index: 70; display: flex; justify-content: flex-end; align-items: flex-end;
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  }
+  .ai-drawer {
+    width: 100%; max-width: 460px; height: 86vh; height: 86dvh;
+    background: #ffffff; color: var(--text);
+    display: flex; flex-direction: column;
+    border-radius: 20px 20px 0 0; overflow: hidden;
+    box-shadow: 0 -10px 35px rgba(15, 23, 42, 0.28);
+    animation: slideUpDrawer 0.22s ease-out;
+  }
+  @media (min-width: 760px) {
+    .ai-drawer {
+      height: 100vh; height: 100dvh; border-radius: 20px 0 0 20px;
+      box-shadow: -10px 0 35px rgba(15, 23, 42, 0.25);
+      animation: slideLeftDrawer 0.22s ease-out;
+    }
+  }
+  @keyframes slideUpDrawer { from { transform: translateY(28px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes slideLeftDrawer { from { transform: translateX(28px); opacity: 0.7; } to { transform: translateX(0); opacity: 1; } }
+
+  .ai-drawer-head {
+    background: var(--navy); color: #fff; padding: 13px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-shrink: 0;
+  }
+  .ai-drawer-title { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+  .ai-drawer-head-btns { display: flex; align-items: center; gap: 6px; }
+  .ai-head-btn {
+    min-height: 32px; padding: 0 10px; border-radius: 8px;
+    background: var(--navy-sub); border: 1px solid var(--navy-bd); color: #e2e8f0;
+    font-size: 11.5px; font-weight: 700;
+  }
+  .ai-head-btn:hover { background: #334155; color: #fff; }
+
+  .ai-context-bar {
+    background: #eff6ff; border-bottom: 1px solid #bfdbfe;
+    padding: 8px 14px; font-size: 11.5px; font-weight: 700; color: #1e40af;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+  }
+  .ai-context-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .ai-config-warn {
+    background: #fffbeb; border-bottom: 1px solid #fde68a; color: #92400e;
+    padding: 9px 14px; font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+  }
+  .ai-config-warn button {
+    padding: 5px 10px; border-radius: 7px; background: #d97706; color: #fff; font-weight: 800; font-size: 11.5px; white-space: nowrap;
+  }
+
+  .ai-messages {
+    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    background: #f8fafc;
+  }
+  .ai-msg {
+    max-width: 88%; padding: 10px 13px; border-radius: 14px;
+    font-size: 13.5px; line-height: 1.68; white-space: pre-wrap; word-break: break-word;
+  }
+  .ai-msg.user {
+    align-self: flex-end; background: #2563eb; color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .ai-msg.bot {
+    align-self: flex-start; background: #fff; color: #0f172a;
+    border: 1px solid var(--border); border-bottom-left-radius: 4px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+  }
+  .ai-msg.sys {
+    align-self: center; max-width: 96%; background: #f1f5f9; color: #475569;
+    font-size: 12px; text-align: center; border-radius: 10px; padding: 8px 12px;
+  }
+
+  .ai-quick-chips {
+    padding: 8px 12px 4px; background: #fff; border-top: 1px solid var(--border);
+    display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; flex-shrink: 0;
+  }
+  .ai-chip {
+    padding: 5px 10px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--border-mid);
+    color: #334155; font-size: 11.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+  }
+  .ai-chip:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+
+  .ai-input-wrap {
+    padding: 10px 12px calc(10px + var(--safe-bottom)); background: #fff;
+    display: flex; gap: 8px; align-items: flex-end; flex-shrink: 0;
+  }
+  .ai-input-wrap textarea {
+    flex: 1; min-height: 42px; max-height: 110px; padding: 9px 12px;
+    border-radius: 12px; border: 1.5px solid var(--border-mid); background: #f8fafc;
+    font-size: 14px; line-height: 1.45; resize: none; font-family: inherit;
+  }
+  .ai-input-wrap textarea:focus { outline: none; border-color: #2563eb; background: #fff; }
+  .ai-send-btn {
+    min-width: 66px; height: 42px; padding: 0 14px; border-radius: 12px;
+    background: #2563eb; color: #fff; font-size: 13px; font-weight: 800; flex-shrink: 0;
+  }
+  .ai-send-btn:hover:not(:disabled) { background: #1d4ed8; }
+
+  /* 連携設定モーダル用フォーム */
+  .sync-field { margin-bottom: 12px; }
+  .sync-field label { display: block; font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 4px; }
+  .sync-field input {
+    width: 100%; min-height: 42px; padding: 8px 11px; border-radius: 10px;
+    border: 1.5px solid var(--border-mid); background: #f8fafc; font-size: 13.5px;
+  }
+  .sync-field input:focus { outline: none; border-color: #2563eb; background: #fff; }
+
+  /* ミニトースト */
+  .child-toast {
+    position: fixed; left: 50%; bottom: calc(88px + var(--safe-bottom)); transform: translateX(-50%);
+    z-index: 85; background: rgba(15,23,42,0.92); color: #fff;
+    padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25); pointer-events: none; max-width: 90vw; text-align: center;
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <button class="brand" onclick="switchTab('tab-home')" aria-label="ホームへ">
+      <div class="brand-badge">気候2</div>
+      <div class="brand-text">
+        <h1>雨温図・気候 完全攻略ツール Vol.2（解説強化・AI子機版）</h1>
+        <p>全32問・緯度/地形/海流/地域見識の徹底解説・全画面AI質問・親機リアルタイム連携</p>
+      </div>
+    </button>
+    <div class="header-right">
+      <div class="mini-pill">
+        <span>習得</span>
+        <strong id="hdr-done" style="color:#34d399;">0</strong><span>/32</span>
+        <span style="color:#475569;">|</span>
+        <strong id="hdr-acc" style="color:#fbbf24;">0%</strong>
+      </div>
+      <button class="btn-sync-top" id="btn-open-sync" onclick="openSyncModal()" title="親機・AI連携設定">⚙️ 連携</button>
+      <button class="btn-reset-top" onclick="openResetModal()">リセット</button>
+    </div>
+  </div>
+  <div class="tab-nav-wrap">
+    <nav class="tab-nav" aria-label="モード切替">
+      <button id="nav-tab-home" class="tab-btn active" onclick="switchTab('tab-home')">🏠 ホーム</button>
+      <button id="nav-tab-quiz" class="tab-btn" onclick="openQuizTab()">📝 演習</button>
+      <button id="nav-tab-lab" class="tab-btn" onclick="switchTab('tab-lab')">🧪 気候ラボ</button>
+      <button id="nav-tab-browse" class="tab-btn" onclick="switchTab('tab-browse')">📚 図版辞書</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main-wrap">
+  <!-- TAB 1: HOME -->
+  <section id="tab-home" class="fade-in">
+    <div class="card-dark">
+      <div class="dash-layout">
+        <div class="dash-progress-col">
+          <div class="dash-top">
+            <span style="font-size:12.5px;font-weight:700;color:#94a3b8;">雨温図・気候 Vol.2（地図補完版）全32問 習得率</span>
+            <strong id="dash-rate" style="font-size:22px;color:#34d399;">0%</strong>
+          </div>
+          <div class="dash-bar-bg"><div id="dash-bar" class="dash-bar-fill"></div></div>
+          <p style="font-size:12.5px;color:#cbd5e1;line-height:1.55;">乾燥限界の罠・砂漠4成因・寒流Csb・Cfa/Cfb/Cw対決・ET vs 高山H・日本の6気候区・衣食住連動を完全攻略。全32問オリジナル新作＋正答均等分散＋主要都市地図補完設計。</p>
+        </div>
+        <div class="stat-boxes">
+          <div class="stat-box"><div class="lbl">習得済</div><div id="st-correct" class="val" style="color:#34d399;">0</div></div>
+          <div class="stat-box"><div class="lbl">誤答</div><div id="st-wrong" class="val" style="color:#fb7185;">0</div></div>
+          <div class="stat-box"><div class="lbl">未回答</div><div id="st-unans" class="val" style="color:#e2e8f0;">32</div></div>
+          <div class="stat-box"><div class="lbl">要復習★</div><div id="st-star" class="val" style="color:#fbbf24;">0</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">4単元 習得マトリクス（各8問・全32問）</div>
+      <div class="sec-sub">全32問に枠内クランプ＆重なり回避付きSVG地図・雨温図・ハイサーグラフ・散布図を搭載。タップして演習を開始。</div>
+      <div id="unit-grid" class="unit-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">演習モード選択</div>
+      <div class="sec-sub">単元別で思考手順を固めたら「全32問ランダム」「誤答特訓」「★要復習」で仕上げましょう。</div>
+      <div class="mode-grid">
+        <button class="mode-btn accent-all" onclick="startQuizMode('all_random')">
+          <div>全32問ランダム実戦<small>乾燥・温帯・冷寒帯・日本6区・衣食住を総演習</small></div>
+          <span>→</span>
+        </button>
+        <button class="mode-btn" id="btn-mode-unans" onclick="startQuizMode('unanswered')">
+          <div>未回答のみ特訓（<span id="cnt-unans">32</span>問）<small>まだ1度も解いていない問題のみ</small></div>
+          <span>→</span>
+        </button>
+        <button class="mode-btn" id="btn-mode-wrong" onclick="startQuizMode('wrong')">
+          <div>誤答特訓（<span id="cnt-wrong">0</span>問）<small>直近で間違えた問題だけを徹底特訓</small></div>
+          <span>→</span>
+        </button>
+        <button class="mode-btn" id="btn-mode-star" onclick="startQuizMode('star')">
+          <div>★要復習のみ（<span id="cnt-star">0</span>問）<small>★マークをつけた問題のみ出題</small></div>
+          <span>→</span>
+        </button>
+      </div>
+      <div class="switch-wrap">
+        <label class="ios-switch-row">
+          <span class="ios-switch-label">出題順シャッフル</span>
+          <span class="ios-switch"><input type="checkbox" id="chk-shuffle-q" onchange="saveSettings()"><span class="ios-slider"></span></span>
+        </label>
+        <label class="ios-switch-row">
+          <span class="ios-switch-label">選択肢シャッフル</span>
+          <span class="ios-switch"><input type="checkbox" id="chk-shuffle-c" onchange="saveSettings()"><span class="ios-slider"></span></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: QUIZ / RESULT -->
+  <section id="tab-quiz" class="hidden fade-in">
+    <div id="view-quiz">
+      <div class="quiz-status-card">
+        <div class="quiz-status-top">
+          <div class="badge-group">
+            <span id="q-badge-unit" class="badge badge-u1">単元1</span>
+            <span id="q-badge-topic" class="badge badge-gray">乾燥限界</span>
+          </div>
+          <span id="q-counter" class="q-counter">第 1 / 8 問</span>
+        </div>
+        <div class="q-progress-bg"><div id="q-progress-fill" class="q-progress-fill"></div></div>
+        <div class="q-meta-row">
+          <span id="q-id-lbl" style="font-family:ui-monospace,monospace;font-weight:700;">Q01</span>
+          <span id="q-attempts-lbl">初見問題</span>
+        </div>
+      </div>
+
+      <div class="quiz-split">
+        <div class="card" style="margin-bottom:0;">
+          <div id="q-visual" class="visual-box"></div>
+          <div id="q-text" class="q-text"></div>
+          <div id="q-choices" class="choices-wrap"></div>
+        </div>
+
+        <div>
+          <div id="exp-placeholder" class="exp-placeholder">
+            <div style="font-size:30px;margin-bottom:8px;">🧭</div>
+            <div style="font-size:15px;font-weight:800;color:#334155;margin-bottom:6px;">再現思考アルゴリズム解説パネル</div>
+            <p style="font-size:13.5px;line-height:1.65;">左の図版と問題文から選択肢を選ぶと、ここに正誤判定と「①ケッペン×緯度・地形・海流の多角判別 → ②物理メカニズム×地域・国の見識 → ③誤答の徹底解剖＆本番の罠」が表示されます。疑問が残れば右下のAIチャットからいつでも質問できます。</p>
+          </div>
+
+          <div id="exp-area" class="hidden fade-in">
+            <div id="res-banner" class="result-banner ok">
+              <div id="res-icon" class="result-icon">○</div>
+              <div>
+                <div id="res-title" style="font-weight:800;font-size:15.5px;"></div>
+                <div id="res-sub" style="font-size:12.5px;margin-top:2px;"></div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="exp-block exp-algo">
+                <h3>①【多角判別アルゴリズム：ケッペン × 緯度・地形・海流・内陸度】</h3>
+                <p id="exp-algo"></p>
+              </div>
+              <div class="exp-block exp-mech">
+                <h3>②【物理メカニズム × 地域の風土・暮らし・産業（見識を深める解説）】</h3>
+                <p id="exp-mech"></p>
+              </div>
+              <div class="exp-block exp-trap">
+                <h3>③【誤答の徹底解剖（他地点・他国の解説）＆本番の罠】</h3>
+                <p id="exp-trap"></p>
+              </div>
+              <div class="exp-action-row">
+                <button id="btn-help-flag" class="btn-help-flag" onclick="toggleHelpFlag()">🙋 授業で聞きたい（質問フラグ）</button>
+                <button class="btn-ask-this" onclick="openAiDrawer(true)">💬 この問題についてAIに質問</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="shortcut-hint">
+        キーボード：<kbd>1</kbd>〜<kbd>4</kbd> 回答 ／ <kbd>Enter</kbd>・<kbd>Space</kbd> 次へ ／ <kbd>S</kbd> 要復習★ ／ <kbd>Esc</kbd> ホーム
+      </div>
+    </div>
+
+    <div id="view-result" class="hidden fade-in">
+      <div class="card-dark" style="text-align:center;">
+        <div style="font-size:12px;font-weight:700;color:#94a3b8;letter-spacing:0.08em;">演習結果</div>
+        <div style="margin:10px 0;">
+          <span id="fin-correct" class="score-hero">0</span>
+          <span style="font-size:20px;color:#94a3b8;font-weight:700;"> / <span id="fin-total">8</span></span>
+        </div>
+        <div style="font-size:16px;font-weight:800;margin-bottom:14px;">正答率：<span id="fin-rate" style="color:#fbbf24;">0%</span></div>
+        <div style="max-width:640px;margin:0 auto 18px;background:rgba(30,41,59,0.9);border:1px solid #334155;border-radius:12px;padding:15px;text-align:left;font-size:14px;color:#f1f5f9;">
+          <div style="font-size:11.5px;font-weight:800;color:#34d399;margin-bottom:4px;">満点ライン講評</div>
+          <p id="fin-comment"></p>
+        </div>
+        <div id="result-actions-wrap" class="result-actions">
+          <button id="btn-retry-wrong" class="btn-full-danger hidden" onclick="retryWrong()">今回間違えた問題だけ即再挑戦</button>
+          <button class="btn-full-white" onclick="switchTab('tab-home')">ホームへ戻る</button>
+        </div>
+      </div>
+
+      <div id="fin-wrong-card" class="card hidden">
+        <div class="sec-title" style="color:#be123c;margin-bottom:6px;">今回間違えた問題一覧</div>
+        <div id="fin-wrong-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: 気候ラボ -->
+  <section id="tab-lab" class="hidden fade-in">
+    <div class="card">
+      <div class="sec-title">🧪 乾燥限界リアルタイムシミュレーター（r = 20(t + a)）</div>
+      <div class="sec-sub">年平均気温 t (-5〜30℃)・年降水量 P (0〜1200mm)・降水型（冬雨/年中/夏雨）を動かして、乾燥限界線 r と砂漠限界線 r/2 の判定を体感しましょう。</div>
+      <div class="lab-grid">
+        <div class="ctrl-box">
+          <div class="slider-row">
+            <div class="slider-head"><span>年平均気温 t</span><strong id="sim-t-val" style="color:#dc2626;">15 ℃</strong></div>
+            <input type="range" id="sim-t" min="-5" max="30" value="15" step="1" oninput="updateAriditySim()">
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>年降水量 P</span><strong id="sim-p-val" style="color:#0284c7;">400 mm</strong></div>
+            <input type="range" id="sim-p" min="0" max="1200" value="400" step="10" oninput="updateAriditySim()">
+          </div>
+          <div>
+            <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;">降水型（係数 a）</div>
+            <div class="pill-row">
+              <button id="a-btn-0" class="pill-btn" onclick="setAridityA(0)">冬雨 (a=0)</button>
+              <button id="a-btn-7" class="pill-btn active" onclick="setAridityA(7)">年中平均 (a=7)</button>
+              <button id="a-btn-14" class="pill-btn" onclick="setAridityA(14)">夏雨 (a=14)</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;">代表都市プリセット</div>
+            <div class="pill-row">
+              <button class="preset-btn" onclick="applyPreset(25, 400, 14)">サヘル(BS/BW)</button>
+              <button class="preset-btn" onclick="applyPreset(-3, 400, 14)">シベリア(Dw)</button>
+              <button class="preset-btn" onclick="applyPreset(27, 90, 7)">リヤド(BWh)</button>
+              <button class="preset-btn" onclick="applyPreset(18, 400, 0)">アテネ(Cs)</button>
+              <button class="preset-btn" onclick="applyPreset(12, 200, 7)">パタゴニア(BWk)</button>
+            </div>
+          </div>
+          <div id="sim-judge" class="judge-box judge-wet"></div>
+        </div>
+        <div class="svg-frame" id="sim-svg-wrap"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">🗾 日本の6気候区 ワンタップ比較ビューア</div>
+      <div class="sec-sub">6都市を切り替えて、日本地図上の位置・雨温図・判別の急所を確認できます。</div>
+      <div class="pill-row" id="jp-pills" style="margin-bottom:14px;"></div>
+      <div class="lab-grid">
+        <div id="jp-map-wrap"></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div id="jp-climo-wrap"></div>
+          <div id="jp-desc-wrap" class="exp-block exp-mech" style="margin-bottom:0;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 図版付き辞書 -->
+  <section id="tab-browse" class="hidden fade-in">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <div>
+          <div class="sec-title">📚 全32問 図版付きキーワード検索辞書</div>
+          <div class="sec-sub" style="margin-bottom:0;">タップでSVG図版と3段解説を展開して総復習できます。</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-batch" onclick="toggleAllAcc(true)">すべて開く</button>
+          <button class="btn-batch" onclick="toggleAllAcc(false)">すべて閉じる</button>
+        </div>
+      </div>
+      <div class="filter-grid">
+        <select id="b-unit" onchange="renderBrowseList()">
+          <option value="all">単元：すべて（32問）</option>
+          <option value="u1">単元1：乾燥限界と砂漠・ステップ（8問）</option>
+          <option value="u2">単元2：地中海性気候と温帯・熱帯の対決（8問）</option>
+          <option value="u3">単元3：同緯度比較・冷帯・寒帯・高山（8問）</option>
+          <option value="u4">単元4：日本の6気候区と衣食住・土壌・農業（8問）</option>
+        </select>
+        <select id="b-status" onchange="renderBrowseList()">
+          <option value="all">状態：すべて</option>
+          <option value="correct">正解済のみ</option>
+          <option value="wrong">誤答のみ</option>
+          <option value="unanswered">未回答のみ</option>
+          <option value="star">★要復習のみ</option>
+        </select>
+        <input type="search" id="b-keyword" class="full-span" placeholder="キーワード検索（例: 乾燥限界, Csb, カナート, フェーン, ラトソル）" oninput="renderBrowseList()">
+      </div>
+      <div id="browse-count" style="font-size:12.5px;font-weight:700;color:#475569;margin-bottom:10px;"></div>
+      <div id="browse-list"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom Bar -->
+<nav id="bottom-bar-quiz" class="bottom-bar hidden" aria-label="クイズ操作バー">
+  <div class="bottom-bar-inner">
+    <button class="bb-home" onclick="switchTab('tab-home')">← ホーム (Esc)</button>
+    <button id="btn-star" class="bb-star" onclick="toggleStar()">☆ 要復習 (S)</button>
+    <button id="btn-next" class="bb-next" onclick="nextQuestion()" disabled>選択肢を選んでください</button>
+  </div>
+</nav>
+
+<!-- Reset Modal -->
+<div id="reset-modal" class="modal-backdrop hidden">
+  <div class="modal-box fade-in">
+    <h3 style="font-size:17px;font-weight:800;margin-bottom:8px;">学習進捗をリセットしますか？</h3>
+    <p style="font-size:13.5px;color:#475569;">全32問の正誤履歴・累計挑戦数・★要復習がすべて初期化されます。この操作は取り消せません。</p>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeResetModal()">キャンセル</button>
+      <button class="btn-modal-danger" onclick="executeReset()">リセットする</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- 全画面常駐 AI質問ボタン -->
+<button id="ai-fab" class="ai-fab" onclick="openAiDrawer(false)" aria-label="AIに質問する">
+  <span id="ai-fab-dot" class="ai-fab-dot"></span>
+  <span>💬 AIに質問</span>
+</button>
+
+<!-- 全画面対応 AI質問ドロワー -->
+<div id="ai-drawer-backdrop" class="ai-drawer-backdrop hidden" onclick="if(event.target===this) closeAiDrawer()">
+  <div class="ai-drawer" role="dialog" aria-modal="true" aria-label="AI地理チューター質問欄">
+    <div class="ai-drawer-head">
+      <div class="ai-drawer-title">🤖 地理AI質問チューター</div>
+      <div class="ai-drawer-head-btns">
+        <button class="ai-head-btn" onclick="openSyncModal()">⚙️ GAS設定</button>
+        <button class="ai-head-btn" onclick="clearAiMessages()">履歴クリア</button>
+        <button class="ai-head-btn" onclick="closeAiDrawer()">✕ 閉じる</button>
+      </div>
+    </div>
+    <div class="ai-context-bar">
+      <span id="ai-context-label">📎 参照中：ホーム画面（地理全般の質問OK）</span>
+    </div>
+    <div id="ai-config-warn" class="ai-config-warn hidden">
+      <span>GAS URLが未設定です。先生から案内されたURLを設定するとAIチャット＆進捗同期が使えます。</span>
+      <button onclick="openSyncModal()">設定する</button>
+    </div>
+    <div id="ai-messages" class="ai-messages"></div>
+    <div class="ai-quick-chips" id="ai-quick-chips">
+      <button class="ai-chip" onclick="sendQuickAi('この雨温図を緯度・地形・海からの距離・海流でわかりやすく整理して')">緯度・地形・海流で整理</button>
+      <button class="ai-chip" onclick="sendQuickAi('なんでこの季節に雨が減る（または増える）の？仕組みをかみ砕いて教えて')">雨季/乾季の仕組み</button>
+      <button class="ai-chip" onclick="sendQuickAi('他の選択肢が不正解になる理由と、それぞれの地域の特色を教えて')">誤答の地域解説</button>
+      <button class="ai-chip" onclick="sendQuickAi('この地域の農業や産業・暮らしとのつながりをもう少し詳しく教えて')">地域の暮らし・産業</button>
+    </div>
+    <div class="ai-input-wrap">
+      <textarea id="ai-input" rows="1" placeholder="わからないことをそのまま質問（例：なんで夏に雨が減るの？）"></textarea>
+      <button id="ai-send-btn" class="ai-send-btn" onclick="sendAiMessage()">送信</button>
+    </div>
+  </div>
+</div>
+
+<!-- 親機・AI連携（GAS設定）モーダル -->
+<div id="sync-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSyncModal()">
+  <div class="modal-box fade-in" style="max-width:440px;">
+    <h3 style="font-size:17px;font-weight:800;margin-bottom:6px;">⚙️ 親機ダッシュボード＆AIチャット連携設定</h3>
+    <p style="font-size:12.5px;color:#475569;margin-bottom:14px;line-height:1.55;">
+      設定値はブラウザ内で全分野の子機と自動共有されます。GAS URLを入力すると、回答結果・質問フラグ・AIチャットログが親機スプレッドシートへ自動連携されます。
+    </p>
+    <div class="sync-field">
+      <label for="sync-student-id">生徒ID（ニックネームや番号・本名不要）</label>
+      <input type="text" id="sync-student-id" placeholder="例: student_01">
+    </div>
+    <div class="sync-field">
+      <label for="sync-gas-url">GAS ウェブアプリURL（... /exec）</label>
+      <input type="url" id="sync-gas-url" placeholder="https://script.google.com/macros/s/....../exec">
+    </div>
+    <div style="font-size:11.5px;color:#64748b;line-height:1.5;">
+      ※ 未設定のままでも通常の演習・解説閲覧・気候ラボ・図版辞書は完全オフラインで動作します。
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeSyncModal()">閉じる</button>
+      <button class="btn-modal-danger" style="background:#2563eb;" onclick="saveSyncSettings()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<div id="child-toast" class="child-toast hidden"></div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "geo_kyote_climate_v2_vol2_stable";
+
+const UNIT_META = [
+  { key: "u1", short: "単元1：乾燥・砂漠", title: "乾燥限界と砂漠・ステップ", color: "#d97706" },
+  { key: "u2", short: "単元2：Cs・温帯・熱帯", title: "地中海性気候と温帯・熱帯の対決", color: "#059669" },
+  { key: "u3", short: "単元3：同緯度・冷寒帯", title: "同緯度比較・冷帯・寒帯・高山", color: "#2563eb" },
+  { key: "u4", short: "単元4：日本・衣食住", title: "日本の6気候区と衣食住・土壌・農業", color: "#e11d48" }
+];
+
+// =========================================================================
+// SVG 地図ポリゴン＆枠内クランプ＆ラベル重なり回避付きレンダラー
+// =========================================================================
+const LAND_POLYGONS = [
+  "12,24 22,19 42,20 65,24 85,22 102,28 118,36 125,44 114,49 102,55 98,64 90,62 84,65 82,72 95,80 100,82 94,81 84,74 74,69 64,62 56,51 50,40 38,31 20,28",
+  "128,12 155,8 164,18 152,29 138,30 130,20",
+  "100,82 110,79 125,84 145,95 144,108 134,122 122,135 112,146 106,144 107,128 109,112 100,96 100,88",
+  "171,52 178,46 186,44 190,34 198,22 212,20 222,22 250,20 290,18 330,22 352,25 344,35 322,38 312,48 302,56 300,66 286,70 282,78 276,76 270,68 260,68 256,82 248,68 240,66 228,68 220,76 214,68 216,58 206,52 198,53 190,48 184,54 176,54",
+  "174,39 179,34 181,39 178,40",
+  "322,45 325,47 321,54 314,58 310,58 314,54 319,50 321,46",
+  "164,56 175,54 190,54 205,58 214,60 222,74 230,78 222,92 218,108 208,122 198,125 194,116 190,102 186,90 176,86 164,84 162,74 165,64",
+  "224,104 229,104 227,115 223,115",
+  "275,86 285,95 298,98 286,97 274,89",
+  "290,84 298,86 297,93 290,92",
+  "294,112 312,102 325,104 333,116 330,127 316,126 304,122 294,120",
+  "353,125 357,128 351,136 347,135 352,128",
+  "260,81 262,84 260,84",
+  "300,72 304,74 305,82 301,81",
+  "10,160 350,160 350,172 10,172"
+];
+
+const MAP_VIEWS = {
+  world:    { x: 0,   y: 8,  w: 360, h: 158 },
+  eurasia:  { x: 154, y: 12, w: 202, h: 78  },
+  asia_me:  { x: 192, y: 36, w: 112, h: 66  },
+  europe:   { x: 162, y: 20, w: 66,  h: 42  },
+  africa:   { x: 150, y: 46, w: 94,  h: 88  },
+  samerica: { x: 82,  y: 70, w: 84,  h: 86  },
+  namerica: { x: 12,  y: 12, w: 126, h: 76  },
+  oceania:  { x: 280, y: 94, w: 86,  h: 52  },
+  japan:    { x: 300, y: 40, w: 34,  h: 28  },
+  hokkaido: { x: 314, y: 42, w: 16,  h: 12  }
+};
+
+function placeSafeLabel(px, py, text, vb, dir, placedRects) {
+  const fs = vb.w * 0.028;
+  const padX = fs * 0.42, padY = fs * 0.24;
+  let charUnits = 0;
+  const str = String(text);
+  for (let i = 0; i < str.length; i++) {
+    charUnits += str.charCodeAt(i) > 255 ? 1.02 : 0.62;
+  }
+  const boxW = charUnits * fs + padX * 2;
+  const boxH = fs * 1.15 + padY * 2;
+  const gap = vb.w * 0.022;
+
+  const minX = vb.x + vb.w * 0.035, maxX = vb.x + vb.w * 0.965;
+  const minY = vb.y + vb.h * 0.045, maxY = vb.y + vb.h * 0.955;
+
+  let cx = px, cy = py - gap - boxH / 2;
+  if (dir === "bottom") cy = py + gap + boxH / 2;
+  else if (dir === "left") { cx = px - gap - boxW / 2; cy = py; }
+  else if (dir === "right") { cx = px + gap + boxW / 2; cy = py; }
+
+  if (cy - boxH / 2 < minY) cy = py + gap + boxH / 2;
+  if (cy + boxH / 2 > maxY) cy = py - gap - boxH / 2;
+  if (cx - boxW / 2 < minX && dir === "left") cx = px + gap + boxW / 2;
+  if (cx + boxW / 2 > maxX && dir === "right") cx = px - gap - boxW / 2;
+
+  cx = Math.max(minX + boxW / 2, Math.min(maxX - boxW / 2, cx));
+  cy = Math.max(minY + boxH / 2, Math.min(maxY - boxH / 2, cy));
+
+  // 配置済みラベルとの重なり回避（上下シフト＋枠内クランプ）
+  if (Array.isArray(placedRects) && placedRects.length > 0) {
+    const margin = fs * 0.16;
+    const overlaps = (testCy) => {
+      const l1 = cx - boxW / 2 - margin, r1 = cx + boxW / 2 + margin;
+      const t1 = testCy - boxH / 2 - margin, b1 = testCy + boxH / 2 + margin;
+      return placedRects.some(rc => l1 < rc.r && r1 > rc.l && t1 < rc.b && b1 > rc.t);
+    };
+    if (overlaps(cy)) {
+      const step = boxH * 0.72;
+      const prefSign = dir === "bottom" ? 1 : -1;
+      for (let k = 1; k <= 6; k++) {
+        const cand1 = Math.max(minY + boxH / 2, Math.min(maxY - boxH / 2, cy + prefSign * step * k));
+        if (!overlaps(cand1)) { cy = cand1; break; }
+        const cand2 = Math.max(minY + boxH / 2, Math.min(maxY - boxH / 2, cy - prefSign * step * k));
+        if (!overlaps(cand2)) { cy = cand2; break; }
+      }
+    }
+  }
+
+  if (Array.isArray(placedRects)) {
+    placedRects.push({
+      l: cx - boxW / 2, r: cx + boxW / 2,
+      t: cy - boxH / 2, b: cy + boxH / 2
+    });
+  }
+
+  return { cx, cy, boxW, boxH, fs };
+}
+
+function renderMapSVG(cfg) {
+  const base = MAP_VIEWS[cfg.region || "world"] || MAP_VIEWS.world;
+  let vb = { x: base.x, y: base.y, w: base.w, h: base.h };
+
+  const allPts = (cfg.pins || []).map(p => ({ x: p.lon + 180, y: 90 - p.lat }));
+  if (allPts.length > 0 && cfg.region !== "world") {
+    const padX = vb.w * 0.14, padY = vb.h * 0.16;
+    let x1 = vb.x, y1 = vb.y, x2 = vb.x + vb.w, y2 = vb.y + vb.h;
+    allPts.forEach(pt => {
+      if (pt.x - padX < x1) x1 = pt.x - padX;
+      if (pt.x + padX > x2) x2 = pt.x + padX;
+      if (pt.y - padY < y1) y1 = pt.y - padY;
+      if (pt.y + padY > y2) y2 = pt.y + padY;
+    });
+    vb = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+  }
+
+  const r = vb.w * 0.0145, sw = vb.w * 0.0025, lineFs = vb.w * 0.022;
+  const lands = LAND_POLYGONS.map(pts =>
+    `<polygon points="${pts}" fill="#e2e8f0" stroke="#94a3b8" stroke-width="${sw.toFixed(2)}"/>`
+  ).join("");
+
+  const refLines = [
+    { y: 90,   label: "0°",     col: "#ef4444", dash: "" },
+    { y: 66.5, label: "23.5°N", col: "#64748b", dash: `${(sw*4).toFixed(2)},${(sw*3).toFixed(2)}` },
+    { y: 113.5,label: "23.5°S", col: "#64748b", dash: `${(sw*4).toFixed(2)},${(sw*3).toFixed(2)}` }
+  ].filter(l => l.y > vb.y + vb.h * 0.05 && l.y < vb.y + vb.h * 0.95).map(l => `
+    <line x1="${vb.x}" y1="${l.y}" x2="${vb.x + vb.w}" y2="${l.y}" stroke="${l.col}" stroke-width="${(sw*1.1).toFixed(2)}" ${l.dash ? `stroke-dasharray="${l.dash}"` : ""} stroke-opacity="0.6"/>
+    <text x="${(vb.x + vb.w * 0.015).toFixed(2)}" y="${(l.y - lineFs * 0.25).toFixed(2)}" font-size="${lineFs.toFixed(2)}" fill="${l.col}" font-weight="700">${l.label}</text>
+  `).join("");
+
+  const placedRects = [];
+  const pins = (cfg.pins || []).map(p => {
+    const x = p.lon + 180, y = 90 - p.lat;
+    const col = p.color || "#dc2626";
+    const lbl = placeSafeLabel(x, y, p.label, vb, p.dir || "top", placedRects);
+    return `
+      <circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r.toFixed(2)}" fill="${col}" stroke="#ffffff" stroke-width="${(sw*1.3).toFixed(2)}"/>
+      <rect x="${(lbl.cx - lbl.boxW/2).toFixed(2)}" y="${(lbl.cy - lbl.boxH/2).toFixed(2)}" width="${lbl.boxW.toFixed(2)}" height="${lbl.boxH.toFixed(2)}" rx="${(lbl.boxH*0.28).toFixed(2)}" fill="#ffffff" fill-opacity="0.94" stroke="#94a3b8" stroke-width="${(sw*0.8).toFixed(2)}"/>
+      <text x="${lbl.cx.toFixed(2)}" y="${(lbl.cy + lbl.fs*0.35).toFixed(2)}" font-size="${lbl.fs.toFixed(2)}" font-weight="900" fill="#0f172a" text-anchor="middle">${p.label}</text>
+    `;
+  }).join("");
+
+  return `
+    <div class="svg-frame">
+      <svg viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" style="background:#dbeafe;border-radius:6px;">
+        ${lands}${refLines}${pins}
+      </svg>
+      ${cfg.caption ? `<div class="svg-caption">${cfg.caption}</div>` : ""}
+    </div>
+  `;
+}
+
+// =========================================================================
+// SVG グラフエンジン（雨温図・ハイサー・散布図・棒グラフ・局地風模式図）
+// =========================================================================
+function renderClimographSVG(data, opts) {
+  opts = opts || {};
+  const W = 250, H = 185, padL = 32, padR = 32, padT = 22, padB = 24;
+  const cw = W - padL - padR, ch = H - padT - padB;
+  const tMin = opts.tMin !== undefined ? opts.tMin : -20;
+  const tMax = opts.tMax !== undefined ? opts.tMax : 35;
+  const pMax = opts.pMax !== undefined ? opts.pMax : 400;
+
+  const yT = t => padT + ch * (1 - (t - tMin) / (tMax - tMin));
+  const yP = p => padT + ch * (1 - Math.min(p, pMax) / pMax);
+  const xM = i => padL + (i + 0.5) * (cw / 12);
+
+  let grid = "";
+  for (let t = Math.ceil(tMin / 10) * 10; t <= tMax; t += 10) {
+    const yy = yT(t), isZero = t === 0;
+    grid += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W-padR}" y2="${yy.toFixed(1)}" stroke="${isZero ? '#475569' : '#e2e8f0'}" stroke-width="${isZero ? 1.3 : 0.8}" ${isZero ? '' : 'stroke-dasharray="2,2"'}/>`;
+    grid += `<text x="${padL-4}" y="${(yy+3).toFixed(1)}" font-size="8.5" text-anchor="end" fill="${isZero ? '#0f172a' : '#64748b'}" font-weight="${isZero ? 800 : 600}">${t}</text>`;
+  }
+  const pStep = pMax >= 400 ? 100 : 50;
+  for (let p = 0; p <= pMax; p += pStep) {
+    grid += `<text x="${W-padR+4}" y="${(yP(p)+3).toFixed(1)}" font-size="8.5" text-anchor="start" fill="#0284c7" font-weight="600">${p}</text>`;
+  }
+
+  const bw = (cw / 12) * 0.62;
+  const bars = data.p.map((val, i) => {
+    const x = xM(i) - bw / 2, y = yP(val), h = Math.max(0, padT + ch - y);
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="#60a5fa" fill-opacity="0.82" rx="1"/>`;
+  }).join("");
+  const pts = data.t.map((val, i) => `${xM(i).toFixed(1)},${yT(val).toFixed(1)}`).join(" ");
+  const dots = data.t.map((val, i) => `<circle cx="${xM(i).toFixed(1)}" cy="${yT(val).toFixed(1)}" r="2.2" fill="#dc2626"/>`).join("");
+  const months = [1,3,5,7,9,11].map(m => `<text x="${xM(m-1).toFixed(1)}" y="${H-8}" font-size="8.5" text-anchor="middle" fill="#334155" font-weight="700">${m}</text>`).join("");
+  const annP = Math.round(data.p.reduce((a, b) => a + b, 0));
+  const avgT = (data.t.reduce((a, b) => a + b, 0) / 12).toFixed(1);
+
+  return `
+    <div class="svg-frame">
+      <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <text x="${W/2}" y="13" font-size="10.5" font-weight="900" text-anchor="middle" fill="#0f172a">${data.title || "雨温図"}</text>
+        <text x="${padL-4}" y="14" font-size="8" text-anchor="end" fill="#dc2626" font-weight="700">℃</text>
+        <text x="${W-padR+4}" y="14" font-size="8" text-anchor="start" fill="#0284c7" font-weight="700">mm</text>
+        ${grid}
+        <rect x="${padL}" y="${padT}" width="${cw}" height="${ch}" fill="none" stroke="#94a3b8" stroke-width="1"/>
+        ${bars}
+        <polyline points="${pts}" fill="none" stroke="#dc2626" stroke-width="2"/>
+        ${dots}
+        ${months}
+        <text x="${W-padR-2}" y="${H-8}" font-size="7.5" text-anchor="end" fill="#64748b">年${avgT}℃ / ${annP}mm</text>
+      </svg>
+    </div>
+  `;
+}
+
+function renderHytherSVG(data, opts) {
+  opts = opts || {};
+  const W = 220, H = 185, padL = 32, padR = 16, padT = 22, padB = 26;
+  const cw = W - padL - padR, ch = H - padT - padB;
+  const tMin = opts.tMin !== undefined ? opts.tMin : -25;
+  const tMax = opts.tMax !== undefined ? opts.tMax : 35;
+  const pMax = opts.pMax !== undefined ? opts.pMax : 160;
+  const yT = t => padT + ch * (1 - (t - tMin) / (tMax - tMin));
+  const xP = p => padL + cw * (Math.min(p, pMax) / pMax);
+
+  let grid = "";
+  for (let t = Math.ceil(tMin / 10) * 10; t <= tMax; t += 10) {
+    const yy = yT(t);
+    grid += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W-padR}" y2="${yy.toFixed(1)}" stroke="${t===0?'#475569':'#e2e8f0'}" stroke-width="${t===0?1.2:0.7}"/>`;
+    grid += `<text x="${padL-4}" y="${(yy+3).toFixed(1)}" font-size="8" text-anchor="end" fill="#475569">${t}</text>`;
+  }
+  const pStep = pMax >= 250 ? 100 : (pMax >= 100 ? 50 : 25);
+  for (let p = 0; p <= pMax; p += pStep) {
+    const xx = xP(p);
+    grid += `<line x1="${xx.toFixed(1)}" y1="${padT}" x2="${xx.toFixed(1)}" y2="${padT+ch}" stroke="#e2e8f0" stroke-width="0.7"/>`;
+    grid += `<text x="${xx.toFixed(1)}" y="${H-10}" font-size="8" text-anchor="middle" fill="#475569">${p}</text>`;
+  }
+
+  const pts = data.t.map((val, i) => `${xP(data.p[i]).toFixed(1)},${yT(val).toFixed(1)}`);
+  pts.push(pts[0]);
+  const marks = [0, 3, 6, 9].map(i => {
+    const x = xP(data.p[i]), y = yT(data.t[i]);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="#2563eb"/>
+            <text x="${Math.min(W-padR-18, x+4).toFixed(1)}" y="${Math.max(padT+9, y-3).toFixed(1)}" font-size="8.5" font-weight="800" fill="#1e293b">${i+1}月</text>`;
+  }).join("");
+
+  return `
+    <div class="svg-frame">
+      <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <text x="${W/2}" y="13" font-size="10.5" font-weight="900" text-anchor="middle" fill="#0f172a">${data.title}</text>
+        <text x="${padL-4}" y="14" font-size="7.5" text-anchor="end" fill="#475569">℃</text>
+        <text x="${W-padR}" y="${H-2}" font-size="7.5" text-anchor="end" fill="#475569">月降水量(mm)</text>
+        ${grid}
+        <rect x="${padL}" y="${padT}" width="${cw}" height="${ch}" fill="none" stroke="#94a3b8" stroke-width="1"/>
+        <polyline points="${pts.join(' ')}" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+        ${marks}
+      </svg>
+    </div>
+  `;
+}
+
+function renderScatterSVG(cfg) {
+  const W = 330, H = 215, padL = 44, padR = 20, padT = 22, padB = 34;
+  const cw = W - padL - padR, ch = H - padT - padB;
+  const xS = x => padL + cw * ((x - cfg.xMin) / (cfg.xMax - cfg.xMin));
+  const yS = y => padT + ch * (1 - (y - cfg.yMin) / (cfg.yMax - cfg.yMin));
+
+  let grid = "";
+  for (let x = cfg.xMin; x <= cfg.xMax + 0.001; x += cfg.xStep) {
+    const xx = xS(x);
+    grid += `<line x1="${xx.toFixed(1)}" y1="${padT}" x2="${xx.toFixed(1)}" y2="${padT+ch}" stroke="#e2e8f0" stroke-width="0.8"/>`;
+    grid += `<text x="${xx.toFixed(1)}" y="${padT+ch+12}" font-size="8.5" text-anchor="middle" fill="#475569">${x}</text>`;
+  }
+  for (let y = cfg.yMin; y <= cfg.yMax + 0.001; y += cfg.yStep) {
+    const yy = yS(y);
+    grid += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${padL+cw}" y2="${yy.toFixed(1)}" stroke="#e2e8f0" stroke-width="0.8"/>`;
+    grid += `<text x="${padL-5}" y="${(yy+3).toFixed(1)}" font-size="8.5" text-anchor="end" fill="#475569">${y}</text>`;
+  }
+
+  let extra = "";
+  if (cfg.aridityA !== undefined) {
+    const a = cfg.aridityA, ptsR = [], ptsH = [];
+    for (let t = cfg.xMin; t <= cfg.xMax; t += 1) {
+      const r = Math.max(0, 20 * (t + a));
+      ptsR.push(`${xS(t).toFixed(1)},${yS(Math.min(r, cfg.yMax)).toFixed(1)}`);
+      ptsH.push(`${xS(t).toFixed(1)},${yS(Math.min(r / 2, cfg.yMax)).toFixed(1)}`);
+    }
+    const yEndR = yS(Math.min(20 * (cfg.xMax + a), cfg.yMax));
+    const yEndH = yS(Math.min(10 * (cfg.xMax + a), cfg.yMax));
+    extra = `
+      <polyline points="${ptsR.join(' ')}" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4,2"/>
+      <polyline points="${ptsH.join(' ')}" fill="none" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="2,2"/>
+      <text x="${padL+cw-4}" y="${Math.max(padT+10, yEndR-4).toFixed(1)}" font-size="8" font-weight="800" fill="#d97706" text-anchor="end">乾燥限界 r</text>
+      <text x="${padL+cw-4}" y="${Math.max(padT+18, yEndH-4).toFixed(1)}" font-size="8" font-weight="800" fill="#e11d48" text-anchor="end">砂漠限界 r/2</text>
+    `;
+  }
+
+  const pts = (cfg.points || []).map(p => {
+    const cx = xS(p.x), cy = yS(p.y);
+    const col = p.color || "#059669";
+    const anchor = p.anchor || (cx > padL + cw * 0.68 ? "end" : "start");
+    const lx = cx + (p.dx !== undefined ? p.dx : (anchor === "end" ? -7 : 7));
+    const ly = Math.max(padT + 10, Math.min(padT + ch - 4, cy + (p.dy !== undefined ? p.dy : 3)));
+    return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.8" fill="${col}" stroke="#fff" stroke-width="1.2"/>
+            <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="9.5" font-weight="800" fill="#0f172a" text-anchor="${anchor}">${p.label}</text>`;
+  }).join("");
+
+  return `
+    <div class="svg-frame">
+      <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <text x="${W/2}" y="13" font-size="10.5" font-weight="900" text-anchor="middle" fill="#0f172a">${cfg.title}</text>
+        ${grid}${extra}${pts}
+        <rect x="${padL}" y="${padT}" width="${cw}" height="${ch}" fill="none" stroke="#64748b" stroke-width="1"/>
+        <text x="${padL+cw/2}" y="${H-5}" font-size="9" font-weight="700" text-anchor="middle" fill="#334155">${cfg.xLabel}</text>
+        <text x="11" y="${padT+ch/2}" font-size="9" font-weight="700" text-anchor="middle" fill="#334155" transform="rotate(-90 11 ${padT+ch/2})">${cfg.yLabel}</text>
+      </svg>
+    </div>
+  `;
+}
+
+function renderBarSVG(cfg) {
+  const W = 330, H = 185, padL = 38, padR = 14, padT = 22, padB = 28;
+  const cw = W - padL - padR, ch = H - padT - padB;
+  const cols = cfg.colors || ["#2563eb", "#e11d48"];
+  const n = cfg.labels.length, sCount = cfg.series.length;
+  const grpW = cw / n, barW = Math.min(24, (grpW * 0.72) / sCount);
+
+  let grid = "";
+  for (let y = 0; y <= cfg.yMax + 0.001; y += cfg.yStep) {
+    const yy = padT + ch * (1 - y / cfg.yMax);
+    grid += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${padL+cw}" y2="${yy.toFixed(1)}" stroke="#e2e8f0" stroke-width="0.8"/>`;
+    grid += `<text x="${padL-4}" y="${(yy+3).toFixed(1)}" font-size="8" text-anchor="end" fill="#475569">${y}</text>`;
+  }
+
+  let bars = "";
+  cfg.labels.forEach((lbl, i) => {
+    const gx = padL + i * grpW + grpW / 2;
+    cfg.series.forEach((s, si) => {
+      const v = s.vals[i], h = ch * (Math.min(v, cfg.yMax) / cfg.yMax);
+      const x = gx - (sCount * barW) / 2 + si * barW;
+      bars += `<rect x="${x.toFixed(1)}" y="${(padT+ch-h).toFixed(1)}" width="${(barW-2).toFixed(1)}" height="${h.toFixed(1)}" fill="${cols[si%cols.length]}" rx="1.5"/>`;
+    });
+    bars += `<text x="${gx.toFixed(1)}" y="${padT+ch+13}" font-size="8.5" font-weight="800" text-anchor="middle" fill="#0f172a">${lbl}</text>`;
+  });
+
+  const legend = cfg.series.map((s, si) => `
+    <span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px;font-size:11px;font-weight:700;color:#334155;">
+      <span style="width:10px;height:10px;border-radius:2px;background:${cols[si%cols.length]};display:inline-block;"></span>${s.name}
+    </span>
+  `).join("");
+
+  return `
+    <div class="svg-frame">
+      <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <text x="${W/2}" y="13" font-size="10.5" font-weight="900" text-anchor="middle" fill="#0f172a">${cfg.title}</text>
+        ${grid}${bars}
+        <line x1="${padL}" y1="${padT+ch}" x2="${padL+cw}" y2="${padT+ch}" stroke="#64748b" stroke-width="1"/>
+        <text x="${padL-4}" y="14" font-size="7.5" text-anchor="end" fill="#475569">${cfg.yUnit || ""}</text>
+      </svg>
+      <div style="text-align:center;margin-top:2px;">${legend}</div>
+    </div>
+  `;
+}
+
+function renderLocalWindSVG() {
+  return `
+    <div class="svg-frame">
+      <svg viewBox="0 0 340 145" xmlns="http://www.w3.org/2000/svg" style="background:#f8fafc;border-radius:6px;">
+        <text x="170" y="14" font-size="10.5" font-weight="900" text-anchor="middle" fill="#0f172a">日本の2大局地風メカニズム模式図（東北・北陸断面）</text>
+        <polygon points="105,122 170,42 235,122" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>
+        <text x="170" y="114" font-size="8.5" font-weight="800" text-anchor="middle" fill="#334155">奥羽山脈・脊梁山脈</text>
+        <text x="52" y="136" font-size="9" font-weight="800" text-anchor="middle" fill="#0284c7">日本海側（西）</text>
+        <text x="288" y="136" font-size="9" font-weight="800" text-anchor="middle" fill="#059669">太平洋側（東）</text>
+        <path d="M 320 82 Q 265 82 222 68" fill="none" stroke="#0284c7" stroke-width="2.4"/>
+        <polygon points="222,68 230,65 228,73" fill="#0284c7"/>
+        <text x="282" y="64" font-size="8.5" font-weight="800" text-anchor="middle" fill="#0369a1">冷湿な北東風</text>
+        <text x="282" y="75" font-size="8" font-weight="700" text-anchor="middle" fill="#0369a1">（親潮上・濃霧/低温）</text>
+        <path d="M 155 44 Q 112 58 68 96" fill="none" stroke="#e11d48" stroke-width="2.4"/>
+        <polygon points="68,96 72,88 78,94" fill="#e11d48"/>
+        <text x="68" y="54" font-size="8.5" font-weight="800" text-anchor="middle" fill="#be123c">乾燥断熱昇温</text>
+        <text x="68" y="65" font-size="8" font-weight="700" text-anchor="middle" fill="#be123c">（高温・乾燥風）</text>
+      </svg>
+    </div>
+  `;
+}
+
+function renderVisualBlock(v) {
+  if (!v) return "";
+  let html = "";
+  if (v.map) html += renderMapSVG(v.map);
+  if (v.climo) html += renderClimographSVG(v.climo, v.climoOpts);
+  if (v.climos) {
+    const cls = v.climos.length === 3 ? "cols-3" : "cols-2";
+    html += `<div class="visual-row ${cls}">${v.climos.map(c => renderClimographSVG(c, v.climoOpts)).join("")}</div>`;
+  }
+  if (v.hythers) {
+    const cls = v.hythers.length === 3 ? "cols-3" : "cols-2";
+    html += `<div class="visual-row ${cls}">${v.hythers.map(h => renderHytherSVG(h, v.hytherOpts)).join("")}</div>`;
+  }
+  if (v.scatter) html += renderScatterSVG(v.scatter);
+  if (v.bar) html += renderBarSVG(v.bar);
+  if (v.localWind) html += renderLocalWindSVG();
+  return html;
+}
+
+// =========================================================================
+// 全32問データベース（正答インデックス完全均等分散・連続ゼロ）
+// u1: [2, 0, 3, 1, 2, 3, 0, 1]
+// u2: [0, 3, 1, 2, 0, 2, 3, 1]
+// u3: [3, 1, 2, 0, 1, 3, 0, 2]
+// u4: [1, 3, 0, 2, 3, 0, 2, 1]
+// =========================================================================
+const QUESTIONS = [
+  // ==================== 単元1：乾燥限界と砂漠・ステップ（Q01〜Q08） ====================
+  {
+    id: 1, unitKey: "u1", unit: "単元1：乾燥・砂漠", topic: "乾燥限界の罠（同じ400mm）",
+    visual: {
+      climos: [
+        { title: "地点A（年25.5℃ / 400mm）", t: [22,25,28,30,31,29,26,25,26,28,25,22], p: [0,0,2,10,28,68,132,120,35,5,0,0] },
+        { title: "地点B（年-2.5℃ / 400mm）", t: [-25,-20,-10,1,10,16,19,16,9,-1,-13,-22], p: [4,4,6,12,28,68,110,92,44,16,10,6] }
+      ],
+      climoOpts: { tMin: -30, tMax: 35, pMax: 150 }
+    },
+    question: "ともに年降水量400mm・夏雨型であるのに、Aが乾燥帯（BS/BW）となり、Bが針葉樹林の育つ冷帯湿潤（Dw）となる最大の理由はどれか。",
+    choices: [
+      "Aは高緯度で冬季の降雪が多いため土壌が凍結し、植物が水分を吸収できないから。",
+      "Bは冬季に暖流の影響で気温が20℃以上になり、夏に大量の雨が降るから。",
+      "Bは年平均気温が極めて低く蒸発量が小さいため、同じ400mmでも乾燥限界を上回るから。",
+      "ケッペンの気候区分では年降水量500mm未満の地域は緯度30°以内のみ乾燥帯とするから。"
+    ],
+    answer: 2,
+    expAlgo: "【ケッペン判別ルート】\n乾燥限界の公式 r = 20(t + a) に代入して判定する（ともに夏雨型なので係数 a = 14）。\n・地点A（年平均気温 t = 25.5℃）：r = 20 × (25.5 + 14) = 790mm。年降水量400mmは 790mm（乾燥限界）を大きく下回り、砂漠限界（r/2 = 395mm）ギリギリのステップ〜砂漠境界（BSh/BWh）となる。\n・地点B（年平均気温 t = -2.5℃）：r = 20 × (-2.5 + 14) = 230mm。年降水量400mmは 230mm を大きく上回るため湿潤気候となり、最寒月-25℃・最暖月19℃・冬極少雨より冷帯冬季少雨気候（Dw）と判定できる。\n\n【緯度・海からの距離・地形ロジックでの直接判別】\n・地点A：最寒月でも22℃以上・年較差約9℃→赤道〜北回帰線の低緯度（サハラ南縁のサヘル地帯）。一年中強い日射で地面が焼かれ、蒸発量が莫大になるため400mmでは水がすぐ干上がる。\n・地点B：1月-25℃・7月19℃で年較差44℃→高緯度かつ海から遠く離れた大陸内部（東シベリア〜ロシア極東内陸）。比熱の小さい陸地が冬に極低温まで冷え込み、年間を通じて蒸発が極端に抑えられるため、同じ400mmでも土壌に水分が残り森林（タイガ）が成立する。",
+    expMech: "■ 水収支（降水量 − 蒸発散量）の物理メカニズム\n植物が育つかどうかを決めるのは「降水量そのもの」ではなく「降水量と蒸発散量のバランス」である。気温が高いほど飽和水蒸気量が増えて大気が水を奪う力（蒸発能）が急激に高まる。また夏雨型（a=14）は気温が高く蒸発が最も激しい時期に雨が降るため、冬雨型（a=0）よりも多くの降水量がなければ乾燥を防げない。\n\n■ 地域の見識：サヘル（地点A）とタイガ（地点B）の暮らしの対比\n・サヘル地域（マリ・ニジェール・チャドなど）：年400mm前後の不安定な夏雨に依存し、乾燥に強いミレット（トウジンビエ）やソルガム（モロコシ）の天水農業と、牛・ヤギ・ラクダの遊牧が営まれてきた。人口急増による過放牧・過耕作・薪炭材伐採が重なると、わずかな干ばつで一気に砂漠化が進行する脆弱な地域である。\n・シベリアのタイガ（地点B）：年400mm程度でも低温ゆえに広大な針葉樹林（カラマツなど）が広がり、世界有数の林業・木材供給地となっている。冬は土壌が凍りつき永久凍土が分布するため、夏に表層だけが融けて湿地帯（泥炭地）が形成される点も特徴的だ。",
+    expTrap: "・誤答①：高緯度で土壌が凍結する特徴を持つのはB（シベリア）でありAではない。しかもAは最寒月22℃の熱帯・低緯度である。\n・誤答②：Bは1月-25℃と極寒であり、暖流の影響で冬20℃以上になることはあり得ない。\n・誤答④：ケッペン気候区分は緯度ではなく「気温と降水量の関係式」で乾燥帯を定義する。高緯度でも極端に少雨なら乾燥帯（中央アジアなど）になり得る。\n★本番の罠：「年降水量500mm未満＝すべて乾燥帯」という雑な暗記は厳禁。必ず『気温（蒸発量）× 降水季節』とセットで判断すること。"
+  },
+  {
+    id: 2, unitKey: "u1", unit: "単元1：乾燥・砂漠", topic: "砂漠の4成因と分布",
+    visual: {
+      map: { region: "world", caption: "成因が異なる世界の砂漠4地点", pins: [
+        {label:"A(リヤド)", lon:46.7, lat:24.7, dir:"top"},
+        {label:"B(ウォルビスベイ)", lon:14.5, lat:-22.9, dir:"left"},
+        {label:"C(ウルムチ)", lon:87.6, lat:43.8, dir:"top"},
+        {label:"D(トレレウ)", lon:-65.3, lat:-43.2, dir:"right"}
+      ]}
+    },
+    question: "地図中の4つの砂漠A〜Dの主な成因の組合せとして、最も適当なものはどれか。",
+    choices: [
+      "A＝亜熱帯高圧帯、B＝寒流海岸、C＝内陸隔絶、D＝偏西風の雨陰",
+      "A＝寒流海岸、B＝亜熱帯高圧帯、C＝偏西風の雨陰、D＝内陸隔絶",
+      "A＝亜熱帯高圧帯、B＝偏西風の雨陰、C＝内陸隔絶、D＝寒流海岸",
+      "A＝内陸隔絶、B＝寒流海岸、C＝亜熱帯高圧帯、D＝偏西風の雨陰"
+    ],
+    answer: 0,
+    expAlgo: "【4つの砂漠を緯度・海流・海からの距離・地形で1つずつ特定】\n・A（リヤド／北緯25°・アラビア半島内陸）：北回帰線付近の緯度帯にあり、一年中「亜熱帯高圧帯（中緯度高圧帯）」の強力な下降気流に覆われることで形成される回帰線砂漠。\n・B（ウォルビスベイ／南緯23°・アフリカ南西岸）：南回帰線付近の大陸西岸で、沖合を北上する冷たい「ベンゲラ寒流」と湧昇流が大気を下から冷やして安定化させる寒流海岸砂漠（ナミブ砂漠）。\n・C（ウルムチ／北緯44°・中国新疆）：ユーラシア大陸のほぼ中央に位置し、あらゆる海から数千km離れている（内陸隔絶）うえ、南のヒマラヤ・チベット高原や天山山脈が湿潤な気流を遮断する内陸砂漠（タクラマカン・ジュンガル盆地）。\n・D（トレレウ／南緯43°・アルゼンチン南部）：中緯度の偏西風帯にあるが、西側にそびえる標高3000〜6000m級のアンデス山脈が太平洋からの湿気をすべて遮り、東側へ乾いた風が吹き下ろす「雨陰（あまかげ）砂漠」（パタゴニア）。",
+    expMech: "■ なぜ雨が降らないのか？4成因の共通物理\n雨が降る条件は「湿った空気が上昇して冷え、雲ができること」。世界の砂漠は①下降気流で上昇できない（A）、②寒流に冷やされ大気が安定し上昇できない（B）、③そもそも海から遠く水蒸気が届かない（C）、④山脈で水蒸気を絞り取られた後に吹き下ろす（D）のいずれか、または複合で生まれる。\n\n■ 地域の見識：4つの砂漠の自然と人間社会\n・アラビア半島（A）：豊富な石油・天然ガス資本を背景に、海水淡水化や地下化石水の汲み上げ（センターピボット灌漑）で近代都市リヤドを築いた。\n・ナミブ砂漠（B）：世界最古級の砂漠。ほとんど雨が降らないのに沖合の寒流ゆえに濃霧（海霧）が頻発し、霧から水滴を集める昆虫や独自生態系が育つ。また湧昇流は栄養塩を運ぶため沖合は世界有数の好漁場になる。\n・新疆・タリム盆地周辺（C）：天山山脈などの雪解け水を地下水路「カレーズ」で山麓のオアシスへ引き、綿花・ブドウ・ハミウリ栽培とシルクロード交易が発展した。\n・パタゴニア（D）：冷涼乾燥なステップ〜砂漠が広がり、広大なエスタンシア（大牧場）で羊の粗放的放牧が行われてきた。アルゼンチンは羊毛生産でも知られる。",
+    expTrap: "・誤答②〜④は4成因の組み合わせの入れ替え。\n★本番の罠：「砂漠＝すべて亜熱帯高圧帯（暑い低緯度）」という思い込みが最大の失点源。中緯度40°台のC（中央アジア〜新疆）とD（パタゴニア）は亜熱帯高圧帯の真下ではなく、それぞれ『海からの距離（内陸度）』と『地形（偏西風の雨陰）』が主因であることを地図上の緯度から見抜こう。"
+  },
+  {
+    id: 3, unitKey: "u1", unit: "単元1：乾燥・砂漠", topic: "高温砂漠(BWh) vs 寒冷砂漠(BWk)",
+    visual: {
+      map: { region: "eurasia", caption: "高温砂漠ア（リヤド）と寒冷砂漠イ（カシュガル）の位置", pins: [
+        {label:"ア(リヤド)", lon:46.7, lat:24.7, color:"#d97706", dir:"bottom"},
+        {label:"イ(カシュガル)", lon:76.0, lat:39.5, color:"#2563eb", dir:"top"}
+      ]},
+      climos: [
+        { title: "ア", t: [15,17,22,27,32,35,37,36,33,28,21,16], p: [12,8,24,28,8,0,0,0,0,2,8,10] },
+        { title: "イ", t: [-6,-1,8,16,20,24,26,25,20,13,4,-4], p: [3,5,7,6,11,7,8,8,6,3,2,2] }
+      ],
+      climoOpts: { tMin: -10, tMax: 40, pMax: 80 }
+    },
+    question: "雨温図ア（リヤド）とイ（カシュガル：タリム盆地）の比較について、最も適当なものはどれか。",
+    choices: [
+      "アは年平均気温18℃未満の寒冷砂漠(BWk)であり、イは18℃以上の高温砂漠(BWh)である。",
+      "アとイはいずれも南半球に位置するため、1月に最高気温、7月に最低気温を記録している。",
+      "イは沖合を流れる寒流の影響で冬季に氷点下となり、夏も涼しくなる海岸砂漠である。",
+      "アは亜熱帯高圧帯下の高温砂漠(BWh)であり、イは中緯度内陸で冬氷点下となる寒冷砂漠(BWk)である。"
+    ],
+    answer: 3,
+    expAlgo: "【ケッペン判別ルート】\n・ア：年降水量約100mm（砂漠BW）＋年平均気温約26℃（18℃以上）→高温砂漠気候（BWh）。\n・イ：年降水量約68mm（砂漠BW）＋年平均気温約12℃（18℃未満）→寒冷砂漠気候（BWk）。\n・ともに7月が最高気温・1月が最低気温の山型カーブなので、両地点とも北半球である。\n\n【緯度・海からの距離・地形ロジックでの直接判別】\n・ア（リヤド／24.7°N）：北回帰線直下の低緯度のため太陽高度が年間を通じて高く、冬でも最寒月15℃と温暖で夏は37℃の酷暑（年較差22℃）。\n・イ（カシュガル／39.5°N・標高約1300m）：北緯40°付近の中緯度かつユーラシア大陸最深部の内陸盆地（タリム盆地西端）。海から極めて遠く比熱の小さい陸地が冬に強烈な放射冷却とシベリア寒気にさらされるため、1月は-6℃まで冷え込み年較差は32℃に達する。",
+    expMech: "■ 砂漠の2大温度帯（h と k）を生む緯度と大陸性\nケッペン気候区分では乾燥帯Bを年平均気温18℃で h（heiss：高温）と k（kalt：寒冷）に細分する。BWhは主に緯度15〜30°の亜熱帯高圧帯下（サハラ・アラビア・オーストラリア内陸）に広がり、BWkは緯度35〜50°の中緯度内陸（タクラマカン・ゴビ・カラクム）やパタゴニアに広がる。\n\n■ 地域の見識：リヤドとカシュガルの都市と歴史\n・リヤド（サウジアラビア）：アラビア半島中央のオアシス都市から、石油収入によって人口700万人超の巨大首都へ変貌。日中の猛暑を避けるため商業施設や都市生活は夜型化し、エネルギー消費の多くを冷房と海水淡水化が占める。\n・カシュガル（中国・新疆ウイグル自治区）：天山山脈とパミール高原・昆崙山脈の麓に位置するシルクロード最大のオアシス交易都市。ウイグル族などイスラム教徒が多く暮らし、山岳の氷河・雪解け水を利用した綿花や果樹（ブドウ・ザクロ・メロン）栽培が地域の命綱である。",
+    expTrap: "・誤答①：h（高温）とk（寒冷）の定義が完全に逆。ア（年26℃）がBWh、イ（年12℃）がBWk。\n・誤答②：7月に最高気温の山があるため北半球。南半球なら7月が谷（最低気温）になる。\n・誤答③：寒流海岸砂漠（リマやウォルビスベイ）は海の影響で年較差が5〜8℃と極めて小さく、冬に氷点下になることもない。イの年較差32℃・冬-6℃は典型的な「中緯度内陸型」のサイン。\n★本番の罠：「砂漠＝一年中暑い」という先入観を捨てること。冬の気温が氷点下なら迷わず中緯度内陸のBWk（中央アジア・新疆・ゴビ）を疑え。"
+  },
+  {
+    id: 4, unitKey: "u1", unit: "単元1：乾燥・砂漠", topic: "ステップ気候BS（夏雨型 vs 冬雨型）",
+    visual: {
+      map: { region: "africa", caption: "夏雨型BSア（サヘル）と冬雨型BSイ（モロッコ内陸）の位置", pins: [
+        {label:"ア(サヘル)", lon:2.0, lat:13.5, color:"#d97706", dir:"bottom"},
+        {label:"イ(モロッコ内陸)", lon:-5.0, lat:32.5, color:"#2563eb", dir:"top"}
+      ]},
+      climos: [
+        { title: "ア（サヘル）", t: [24,27,30,33,34,31,29,27,29,31,28,25], p: [0,0,2,8,35,75,155,195,90,15,0,0] },
+        { title: "イ（モロッコ内陸）", t: [12,14,16,18,22,26,29,29,25,21,16,13], p: [32,38,36,34,20,6,2,3,8,22,38,34] }
+      ],
+      climoOpts: { tMin: 0, tMax: 38, pMax: 220 }
+    },
+    question: "ともに北半球のステップ気候(BS)に属するアとイの降水季節が正反対になる理由として、最も適当なものはどれか。",
+    choices: [
+      "アは冬の偏西風によって夏に雨が降り、イは夏のモンスーンによって冬に雨が降るため。",
+      "アは夏の赤道低圧帯(ITCZ)の北上で夏雨型となり、イは冬の偏西風帯の南下で冬雨型となるため。",
+      "アは沖合の暖流によって夏に雨が降り、イは沖合の寒流によって冬に雨が降るため。",
+      "アは標高3000mの高原で夏に雨が降り、イは赤道直下の低地で冬に雨が降るため。"
+    ],
+    answer: 1,
+    expAlgo: "【ケッペン判別ルート】\n・ア（サヘル／ニアメ）：年降水量約580mm・年平均約28℃・夏雨型（a=14→乾燥限界r≒840mm、r/2≒420mm）→高温ステップ（BSh・夏雨型）。\n・イ（モロッコ内陸）：年降水量約270mm・年平均約20℃・冬雨型（a=0→乾燥限界r≒400mm、r/2≒200mm）→ステップ（BSh・冬雨型）。\n\n【緯度・大気大循環・地形ロジックでの直接判別】\n・ア（北緯13.5°）：サハラ砂漠（亜熱帯高圧帯）の「南側」に位置する。夏（7〜8月）に赤道低圧帯（ITCZ）が北上して一時的にかかるため夏だけ雨が降り、冬は北東貿易風（ハルマッタン）に覆われ完全無降水（0mm）になる。\n・イ（北緯32.5°）：サハラ砂漠の「北側」に位置する。夏は亜熱帯高圧帯が北上して覆うためほぼ無降水（2〜3mm）になる一方、冬は偏西風帯と温帯低気圧が南下してくるため冬に雨が降る。さらにアトラス山脈の内陸側（風下）にあたるため、地中海沿岸より降水量が少なくステップ化する。",
+    expMech: "■ 乾燥帯を挟んだ「南北の降水季節反転」\nサハラ砂漠（亜熱帯高圧帯の中心）を境に、南縁（サヘル）は熱帯サバナ（Aw）の夏雨リズムを引き継ぎ、北縁（マグレブ内陸・イラン高原など）は地中海性気候（Cs）の冬雨リズムを引き継ぐ。つまりステップ気候（BS）は「砂漠と周囲の湿潤気候の移行帯」として、隣接する湿潤気候と同じ季節に雨が降る。\n\n■ 地域の見識：サヘルとモロッコ内陸（マグレブ）の農業と暮らし\n・モロッコ内陸（イ）：冬に降るわずかな雨を利用して冬小麦や大麦、オリーブ、アーモンドを栽培し、アトラス山脈の雪解け水も灌漑に使う。夏は乾燥するため、伝統的に山地の高地へ家畜を移動させる「移牧（トランスヒューマンス）」もみられる。\n・サヘル地域（ア）：夏の短い雨季に一気に草が芽吹くため、雨を追って南北へ移動する遊牧と、耐乾性の雑穀栽培が共存してきた。近年は気候変動による雨季の不安定化が食料安全保障や地域紛争の背景にもなっている。",
+    expTrap: "・誤答①：偏西風（冬雨）とITCZ/モンスーン（夏雨）の対応が完全に逆。\n・誤答③：サヘル（ア）は海から遠い内陸であり、暖流の影響ではない。モロッコ沖にはカナリア寒流が流れるが、冬の降水は偏西風と低気圧によるもの。\n・誤答④：アは最高34℃の低地であり標高3000mの高原ではない（標高3000mなら15℃前後まで下がる）。イは北緯32°で赤道直下ではない。\n★本番の罠：「ステップ気候＝全部夏雨」と思い込む受験生が多い。地中海沿岸の内陸側（スペイン内陸・マグレブ・アナトリア・イラン）や豪州南部内陸は『冬雨型BS』になる点を必ず押さえよう。"
+  },
+  {
+    id: 5, unitKey: "u1", unit: "単元1：乾燥・砂漠", topic: "寒流海岸砂漠の冷涼・霧メカニズム",
+    visual: {
+      map: { region: "samerica", caption: "南米の4地点①〜④", pins: [
+        {label:"①", lon:-77.0, lat:-12.0, dir:"left"},
+        {label:"②", lon:-60.0, lat:-3.1, dir:"top"},
+        {label:"③", lon:-43.2, lat:-22.9, dir:"right"},
+        {label:"④", lon:-58.4, lat:-34.6, dir:"right"}
+      ]},
+      climo: { title: "ある地点の雨温図", t: [23,24,23,21,19,17,16,16,17,18,19,21], p: [1,1,1,0,1,2,2,2,2,1,0,1] },
+      climoOpts: { tMin: 0, tMax: 30, pMax: 100 }
+    },
+    question: "年降水量わずか14mmながら夏季でも23℃前後と冷涼で、冬季に濃い海霧が発生する上の雨温図の地点はどれか。",
+    choices: [
+      "②（アマゾン低地・赤道低圧帯）",
+      "③（ブラジル南東岸・暖流沿い）",
+      "①（ペルー沿岸・寒流海岸砂漠）",
+      "④（ラプラタ川河口・温暖湿潤）"
+    ],
+    answer: 2,
+    expAlgo: "【ケッペン判別ルート】\n・年降水量わずか14mm→圧倒的な砂漠気候（BW）。\n・年平均気温約19.6℃（18℃以上）→BWh（ただし夏季でも23〜24℃と冷涼な寒流海岸型）。\n・気温曲線が7月に16℃の谷型→南半球確定。\n\n【緯度・海流・海からの距離ロジックでの直接判別】\n・緯度：南緯12°（①リマ）は赤道に極めて近い低緯度。本来なら年平均26〜28℃の熱帯になるはずだが、気温が約7℃も低く抑えられ、しかも年較差がわずか8℃（16〜24℃）と超海洋性。\n・海流の決定打：南アメリカ西岸を北上する冷たい「ペルー海流（フンボルト海流）」と、南東貿易風が表層水を沖へ吹き払うことで深海から湧き上がる「冷たい湧昇流」が海面水温を極端に下げ、沿岸の大気を冷やして霧（ガルーア）を発生させつつ降雨を完全に封じる。よって①が確定。",
+    expMech: "■ なぜ「霧は濃いのに雨が降らない」のか？\n冷たい海面がすぐ上の空気（下層大気）を冷やすと、「下に冷たく重い空気、上に暖かく軽い空気」という逆転層ができる。空気は対流（上昇）できないため背の高い雨雲（積乱雲）が育たず、水蒸気は地表付近で霧（層雲）のまま滞留する。このためリマは「傘のいらない砂漠の首都」と呼ばれる。\n\n■ 地域の見識：ペルー沿岸の漁業・農業・エルニーニョ\n・世界有数の好漁場：深層からの湧昇流はリンや窒素などの栄養塩を豊富に運ぶため植物プランクトンが大増殖し、カタクチイワシ（アンチョビ）の世界最大級の漁場となる。魚粉として家畜飼料用に輸出され、ペルー経済の柱の一つである。\n・オアシス農業と都市：背後のアンデス山脈の氷河・雪解け水を運ぶ外来河川沿いに綿花・サトウキビ・アスパラガスなどの輸出向け灌漑農業が集中し、人口の多くが沿岸砂漠地帯（コスタ）に暮らす。\n・エルニーニョ現象時は湧昇が弱まり水温が急上昇するため、アンチョビ漁が大打撃を受ける一方、普段雨が降らない砂漠に豪雨・洪水災害が発生する。",
+    expTrap: "・誤答①（②マナウス／アマゾン低地）：南緯3°の赤道低圧帯直下で年降水量2000mm超・年平均27℃の熱帯雨林（Af）。\n・誤答②（③リオデジャネイロ／ブラジル南東岸）：南緯23°でも暖流のブラジル海流＋湿った南東貿易風が山地にぶつかるため年1200mm超の多雨（Aw/Af）。\n・誤答④（④ブエノスアイレス／ラプラタ川河口）：南緯35°の大陸東岸で年降水量1100mm前後の温暖湿潤気候（Cfa）。肥沃な草原パンパが広がる。\n★本番の罠：「低緯度なのに夏23℃止まり・年較差極小・年降水量10〜20mm」を見たら、標高（高山はさらに気温が低く年10〜15℃台）ではなく『寒流海岸砂漠（リマ／ウォルビスベイ）』を即座に連想せよ。"
+  },
+  {
+    id: 6, unitKey: "u1", unit: "単元1：乾燥・砂漠", topic: "乾燥・半乾燥地域の水利用",
+    visual: {
+      map: { region: "world", caption: "乾燥地域の水利用3地点A〜C", pins: [
+        {label:"A(イラン高原)", lon:53.0, lat:32.0, dir:"top"},
+        {label:"B(カタール)", lon:51.2, lat:25.3, dir:"bottom"},
+        {label:"C(エジプト)", lon:31.2, lat:27.0, dir:"left"}
+      ]}
+    },
+    question: "地図中の乾燥地域A〜Cにおける主な水利用システムの組合せとして、最も適当なものはどれか。",
+    choices: [
+      "A＝海水淡水化、B＝外来河川灌漑、C＝カナート（地下水路）",
+      "A＝外来河川灌漑、B＝カナート（地下水路）、C＝海水淡水化",
+      "A＝カナート（地下水路）、B＝外来河川灌漑、C＝海水淡水化",
+      "A＝カナート（地下水路）、B＝海水淡水化、C＝外来河川灌漑"
+    ],
+    answer: 3,
+    expAlgo: "【地形・海からの距離・河川（水文条件）からの直接判別】\n同じ乾燥帯（BW/BS）でも、どこに水資源があるかでインフラが決まる。\n・A（イラン高原）：周囲をザグロス山脈・エルブルズ山脈など標高4000〜5000m級の山脈に囲まれた内陸高原。山麓の扇状地には豊富な地下水脈があり、強い日射による蒸発を防ぐため地下に横穴を掘って緩やかな傾斜で集落へ導く伝統的地下水路「カナート」が発達した。\n・B（カタール／ペルシャ湾岸）：平坦な半島で高山も大河川もなく、地下水の枯渇も深刻。一方、海に面しており世界屈指の天然ガス・石油輸出による潤沢な資金と安価なエネルギーがあるため、莫大な電力・熱を使う「海水淡水化プラント」が生活用水の大半を担う。\n・C（エジプト）：国土の9割以上がサハラ砂漠だが、南の熱帯雨林・エチオピア高原の豊富な雨を集めて砂漠を縦断する世界最長級の外来河川「ナイル川」が流れるため、「外来河川灌漑」に人口・農地のほぼすべてが集中する。",
+    expMech: "■ 乾燥地域における「水確保の地理的合理性」\n乾燥地で水を運ぶ最大の敵は「蒸発」と「塩類集積（塩害）」である。カナートは地下を通すことで蒸発を最小限に抑え、動力なしで重力だけで水を運ぶ持続可能な知恵である。一方、ナイル川ではアスワン・ハイ・ダム建設（1970年）により通年灌漑が可能となり耕作面積が増えた反面、肥沃なシルト（泥土）が下流に届かなくなり化学肥料への依存や土壌の塩類集積という新たな課題を生んだ。\n\n■ 地域の見識：各国の水資源と現代の社会・経済\n・イラン（A）：カナートはユネスコ世界遺産にも登録されているが、近年は電動ポンプによる深井戸揚水が増え、地下水位の急低下と地盤沈下が社会問題化している。なお同じ地下水路はアフガニスタンで「カレーズ」、北アフリカ（マグレブ）で「フォガラ」と呼ばれる。\n・カタール・UAE・サウジアラビア（B）：世界全体の海水淡水化能力の約半分が中東・ペルシャ湾岸に集中する。淡水化は膨大なエネルギー消費と高塩分排水（ブライン）による海洋環境負荷が課題で、近年は太陽光発電との併用が進む。\n・エジプト（C）：人口1億人超の95%以上がナイル川流域とデルタに集中。上流のエチオピアによる巨大ダム（大エチオピア・ルネサンス・ダム）建設をめぐり、水資源の国際対立（水紛争）が深刻な外交課題となっている。",
+    expTrap: "・誤答①〜③はいずれも3地域の地理条件（山麓地下水・沿岸産油国・外来河川）と水利用の対応がずれている。\n★本番の罠：ペルシャ湾岸の産油国（カタール・UAE・クウェート・サウジアラビア）には恒常的な大河川が1本も流れていない。地図で「外来河川があるのはエジプト（ナイル）・イラク（チグリス・ユーフラテス）・パキスタン（インダス）・中央アジア（アムダリヤ・シルダリヤ）」と区別して覚えておこう。"
+  },
+  {
+    id: 7, unitKey: "u1", unit: "単元1：乾燥・砂漠", topic: "サハラ〜ギニア湾の南北縦断",
+    visual: {
+      map: { region: "africa", caption: "南北縦断の4都市", pins: [
+        {label:"アルジェ(37°N)", lon:3.0, lat:36.8, dir:"top"},
+        {label:"タマンラセット(23°N)", lon:5.5, lat:22.8, dir:"right"},
+        {label:"ニアメ(13°N)", lon:2.1, lat:13.5, dir:"left"},
+        {label:"ラゴス(6°N)", lon:3.4, lat:6.5, dir:"bottom"}
+      ]},
+      bar: {
+        title: "4都市の年降水量(mm)と最多雨月",
+        yUnit: "mm", yMax: 1800, yStep: 450,
+        labels: ["アルジェ(12月)", "タマンラセット", "ニアメ(8月)", "ラゴス(6月)"],
+        colors: ["#0284c7"],
+        series: [{ name: "年降水量(mm)", vals: [680, 45, 560, 1750] }]
+      }
+    },
+    question: "上のサハラ〜ギニア湾縦断データから読み取れる気圧帯と降水量の関係として、最も適当なものはどれか。",
+    choices: [
+      "北端は冬の偏西風で潤い、中央は年中亜熱帯高圧帯で乾燥し、南下するほど夏のITCZ支配期間が長くなり降水量が増える。",
+      "北端から南端までの4都市すべてで、夏の赤道低圧帯(ITCZ)の北上によって8月に最大降水量となる。",
+      "中央のタマンラセットは標高5000mの極寒地であるため、大気中の水蒸気が不足して年降水量45mmとなる。",
+      "南端のラゴスは冬の偏西風と寒流の影響を強く受けるため、12月から2月にかけて最も多くの雨が降る。"
+    ],
+    answer: 0,
+    expAlgo: "【緯度×大気大循環の帯状配列による判別】\n経度ほぼ同じ（東経2〜6°）のまま、北緯37°から北緯6°へ南下しながら降水パターンを追う。\n・アルジェ（37°N・地中海沿岸）：年680mm・最多雨月12月→夏は亜熱帯高圧帯で乾燥、冬は偏西風帯の南下で湿潤（地中海性Cs）。\n・タマンラセット（23°N・北回帰線直下）：年45mm→一年中、亜熱帯高圧帯の下降気流に支配される（砂漠BW）。\n・ニアメ（13°N・サヘル）：年560mm・最多雨月8月→冬は亜熱帯高圧帯で完全乾季だが、夏（7〜8月）だけ北上した赤道低圧帯（ITCZ）が到達する（夏雨ステップBS）。\n・ラゴス（6°N・ギニア湾岸）：年1750mm・最多雨月6月→赤道に近くITCZの支配期間が長いうえ、ギニア湾の暖流上から南西モンスーンが吹き込むため多雨（サバナ〜熱帯雨林Aw/Am）。",
+    expMech: "■ なぜ西アフリカは「教科書通りの帯状気候」になるのか？\n北アメリカ（ロッキー山脈）や南アメリカ（アンデス山脈）と異なり、北〜西アフリカには南北に連なる巨大な大山脈がない。そのため地形による乱れが少なく、太陽の南中緯度移動に伴う「偏西風帯 → 亜熱帯高圧帯 → 赤道低圧帯（ITCZ）」の南北シフトが、ほぼ純粋な形で緯度ごとの降水量と植生帯（硬葉樹林 → 砂漠 → ステップ → サバナ → 熱帯雨林）に現れる。\n\n■ 地域の見識：気候帯が形づくる西アフリカの民族・農業・経済\n・北アフリカ（アルジェリア）：地中海沿岸に人口とブドウ・オリーブ・小麦農業が集中し、内陸サハラでは天然ガス・原油開発が国家財政を支える。\n・サヘル内陸（ニジェール）：降水量の少なさゆえ農業生産力が低く、乾燥に強い雑穀栽培と遊牧が中心。世界でも特に出生率・人口増加率が高く、貧困や食料不足が課題。\n・ギニア湾岸（ナイジェリア・ラゴス）：多雨な熱帯気候を活かしてカカオやアブラヤシなどの商品作物栽培が盛ん。さらにニジェール川デルタの原油産出と人口2億人超の巨大市場を背景に、ラゴスはアフリカ最大級の経済都市へ急成長している。",
+    expTrap: "・誤答②：北端のアルジェは最多雨月が「12月（冬）」であり、夏のITCZは北緯37°までは北上しない。\n・誤答③：タマンラセットはホガール山地にある標高約1400mの都市で、標高5000mの極寒地ではない。乾燥の主因は北回帰線上の亜熱帯高圧帯。\n・誤答④：ラゴスは北緯6°の低緯度であり、偏西風も寒流も届かない（ギニア湾には暖流のギニア海流が流れる）。\n★本番の罠：「サハラ以北は冬雨（12月）、サハラ以南は夏雨（8月）」という最多雨月の劇的な切り替えをグラフの注記から読み取るのが共通テストの定石。"
+  },
+  {
+    id: 8, unitKey: "u1", unit: "単元1：乾燥・砂漠", topic: "オーストラリアの同心円状乾燥構造",
+    visual: {
+      map: { region: "oceania", caption: "オーストラリアの3地点A〜C", pins: [
+        {label:"A(シドニー)", lon:151.2, lat:-33.9, dir:"right"},
+        {label:"B(アリススプリングス)", lon:133.9, lat:-23.7, dir:"top"},
+        {label:"C(パース)", lon:115.8, lat:-31.9, dir:"left"}
+      ]},
+      climos: [
+        { title: "ア", t: [29,28,25,20,16,12,12,15,19,23,26,28], p: [38,42,32,18,18,14,15,10,10,22,28,36] },
+        { title: "イ", t: [23,23,22,19,16,13,12,14,16,18,20,22], p: [105,120,130,125,120,130,95,80,68,78,85,80] },
+        { title: "ウ", t: [25,25,23,20,16,14,13,14,15,17,20,23], p: [10,12,18,42,110,165,160,125,75,45,22,12] }
+      ],
+      climoOpts: { tMin: 0, tMax: 35, pMax: 200 }
+    },
+    question: "地図中のA（東岸）・B（内陸）・C（南西岸）と雨温図ア〜ウの正しい組合せはどれか。",
+    choices: [
+      "A＝ア、B＝イ、C＝ウ",
+      "A＝イ、B＝ア、C＝ウ",
+      "A＝ウ、B＝ア、C＝イ",
+      "A＝イ、B＝ウ、C＝ア"
+    ],
+    answer: 1,
+    expAlgo: "【ケッペン判別ルート】\n3地点とも7月が最低気温の谷型（南半球）。\n・ア：年降水量約280mm・年平均約21℃→高温砂漠（BWh）。\n・イ：最寒月12℃・最暖月23℃（22℃以上）・全月68〜130mmと年中湿潤→温暖湿潤気候（Cfa）。\n・ウ：1月（夏）10mm・6〜7月（冬）160〜165mmの夏乾冬雨→地中海性気候（Cs）。\n\n【緯度・海からの距離・海流・地形ロジックでの直接判別】\n・A（シドニー／33.9°S・大陸東岸）：沖合を暖流（東オーストラリア海流）が流れ、湿った南東貿易風が東部のグレートディバイディング山脈にぶつかるため一年中多雨（イ）。海沿いのため年較差も11℃と小さい。\n・B（アリススプリングス／23.7°S・大陸中央）：南回帰線直下で亜熱帯高圧帯に覆われるうえ、海から遠く東側の山脈に湿気も遮られるため乾燥（ア）。内陸性ゆえ夏29℃・冬12℃（年較差17℃）とA・Cより較差が大きい。\n・C（パース／31.9°S・大陸南西岸）：南緯32°の大陸西岸。夏（1月）は亜熱帯高圧帯が南下して乾季になり、冬（7月）は偏西風帯が北上してインド洋から湿気を運ぶため冬雨型（ウ）になる。",
+    expMech: "■ オーストラリアの「同心円状」乾燥構造と人口分布\nオーストラリアは南回帰線が国土のど真ん中を貫き、東縁にグレートディバイディング山脈が壁のように立ちはだかる。そのため東岸〜北岸〜南西端の「外周部」だけが湿潤で、中央〜西部の広大な内陸（アウトバック）は砂漠・ステップが同心円状に広がる。\n\n■ 地域の見識：気候帯とオーストラリアの農業・資源・都市配置\n・東岸・南東岸（シドニー／A）：温暖湿潤で生活しやすく、総人口の大半が東〜南東岸に集中。背後のマレー・ダーリング川流域では企業的穀物農業（小麦）や羊の牧畜が盛ん。\n・内陸乾燥地（アリススプリングス／B）：降水は乏しいが、大鑽井盆地（グレートアーテジアン盆地）の自噴井（被圧地下水）を利用して牛や羊の粗放的放牧が行われる。また乾燥地帯の古期造山帯・安定陸塊は鉄鉱石・ボーキサイト・ウランなどの世界屈指の鉱産資源地帯でもある。\n・南西岸（パース／C）：地中海性気候を活かしたブドウ（ワイン）栽培や小麦・羊の混合農業が盛んで、西部の鉄鉱石・LNG開発の拠点都市として近年急速に成長している。",
+    expTrap: "・誤答①③④はいずれも東岸（年中湿潤）と内陸（乾燥）と南西岸（冬雨）の取り違え。\n★本番の罠：シドニー（33.9°S）とパース（31.9°S）はほぼ同緯度だが、「大陸東岸（暖流＋貿易風）＝年中湿潤」「大陸西岸（亜熱帯高圧帯⇔偏西風）＝夏乾冬雨」という大陸の東西非対称性が鮮明に出る。緯度だけでなく必ず『東岸か西岸か内陸か』を確認せよ。"
+  },
+
+  // ==================== 単元2：地中海性気候と温帯・熱帯の対決（Q09〜Q16） ====================
+  {
+    id: 9, unitKey: "u2", unit: "単元2：Cs・温帯・熱帯", topic: "地中海性気候Csの世界5大分布",
+    visual: {
+      map: { region: "world", caption: "地中海性気候の世界5大地域", pins: [
+        {label:"①ローマ", lon:12.5, lat:41.9, dir:"top"},
+        {label:"②ロサンゼルス", lon:-118.2, lat:34.0, dir:"left"},
+        {label:"③サンティアゴ", lon:-70.7, lat:-33.4, dir:"left"},
+        {label:"④ケープタウン", lon:18.4, lat:-33.9, dir:"bottom"},
+        {label:"⑤パース", lon:115.8, lat:-31.9, dir:"bottom"}
+      ]},
+      climos: [
+        { title: "ア", t: [8,8,11,14,18,22,25,25,22,17,12,9], p: [80,75,68,65,45,25,12,20,68,110,115,95] },
+        { title: "イ", t: [21,22,20,17,15,13,12,13,14,16,18,20], p: [15,16,20,45,95,115,105,92,55,35,22,16] }
+      ],
+      climoOpts: { tMin: 0, tMax: 30, pMax: 150 }
+    },
+    question: "上の雨温図ア・イと、それぞれに該当する地点の組合せとして最も適当なものはどれか。",
+    choices: [
+      "ア＝①（北半球の夏乾冬雨）、イ＝④（南半球の夏乾冬雨）",
+      "ア＝④（南半球の夏乾冬雨）、イ＝①（北半球の夏乾冬雨）",
+      "ア＝③（南半球の夏乾冬雨）、イ＝②（北半球の夏乾冬雨）",
+      "ア＝⑤（南半球の夏乾冬雨）、イ＝①（北半球の夏乾冬雨）"
+    ],
+    answer: 0,
+    expAlgo: "【ケッペン判別＋緯度・半球ロジックでの直接判別】\n・雨温図ア：気温曲線が7月に25℃の山型→「北半球」。かつ夏の7月に12mmと乾燥し、冬の10〜12月に95〜115mmと多雨→北半球の地中海性気候（Cs）。地図上の北半球の地点（①ローマ、②ロサンゼルス）のうち、選択肢に整合する①ローマが該当。\n・雨温図イ：気温曲線が7月に12℃の谷型→「南半球」。かつ夏（1月）に15mmと乾燥し、冬（6〜7月）に105〜115mmと多雨→南半球の地中海性気候（Cs）。地図上の南半球の地点（③サンティアゴ、④ケープタウン、⑤パース）のうち、冬も12℃と温暖で年較差が9℃と小さく年降水量約630mmの海洋性傾向は④ケープタウンにピタリと合致する。",
+    expMech: "■ なぜ地中海性気候は「世界5か所の大陸西岸」にしか現れないのか？\n地球の気圧帯は太陽の動きに合わせて夏に高緯度側へ、冬に低緯度側へ約5〜10°シフトする。南北緯30〜40°の大陸西岸は、夏は「亜熱帯高圧帯」の真下に入って雲ひとつない晴天・乾燥になり、冬は「偏西風帯」が移動してきて海から湿った風と温帯低気圧が流れ込み雨が降る。一方、同緯度の大陸東岸（日本や中国東部・米国東岸）は夏のモンスーンや暖流の影響で夏に多雨となるため、Csは大陸西岸特有の気候となる。\n\n■ 地域の見識：世界5大Cs地域と農業・ワイン産業・森林火災\n地中海沿岸（①）、カリフォルニア（②）、チリ中部（③）、南アフリカ西ケープ（④）、オーストラリア南西・南部（⑤）の5地域はすべて、夏の乾燥に耐える樹木作物（オリーブ・ブドウ・柑橘類）と冬雨で育つ冬小麦を組み合わせた「地中海式農業」が発達している。特に②〜⑤は「ニューワールドワイン」の世界的産地であり、北半球と季節が逆の③〜⑤は北半球のオフシーズン（冬〜春）に新鮮なブドウや果物を輸出できる強みを持つ。反面、夏の高温乾燥＋乾燥強風により近年は5地域すべてで大規模森林火災が深刻な共通課題となっている。",
+    expTrap: "・誤答②：ア（7月山型＝北半球）とイ（7月谷型＝南半球）の半球判定が逆。\n・誤答③：③サンティアゴは南半球なので7月谷型になるはずで、7月山型のアとは矛盾。②ロサンゼルスは北半球なのでイと矛盾。\n・誤答④：⑤パースは南半球なので7月山型のアとは矛盾。\n★本番の罠：南半球のCs（③サンティアゴ・④ケープタウン・⑤パース）の雨温図では「7月（冬）に気温が下がり、同時に降水量が増える」ため、雨温図の見た目だけだと『冬雨』に気づきにくいことがある。「気温が低い時期に雨が降っている＝夏乾冬雨（Cs）」と相対関係で判断する癖をつけよう。"
+  },
+  {
+    id: 10, unitKey: "u2", unit: "単元2：Cs・温帯・熱帯", topic: "寒流Csbの罠（サンフランシスコ vs アテネ）",
+    visual: {
+      map: { region: "world", caption: "同じ北緯38°のCs：ア（アテネ）とイ（サンフランシスコ）", pins: [
+        {label:"ア(アテネ・38°N)", lon:23.7, lat:38.0, color:"#d97706", dir:"top"},
+        {label:"イ(サンフランシスコ・38°N)", lon:-122.4, lat:37.8, color:"#2563eb", dir:"bottom"}
+      ]},
+      climos: [
+        { title: "ア（アテネ・38°N）", t: [10,11,13,16,21,26,29,28,25,20,15,12], p: [55,48,45,28,18,8,5,6,15,48,62,68] },
+        { title: "イ（サンフランシスコ・38°N）", t: [11,12,13,14,15,16,17,17,18,16,13,11], p: [110,105,82,35,12,3,1,2,5,28,72,105] }
+      ],
+      climoOpts: { tMin: 0, tMax: 35, pMax: 140 }
+    },
+    question: "ともに北緯38°のCsに属するアテネ(ア)とサンフランシスコ(イ)で、イの夏季気温が17℃前後にとどまる最大の理由はどれか。",
+    choices: [
+      "イは標高2500mを超える高山盆地に位置するため、夏季でも気温が上がらないから。",
+      "アの沖合を流れる寒流が地中海を強く暖めるため、アの夏だけ異常に暑くなるから。",
+      "イは夏季に極高圧帯から冷たい北東風が吹き込むため、気温年較差が極小になるから。",
+      "イの沖合を流れるカリフォルニア寒流と湧昇流が下層大気を冷やし、夏に濃い移流霧を発生させるから。"
+    ],
+    answer: 3,
+    expAlgo: "【ケッペン判別ルート】\nともに7月が山型（北半球）かつ夏にほぼ無降水・冬に多雨の地中海性気候（Cs）。\n・ア（アテネ）：最暖月が29℃（22℃以上）→高温夏季の地中海性気候（Csa）。\n・イ（サンフランシスコ）：最暖月が18℃（22℃未満）→冷涼夏季の地中海性気候（Csb）。\n\n【緯度・海流・地形・海からの距離ロジックでの直接判別】\n両都市はともに北緯38°の沿岸都市で緯度条件はまったく同じ。それなのに夏の気温に11℃もの大差（29℃ vs 18℃）がつく最大の理由は「沖合の海流」の違いである。\n・イ（サンフランシスコ）：北太平洋の冷たい「カリフォルニア寒流」が沖合を南下し、さらに夏の北西風によって深海から冷たい水が湧き上がる（湧昇流）。暖かい夏の空気が冷たい海面で冷やされて濃い移流霧（ゴールデンゲートブリッジの霧）が発生し、日射を遮って夏でも17〜18℃の冷涼な気候を保つ。\n・ア（アテネ）：閉鎖的で水温が高い地中海（内海）に面しており寒流が流れないため、夏は亜熱帯高圧帯の強烈な日射で29℃超の猛暑となる。",
+    expMech: "■ なぜサンフランシスコは「夏が最も霧深く、9月が最暖月」なのか？\n夏（6〜8月）はカリフォルニア内陸のセントラルバレーが猛暑で低気圧化し、冷たい太平洋からサンフランシスコ湾へ海風（移流霧）が勢いよく吸い込まれる。そのため7月よりも海風が弱まる9月（18℃）のほうがわずかに暖かいという独特の気温カーブを描く。\n\n■ 地域の見識：カリフォルニアの農業とシリコンバレーの立地\n・サンフランシスコ湾岸の冷涼な気候（Csb）と、すぐ内陸のナパバレーやセントラルバレーの高温乾燥な気候（Csa〜BS）が近接しているため、カリフォルニア州は世界屈指の農業王国となっている。内陸ではシエラネバダ山脈の雪解け水を使った大規模灌漑でアーモンド・ブドウ・トマト・柑橘類を生産し、全米の青果物の大半を供給する。\n・また、サンフランシスコ南部のシリコンバレーは、年間を通じて穏やかで極端な暑さ・寒さがなく（年較差7℃）、スタンフォード大学等の研究機関と相まって世界のIT産業が集積した。",
+    expTrap: "・誤答①：サンフランシスコは太平洋に面した標高ほぼ0mの港湾都市であり、標高2500mの高山盆地ではない。\n・誤答②：寒流が海を暖めるという記述自体が物理的に誤り。また地中海に寒流は流れていない。\n・誤答③：北緯38°の中緯度に夏季の極高圧帯は届かない。\n★本番の罠：「地中海性気候（Cs）＝夏は必ず25〜30℃のカラッとした猛暑」という思い込みを突く超頻出問題。寒流沿いの大陸西岸（サンフランシスコ、チリのバルパライソ、ポルトガルのポルト等）は夏が20℃未満の冷涼なCsbになることを必ず頭に入れておこう。"
+  },
+  {
+    id: 11, unitKey: "u2", unit: "単元2：Cs・温帯・熱帯", topic: "温帯Cfa vs Cfb（最暖月22℃ライン）",
+    visual: {
+      climos: [
+        { title: "ア（シドニー・34°S）", t: [23,23,22,19,16,13,12,14,16,18,20,22], p: [105,120,130,125,120,130,95,80,68,78,85,80] },
+        { title: "イ（ロンドン・51°N）", t: [5,5,7,10,13,16,18,18,15,12,8,5], p: [55,42,40,44,48,46,45,50,49,68,60,55] }
+      ],
+      climoOpts: { tMin: 0, tMax: 30, pMax: 160 }
+    },
+    question: "ともに年中湿潤な温帯（Cf）に属するアとイのケッペン気候区分と、両者を分ける判定基準の組合せとして正しいものはどれか。",
+    choices: [
+      "ア＝Cfb、イ＝Cfa（判定基準＝年降水量1000mmライン）",
+      "ア＝Cfa、イ＝Cfb（判定基準＝最暖月平均気温22℃ライン）",
+      "ア＝Cfa、イ＝Cfb（判定基準＝最寒月平均気温0℃ライン）",
+      "ア＝Cfb、イ＝Cfa（判定基準＝気温年較差15℃ライン）"
+    ],
+    answer: 1,
+    expAlgo: "【ケッペン判別ルート】\nともに最寒月が-3℃〜18℃の温帯（C）かつ年中均等に降る湿潤型（f）。\nCfの中で a（温暖湿潤気候 Cfa）と b（西岸海洋性気候 Cfb）を分ける唯一の基準は「最暖月平均気温 22℃」である。\n・ア（シドニー）：最暖月（1月）23℃（22℃以上）→Cfa。\n・イ（ロンドン）：最暖月（7月）18℃（22℃未満）→Cfb。\n\n【緯度・海流・卓越風・海からの距離ロジックでの直接判別】\n・イ（ロンドン／51.5°N）：樺太（サハリン）と同じ高緯度にあるため、夏の日射は弱く最暖月18℃と涼しい。にもかかわらず冬が5℃までしか下がらず氷点下にならないのは、沖合を流れる強力な暖流「北大西洋海流」の上を通って「偏西風」が一年中暖かい湿気を運ぶからである（年較差わずか13℃）。\n・ア（シドニー／33.9°S）：中緯度の大陸東岸。緯度が低いため夏の太陽高度が高く23℃に達し、沖合の東オーストラリア暖流と湿った南東貿易風の影響で夏・冬とも月70〜130mmの十分な雨が降る。",
+    expMech: "■ 最暖月22℃というラインが意味する「植生と農業の壁」\n最暖月22℃以上のCfaは夏の積算温度が高く高温多湿になるため、稲作（米）やトウモロコシ、綿花、茶、照葉樹林がよく育つ（日本・中国南部・米国南東部・パンパ・豪州東岸）。一方、最暖月22℃未満のCfbは夏が涼しく稲作には向かないが、牧草がよく育ち小麦・ジャガイモ・テンサイ・大麦と酪農・肉牛・豚を組み合わせた「混合農業」や「酪農」に最適となる。\n\n■ 地域の見識：西ヨーロッパ（Cfb）と中緯度東岸（Cfa）の生活文化\n・ロンドンをはじめとする西ヨーロッパ（Cfb）では、夏の気温が低く湿度も東アジアほど高くないため、一般住宅に冷房（エアコン）が普及していない地域が多かったが、近年の熱波増加で深刻な社会問題となっている。また降水量自体は年600mm程度（東京の半分以下）と少ないが、低温ゆえ蒸発が少なく曇天や霧雨が多いため、年間を通じて緑の牧草地が維持される。\n・シドニー（Cfa）は海洋性の影響も強く、同じCfaの東京（夏27℃・冬5℃）に比べると夏はやや過ごしやすく冬は温暖（夏23℃・冬12℃）で、屋外レジャー文化が発達している。",
+    expTrap: "・誤答①：年降水量1000mmはCfa/Cfbの基準ではない（実際、Cfbでもニュージーランド西岸やベルゲンは年2000mm超降る）。\n・誤答③：最寒月0℃（または-3℃）は温帯Cと冷帯Dを分ける基準であり、CfaとCfbの境界ではない。\n・誤答④：年較差15℃はケッペンの公式判定基準ではない。\n★本番の罠：「最寒月が氷点下じゃないからCfb」「ヨーロッパだから全部Cfb」は危険。フランス南部やイタリア北部ポー川流域は夏22℃超でCfaになるし、南米南端やタスマニア・NZはCfbになる。必ず『最暖月22℃』で機械的かつ正確に切ること。"
+  },
+  {
+    id: 12, unitKey: "u2", unit: "単元2：Cs・温帯・熱帯", topic: "温帯冬季少雨Cwの2類型",
+    visual: {
+      map: { region: "world", caption: "同じ北緯19〜21°のCw：ア（ハノイ）とイ（メキシコシティ）", pins: [
+        {label:"ア(ハノイ・21°N)", lon:105.8, lat:21.0, color:"#d97706", dir:"right"},
+        {label:"イ(メキシコシティ・19°N)", lon:-99.1, lat:19.4, color:"#2563eb", dir:"left"}
+      ]},
+      climos: [
+        { title: "ア（ハノイ・21°N）", t: [17,18,21,24,28,29,30,29,28,25,22,18], p: [18,26,45,88,185,240,290,315,250,130,45,20] },
+        { title: "イ（メキシコシティ・19°N）", t: [13,15,17,19,19,18,17,17,17,16,15,14], p: [10,8,12,25,60,135,175,165,140,65,15,8] }
+      ],
+      climoOpts: { tMin: 0, tMax: 35, pMax: 340 }
+    },
+    question: "ほぼ同じ北緯19〜21°の温帯冬季少雨気候(Cw)に属するアとイで、夏の気温に約10℃もの差が生じる最大の理由はどれか。",
+    choices: [
+      "アは大陸西岸の暖流沿いにあり、イは大陸東岸の寒流沿いに位置しているため。",
+      "アは夏季に亜熱帯高圧帯に覆われ、イは夏季に極高圧帯に覆われるため。",
+      "アは低地のモンスーン地域(Cwa)であるのに対し、イは標高約2240mの高原(Cwb)に位置しているため。",
+      "アは南半球の低地であり、イは北半球の高緯度（北緯50°付近）に位置しているため。"
+    ],
+    answer: 2,
+    expAlgo: "【ケッペン判別ルート】\nともに最寒月が18℃未満の温帯（C）かつ冬に乾燥・夏に多雨（w：最多雨月降水量が最少雨月の10倍以上）の温帯冬季少雨気候（Cw）。\n・ア（ハノイ）：最暖月30℃（22℃以上）→Cwa（高温夏季）。\n・イ（メキシコシティ）：最暖月19℃（22℃未満）→Cwb（冷涼夏季）。\n\n【緯度・地形（標高）・海からの距離ロジックでの直接判別】\n両都市は北緯19〜21°とほぼ同じ低緯度にあるにもかかわらず、夏の気温に11℃（30℃ vs 19℃）、年平均気温に約8℃もの差がついている。\n・標高による気温逓減（100m上がるごとに約0.6℃低下）：イ（メキシコシティ）は標高約2240mのメキシコ高原に位置するため、低地より約13℃気温が押し下げられる（29℃ − 13℃ ≒ 16〜19℃）。しかも低緯度ゆえ太陽高度の季節差が小さく、年較差わずか6℃の「常春（とこはる）」気候となる。\n・ア（ハノイ）はホン川（紅河）デルタの標高ほぼ0mの低地にあり、夏は南シナ海からの暖湿な南東モンスーンと強い日射で30℃の猛暑・月300mm級の豪雨となる一方、冬は中国大陸のシベリア高気圧から冷たい北東風が吹き込むため17℃まで下がり、ギリギリ温帯（18℃未満）に分類される。",
+    expMech: "■ なぜ「Cw」にはまったく別世界の2タイプが存在するのか？\nCwは「冬は乾季で気温が18℃未満に下がり、夏は雨季」という条件を満たす気候だが、その成因は大きく2つに分かれる。\n①【アジア低地モンスーン型（Cwa）】：デリー、ハノイ、香港、重慶など。夏は猛暑・豪雨（モンスーン）、冬は大陸からの乾いた冷風で18℃未満に下がる。\n②【低緯度・熱帯高原型（Cwb）】：メキシコシティ、ヨハネスブルグ、アディスアベバ、ナイロビなど。本来は熱帯サバナ（Aw）になる緯度だが、標高1500〜2500mの高原にあるため気温全体が下がり、最寒月が18℃未満になってCwに分類される。\n\n■ 地域の見識：ハノイとメキシコシティの暮らしと産業\n・ハノイ（ベトナム北部）：高温多雨の夏と温暖な冬を活かし、ホン川デルタでは米の二期作が盛ん。ドイモイ政策以降、中国に代わる電子機器・衣料品の製造拠点として外資進出が急増し、急速な工業化・都市化が進む。\n・メキシコシティ（メキシコ）：低地の高温多湿やマラリア等の熱帯病を避け、涼しく農耕に適した標高2240mの高原盆地にアステカ帝国（テノチティトラン）以来の大都市が築かれた。現在も人口2000万人超の巨大都市圏を形成するが、盆地地形＋高地（酸素が薄い）ゆえに自動車排ガスによる大気汚染や、過剰な地下水汲み上げによる地盤沈下が深刻な都市問題となっている。",
+    expTrap: "・誤答①：ハノイは大陸東岸（南シナ海側）、メキシコシティは内陸高原であり、海流の記述は的外れ。\n・誤答②：両都市とも夏（6〜9月）に雨季が来る（ITCZやモンスーンの影響）ので、夏に高圧帯に覆われるという記述は誤り。\n・誤答④：ともに7月前後が暖かく6〜9月に多雨な北半球低緯度である。\n★本番の罠：雨温図でCwを見たら「夏30℃超・年較差12〜20℃＝アジア低地（デリー・ハノイ・香港）」か、「夏20℃前後・年較差5〜10℃＝熱帯高原（メキシコシティ・ヨハネスブルグ）」かを一瞬で切り分けること。"
+  },
+  {
+    id: 13, unitKey: "u2", unit: "単元2：Cs・温帯・熱帯", topic: "熱帯3区分（Af・Am・Aw）の比較",
+    visual: {
+      climos: [
+        { title: "ア", t: [27,27,28,28,28,28,28,28,27,27,27,26], p: [230,160,180,175,170,155,150,165,170,190,250,280] },
+        { title: "イ", t: [24,25,27,29,30,29,28,27,28,29,28,26], p: [1,1,1,2,18,520,840,540,310,65,12,2] },
+        { title: "ウ", t: [27,28,30,31,30,29,29,29,28,28,27,27], p: [10,20,35,75,210,155,165,195,330,235,45,10] }
+      ],
+      climoOpts: { tMin: 0, tMax: 35, pMax: 900 }
+    },
+    question: "すべて最寒月18℃以上の熱帯(A)に属する雨温図ア〜ウのケッペン気候区分として、正しい組合せはどれか。",
+    choices: [
+      "ア＝Af（熱帯雨林）、イ＝Am（熱帯モンスーン）、ウ＝Aw（サバナ）",
+      "ア＝Af（熱帯雨林）、イ＝Aw（サバナ）、ウ＝Am（熱帯モンスーン）",
+      "ア＝Am（熱帯モンスーン）、イ＝Af（熱帯雨林）、ウ＝Aw（サバナ）",
+      "ア＝Aw（サバナ）、イ＝Am（熱帯モンスーン）、ウ＝Af（熱帯雨林）"
+    ],
+    answer: 0,
+    expAlgo: "【ケッペン判別ルート】\n3地点とも最寒月が18℃以上の熱帯（A）。熱帯の3区分は「最少雨月降水量 60mm」と「年降水量」で決まる。\n・ア（シンガポール）：最少雨月が150mm（60mm以上）で明確な乾季なし→熱帯雨林気候（Af）。\n・イ（ムンバイ）：1〜4月に1〜2mmの明確な乾季（60mm未満）があるが、雨季の6〜9月に月500〜840mm・年2300mm超の莫大な雨が降るため、土壌水分が維持され森林が成立する→熱帯モンスーン気候（Am）。\n・ウ（バンコク）：12〜2月に10〜20mmの乾季があり、雨季のピークも月200〜330mm・年約1500mm程度→サバナ気候（Aw）。\n\n【緯度・大気大循環・地形ロジックでの直接判別】\n・ア（北緯1°）：赤道直下のため気温が26〜28℃で完全横ばい（年較差2℃）、一年中ITCZの上昇気流に覆われスコールが降る。\n・イ（北緯19°・インド西岸）：夏にアラビア海から吹き込む湿潤な南西モンスーンが、沿岸すぐ背後の「西ガーツ山脈」に正面衝突して強烈な地形性降雨（月840mm！）を生む。冬は陸からの北東モンスーンで完全乾季。\n・ウ（北緯14°・インドシナ半島低地）：夏はITCZとモンスーンで雨季、冬は亜熱帯高圧帯と北東風で乾季になる。西側に山脈（アラカン山脈・テナセリム山脈）があるため、ムンバイほどの極端な豪雨にはならず、雨季前の4月（31℃）に最高気温のピークを迎える。",
+    expMech: "■ なぜAmやAwでは「真夏の7月ではなく、4〜5月が最も暑い」のか？\nイ（ムンバイ）は5月が30℃、ウ（バンコク）は4月が31℃で最高気温を記録し、7月はむしろ28〜29℃へわずかに下がる。これは「乾季の終わり（4〜5月）は太陽が高くなってもまだ雲がなく日射が地面を直撃する」のに対し、「6〜8月は雨季に入って厚い雲と雨が日射を遮り気温を下げる」ためである。熱帯モンスーン・サバナ地域の雨温図を見抜く極上の観察ポイントだ。\n\n■ 地域の見識：Af・Am・Awの農業と経済発展\n・シンガポール（Af）：赤道直下のマラッカ海峡という世界屈指の海上交通の要衝に位置し、天然資源が乏しいハンデを中継貿易・金融・先端石油精製・観光で克服した東南アジア随一の先進都市国家。\n・ムンバイ（Am）：インド最大の商業・金融都市であり、ボリウッド映画産業の中心。背後のデカン高原（レグール土）で栽培された綿花の集散・輸出港として植民地時代から発展した。\n・バンコク（Aw）：チャオプラヤ川デルタの肥沃な沖積平野を擁し、雨季の豊かな水と乾季の日照を活かした稲作（タイ米の世界的輸出国）の心臓部。近年は日系自動車メーカー等の集積により「アジアのデトロイト」と呼ばれる工業拠点へ成長している。",
+    expTrap: "・誤答②〜④はAf・Am・Awの取り違え。\n★本番の罠：AmとAwを迷ったときは「雨季のピークが月500〜800mm超の凄まじいスパイクを描くか（年降水量2000mm超）」を見よ。西ガーツ山脈西岸（ムンバイ・マンガロール）やミャンマー沿岸（ヤンゴン）のような『モンスーン×海岸山脈』の立地がAmの典型である。"
+  },
+  {
+    id: 14, unitKey: "u2", unit: "単元2：Cs・温帯・熱帯", topic: "ヨーロッパ温帯の東西・南北分化",
+    visual: {
+      map: { region: "europe", caption: "ヨーロッパ温帯の3地点", pins: [
+        {label:"A(ロンドン)", lon:-0.1, lat:51.5, dir:"left"},
+        {label:"B(ベネチア)", lon:12.3, lat:45.4, dir:"top"},
+        {label:"C(アテネ)", lon:23.7, lat:38.0, dir:"bottom"}
+      ]},
+      hythers: [
+        { title: "ア", t: [4,5,9,13,18,22,24,24,19,14,9,4], p: [50,48,60,72,82,80,72,75,85,82,88,65] },
+        { title: "イ", t: [10,11,13,16,21,26,29,28,25,20,15,12], p: [55,48,45,28,18,8,5,6,15,48,62,68] },
+        { title: "ウ", t: [5,5,7,10,13,16,18,18,15,12,8,5], p: [55,42,40,44,48,46,45,50,49,68,60,55] }
+      ],
+      hytherOpts: { tMin: 0, tMax: 32, pMax: 100 }
+    },
+    question: "地図中のA〜Cとハイサーグラフア〜ウの正しい組合せはどれか。",
+    choices: [
+      "A＝ウ、B＝イ、C＝ア",
+      "A＝ア、B＝ウ、C＝イ",
+      "A＝ウ、B＝ア、C＝イ",
+      "A＝イ、B＝ア、C＝ウ"
+    ],
+    answer: 2,
+    expAlgo: "【ハイサーグラフの形状×ケッペン判別ルート】\nハイサーグラフ（縦軸＝気温、横軸＝月降水量）は図形の「傾き」と「縦幅・位置」で1秒判別できる。\n・イ：右下がりの斜め形状（高温の7月が左＝5mmで乾燥、低温の1月が右＝55〜68mmで湿潤）→夏乾冬雨の地中海性気候（Cs）＝C（アテネ）。\n・ウ：最暖月が18℃未満で縦幅が小さく、横方向も40〜68mmの狭い範囲にぎゅっとまとまる→西岸海洋性気候（Cfb）＝A（ロンドン）。\n・ア：最寒月4℃・最暖月24℃（22℃以上）と縦幅が大きく、しかも夏（5〜10月）に72〜88mmと右へ張り出す（夏も含め年中多雨）→温暖湿潤気候（Cfa）＝B（ベネチア／イタリア北部ポー川流域）。\n\n【緯度・地形・海からの距離ロジックでの直接判別】\n・A（ロンドン／51.5°N・大西洋側）：高緯度＋北大西洋海流＋偏西風で夏は涼しく冬は温暖な超海洋性。\n・B（ベネチア／45.4°N・アルプス山脈の南麓）：夏は内陸性の昇温で24℃まで上がり、さらにアルプス山脈に湿った気流がぶつかって対流性・地形性の雨が夏にも降るため、地中海地方でありながらCsにならずCfaになる。\n・C（アテネ／38.0°N・エーゲ海沿岸）：低緯度寄りの地中海沿岸で夏は完全に亜熱帯高圧帯に覆われ乾燥する。",
+    expMech: "■ イタリアの「南北格差」を生む気候と地形の分断\nヨーロッパ地図で「イタリア＝全部地中海性気候」と誤解されがちだが、北部のポー川流域（ミラノ・トリノ・ベネチア：パダニア平原）はアルプス山脈の雪解け水と夏雨のある温暖湿潤気候（Cfa）である。この豊かな水と平坦な土地、水力発電エネルギー、そしてアルプス越えの中欧市場への近さが、北イタリアの近代工業（自動車・機械・繊維・ファッション）と豊かな農業（イタリア最大の稲作地帯・酪農・トウモロコシ）を育てた。\n\n■ 地域の見識：3都市の地理的個性\n・ロンドン（A）：テムズ川のエスチュアリー（三角江）の潮汐を利用した港湾・商業都市から、世界屈指の国際金融センターへ発展。\n・ベネチア（B）：アドリア海の潟（ラグーン）に築かれた海上交易都市。現在も世界遺産観光の中心だが、地球温暖化による海面上昇と高潮（アクア・アルタ）対策として可動式防潮堤（モーゼ計画）が建設された。\n・アテネ（C）：夏に雨が少なく石灰岩地形が多いため大規模穀作には向かないが、オリーブやブドウ栽培とエーゲ海の海運業（ギリシャは世界有数の商船保有国）・観光業が経済を支える。",
+    expTrap: "・誤答①：ベネチア(B)をCsのイと結びつける典型的な引っ掛け（「イタリア＝Cs」の思い込み）。\n・誤答②④：ロンドン(A)の夏は18℃台（ウ）であり、24℃（ア）や29℃（イ）にはならない。\n★本番の罠：ハイサーグラフを見たら真っ先に『右下がり（左上→右下）＝地中海性Cs』『縦長・左寄り＝内陸乾燥/冷帯Dw』『右上がり＝モンスーン/夏雨』『小さく丸い＝Cfb』の形状パターンを当てはめよう。"
+  },
+  {
+    id: 15, unitKey: "u2", unit: "単元2：Cs・温帯・熱帯", topic: "南米の温帯・乾燥対比",
+    visual: {
+      map: { region: "samerica", caption: "南米南部の3地点A〜C", pins: [
+        {label:"A(サンティアゴ)", lon:-70.7, lat:-33.4, dir:"left"},
+        {label:"B(ブエノスアイレス)", lon:-58.4, lat:-34.6, dir:"right"},
+        {label:"C(パタゴニア)", lon:-67.5, lat:-45.9, dir:"right"}
+      ]},
+      climos: [
+        { title: "ア", t: [25,24,22,18,14,11,11,12,15,18,21,23], p: [120,115,135,105,85,60,62,65,75,115,105,110] },
+        { title: "イ", t: [19,19,16,13,9,7,6,8,10,13,16,18], p: [15,14,18,22,30,28,25,20,14,15,12,14] },
+        { title: "ウ", t: [21,20,18,15,11,9,8,10,12,15,18,20], p: [1,2,5,15,65,85,78,52,25,12,6,2] }
+      ],
+      climoOpts: { tMin: 0, tMax: 30, pMax: 160 }
+    },
+    question: "地図中のA〜Cと雨温図ア〜ウの正しい組合せはどれか。",
+    choices: [
+      "A＝ア、B＝ウ、C＝イ",
+      "A＝ウ、B＝イ、C＝ア",
+      "A＝イ、B＝ア、C＝ウ",
+      "A＝ウ、B＝ア、C＝イ"
+    ],
+    answer: 3,
+    expAlgo: "【ケッペン判別ルート】\n3地点とも7月が最低気温の谷型なので南半球。\n・ウ：1月（夏）1mm・6〜7月（冬）78〜85mmの明確な夏乾冬雨→南半球の地中海性気候（Cs）＝A（サンティアゴ）。\n・ア：1月25℃・7月11℃、毎月60〜135mmと年中十分な降水（年約1150mm）→温暖湿潤気候（Cfa）＝B（ブエノスアイレス）。\n・イ：年降水量約220mm・年平均約13℃（18℃未満）→寒冷砂漠気候（BWk）＝C（パタゴニア）。\n\n【緯度・地形・海流・卓越風ロジックでの直接判別】\n・A（サンティアゴ／33.4°S・西岸）：南緯33°の大陸西岸で夏は亜熱帯高圧帯、冬は偏西風の影響を受けるCs。さらに標高約500mの縦谷盆地＋沖合のペルー寒流の影響で、夏も21℃前後と比較的穏やかで年降水量も350mm前後と少なめ。\n・B（ブエノスアイレス／34.6°S・東岸）：Aとほぼ同緯度（34°S）だが大陸東岸に位置するため、大西洋の暖流（ブラジル海流）と湿った東風が一年中水分を供給し、湿潤温帯（Cfa）となる。\n・C（パタゴニア／45.9°S・東岸）：南緯45°帯の卓越風は「偏西風（西→東）」。西側にそびえるアンデス山脈が太平洋の湿気をすべて雨・雪として西側に落とすため、東側のCは強烈な雨陰（フェーン）となり、さらに沖合を流れる冷たいフォークランド海流も加わって海岸まで乾燥する。",
+    expMech: "■ 南緯33°と南緯45°で一変する南米南部の農業・経済構造\nアンデス山脈という巨大な南北の壁が、西のチリと東のアルゼンチンでまったく異なる自然環境と産業を生み出している。\n\n■ 地域の見識：チリ中部・パンパ・パタゴニア\n・チリ中部（サンティアゴ／A）：地中海性気候＋アンデスの雪解け水灌漑により、高品質のワイン・生食用ブドウ・サクランボなどを生産。季節が北半球と逆なため、冬の日本や欧米へ新鮮な果物を輸出する「反季節輸出」で成功している（銅・サーモンと並ぶチリの重要輸出品）。\n・アルゼンチン・パンパ（ブエノスアイレス／B）：Cfaの「湿潤パンパ」は肥沃な草原土壌が広がり、世界有数の小麦・大豆・トウモロコシ・牛肉の輸出基地となっている。年降水量550mm線を境に西側の「乾燥パンパ」へ移ると粗放的放牧が増える。\n・パタゴニア（C）：乾燥した強風の大地で、広大な牧場での羊の放牧（羊毛）と、沿岸・大陸棚の原油・天然ガス開発、近年は強風を活かした風力発電が注目されている。",
+    expTrap: "・誤答①〜③は3地点の入れ替え。\n★本番の罠：南米南部は「33°S西岸＝Cs（夏乾冬雨）」「34°S東岸＝Cfa（パンパ・年中湿潤）」「45°S東岸＝BWk（アンデス雨陰のパタゴニア）」の3点セットが超頻出。特にCは海沿いなのに乾燥する（雨陰＋寒流）という逆転現象を地形と卓越風から説明できるようにしておこう。"
+  },
+  {
+    id: 16, unitKey: "u2", unit: "単元2：Cs・温帯・熱帯", topic: "アジア4都市の最暖月×最寒月降水量散布図",
+    visual: {
+      map: { region: "asia_me", caption: "対象となるアジア・中東の4都市の位置", pins: [
+        {label:"イズミル", lon:27.1, lat:38.4, color:"#d97706", dir:"top"},
+        {label:"リヤド", lon:46.7, lat:24.7, color:"#e11d48", dir:"bottom"},
+        {label:"ムンバイ", lon:72.9, lat:19.1, color:"#2563eb", dir:"top"},
+        {label:"シンガポール", lon:103.8, lat:1.3, color:"#059669", dir:"top"}
+      ]},
+      scatter: {
+        title: "アジア4都市：最寒月降水量 vs 最暖月降水量",
+        xLabel: "最寒月降水量 (mm)", yLabel: "最暖月降水量 (mm)",
+        xMin: 0, xMax: 300, xStep: 50, yMin: 0, yMax: 900, yStep: 150,
+        points: [
+          {x:230, y:170, label:"①", color:"#059669"},
+          {x:2,   y:840, label:"②", color:"#2563eb"},
+          {x:85,  y:8,   label:"③", color:"#d97706"},
+          {x:5,   y:2,   label:"④", color:"#e11d48"}
+        ]
+      }
+    },
+    question: "散布図中の①〜④は、イズミル（トルコ西岸）・シンガポール・ムンバイ・リヤドのいずれかである。「ムンバイ」に該当するものはどれか。",
+    choices: ["①", "②", "③", "④"],
+    answer: 1,
+    expAlgo: "【最寒月降水量 × 最暖月降水量の2軸ロジックで4都市を一瞬で分類】\n横軸（最寒月降水量）と縦軸（最暖月降水量）を見ると、4つの点がきれいに4象限に分かれる。\n・②（最寒月2mm・最暖月840mm＝左上）：冬はほぼ完全無降水なのに、夏に月840mmという凄まじい豪雨が降る→夏の南西モンスーンが西ガーツ山脈にぶつかる熱帯モンスーン気候（Am）の「ムンバイ」が確定！\n・①（最寒月230mm・最暖月170mm＝右上）：夏も冬も毎月150〜250mmの多雨→赤道直下（ITCZ）の熱帯雨林気候（Af）の「シンガポール」。\n・③（最寒月85mm・最暖月8mm＝右下）：夏はほぼ無降水で冬にまとまった雨が降る（夏乾冬雨）→エーゲ海沿岸の地中海性気候（Cs）の「イズミル（トルコ西岸）」。\n・④（最寒月5mm・最暖月2mm＝左下）：夏も冬もほとんど雨が降らない→亜熱帯高圧帯直下の砂漠気候（BWh）の「リヤド（サウジアラビア）」。",
+    expMech: "■ なぜ「最寒月×最暖月降水量」だけで気候の本質が見えるのか？\n気温の情報が一切なくても、夏の雨量と冬の雨量の対比はそのまま「どの大気循環に支配されているか」を映し出す鏡になる。\n・左上（夏豪雨・冬乾燥）＝モンスーン（季節風）またはITCZ夏北上型（Am/Aw/Cw）\n・右上（夏冬とも多雨）＝赤道低圧帯常駐型（Af）\n・右下（冬雨・夏乾燥）＝亜熱帯高圧帯⇔偏西風シフト型（Cs）\n・左下（夏冬とも無雨）＝亜熱帯高圧帯常駐型・内陸砂漠（BW）\n\n■ 地域の見識：イズミル（トルコ西岸）とムンバイ（インド西岸）\n・イズミル（③）：トルコのエーゲ海に面する第3の都市・重要貿易港。地中海性気候のもとでイチジク・干しブドウ・オリーブの産地として知られ、一方トルコ内陸のアナトリア高原へ入ると乾燥ステップ（BS）で小麦やアンゴラヤギ（モヘア）の牧畜が中心になるという国内の気候対比も重要。\n・ムンバイ（②）：6〜9月のモンスーン期だけで年降水量の9割以上が集中し、市街地の冠水が毎年のようにニュースになる一方、乾季の冬は晴天が続くため観光や屋外イベントのベストシーズンになる。",
+    expTrap: "・誤答①（シンガポール）：1年中多雨なので横軸も縦軸も大きい右上。\n・誤答③（イズミル）：冬雨・夏乾のCsなので右下。横軸と縦軸を読み間違えると③と②を逆に選んでしまうので軸ラベルを必ず確認せよ。\n・誤答④（リヤド）：砂漠なので原点近くの左下。\n★本番の罠：散布図問題では「4象限（右上・左上・右下・左下）」の極端な位置にどの気候が対応するかを最初に図へ書き込んでから都市名を当てはめると、ケアレスミスがゼロになる。"
+  },
+
+  // ==================== 単元3：同緯度比較・冷帯・寒帯・高山（Q17〜Q24） ====================
+  {
+    id: 17, unitKey: "u3", unit: "単元3：同緯度・冷寒帯", topic: "北緯50°帯ユーラシア西岸・内陸・東岸",
+    visual: {
+      map: { region: "eurasia", caption: "北緯48〜52°帯の3地点", pins: [
+        {label:"A(ロンドン)", lon:-0.1, lat:51.5, dir:"left"},
+        {label:"B(アスタナ)", lon:71.4, lat:51.2, dir:"top"},
+        {label:"C(ハバロフスク)", lon:135.1, lat:48.5, dir:"right"}
+      ]},
+      climos: [
+        { title: "ア", t: [-15,-14,-7,6,14,19,21,18,12,4,-5,-12], p: [18,15,18,22,36,42,56,34,24,26,28,22] },
+        { title: "イ", t: [-20,-16,-7,5,12,18,22,20,14,5,-7,-17], p: [14,12,20,42,60,88,135,150,90,45,25,18] },
+        { title: "ウ", t: [5,5,7,10,13,16,18,18,15,12,8,5], p: [55,42,40,44,48,46,45,50,49,68,60,55] }
+      ],
+      climoOpts: { tMin: -25, tMax: 25, pMax: 180 }
+    },
+    question: "ほぼ同緯度（北緯50°付近）の西岸A・内陸B・東岸Cと雨温図ア〜ウの正しい組合せはどれか。",
+    choices: [
+      "A＝ウ、B＝イ、C＝ア",
+      "A＝イ、B＝ア、C＝ウ",
+      "A＝ア、B＝ウ、C＝イ",
+      "A＝ウ、B＝ア、C＝イ"
+    ],
+    answer: 3,
+    expAlgo: "【ケッペン判別ルート】\n3地点とも7月が山型（北半球・北緯48〜52°帯）。\n・ウ：最寒月5℃（-3℃以上）・最暖月18℃（22℃未満）・年中均等降水→西岸海洋性気候（Cfb）＝A（ロンドン）。\n・ア：最寒月-15℃・最暖月21℃・年降水量約340mm（夏雨傾向だが少雨）→乾燥限界付近の冷帯〜ステップ境界（Dfb/BSk）＝B（アスタナ）。\n・イ：最寒月-20℃・最暖月22℃・冬極少雨（12〜14mm）かつ夏に135〜150mmの夏雨ピーク（年約700mm）→冷帯冬季少雨気候（Dwb/Dwa）＝C（ハバロフスク）。\n\n【緯度・海からの距離・海流・卓越風ロジックでの直接判別】\n同じ北緯50°でも「大陸の西岸・内陸・東岸」で冬気温が25℃も変わる！\n・A（ロンドン・西岸）：偏西風が暖流（北大西洋海流）の暖かい海面を通って吹き込むため、冬でも+5℃と温暖で年較差わずか13℃。\n・B（アスタナ・内陸）：ユーラシア大陸のど真ん中で海から数千km離れているため、水蒸気が届かず年340mmと乾燥し、比熱の小さい陸地が冬-15℃まで冷えて年較差36℃に広がる。\n・C（ハバロフスク・東岸）：海に比較的近いのに冬が-20℃（年較差42℃）と内陸以上に極寒なのは、冬にシベリア高気圧から「陸→海」へ強烈な北西季節風が吹き出すため。一方夏は「海→陸」の南東モンスーンが湿気を運ぶため7〜8月に150mm級の雨が降る。",
+    expMech: "■ 「海沿い＝暖かい」は西岸だけの法則！ユーラシア東西の劇的な非対称性\n中〜高緯度では地球規模で西から東へ偏西風が吹くため、海の影響（海洋性）を強く受けるのは『大陸西岸』だけである。大陸東岸は冬に大陸内部の極寒気団をモロに浴びるため、同緯度の西岸より冬気温が20〜25℃も低くなる。\n\n■ 地域の見識：中央アジア（アスタナ）とロシア極東（ハバロフスク）\n・アスタナ（カザフスタン首都／B）：広大なステップ（草原）の真ん中に計画建設された首都で、世界で最も寒い首都の一つ。カザフスタン北部の肥沃な黒土（チェルノーゼム）〜栗色土ステップはソ連時代の「処女地開拓」以来の巨大小麦生産地であり、同時にカスピ海周辺の原油・天然ガスや世界一のウラン生産が国家経済を支える。\n・ハバロフスク（ロシア極東／C）：アムール川沿いの交通要衝でシベリア鉄道の主要駅。中国東北部に接し、夏は22℃まで上がるため農業も可能だが、冬はアムール川が厚く凍結し氷上道路になるほど厳しい寒さに包まれる。",
+    expTrap: "・誤答①：内陸B（年340mmの乾燥・ア）と東岸C（夏モンスーン多雨・イ）を取り違えるのが最多ミス。夏（7〜8月）に150mm近く降るモンスーンのピークがあれば東岸Cだ。\n・誤答②③：西岸A（ロンドン）は氷点下にならないウで即確定。\n★本番の罠：同緯度3地点比較では『①冬が一番暖かい（年較差最小）＝西岸』『②年降水量が一番少ない＝内陸』『③冬が極寒で夏にモンスーン雨がある＝東岸』の3原則で100%解ける。"
+  },
+  {
+    id: 18, unitKey: "u3", unit: "単元3：同緯度・冷寒帯", topic: "北米大陸の同緯度比較",
+    visual: {
+      map: { region: "namerica", caption: "北緯45〜50°帯の3地点", pins: [
+        {label:"A(バンクーバー)", lon:-123.1, lat:49.3, dir:"left"},
+        {label:"B(ウィニペグ)", lon:-97.1, lat:49.9, dir:"top"},
+        {label:"C(モントリオール)", lon:-73.6, lat:45.5, dir:"right"}
+      ]},
+      climos: [
+        { title: "ア", t: [-17,-13,-6,4,12,17,20,19,13,5,-5,-14], p: [20,15,24,32,58,90,78,75,46,36,24,20] },
+        { title: "イ", t: [4,5,7,10,13,16,18,18,15,11,7,4], p: [165,115,115,90,65,55,38,40,55,120,185,180] },
+        { title: "ウ", t: [-10,-8,-2,6,14,19,21,20,15,9,2,-6], p: [78,65,72,82,82,88,92,95,88,82,92,86] }
+      ],
+      climoOpts: { tMin: -20, tMax: 25, pMax: 200 }
+    },
+    question: "地図中の北米西岸A・内陸B・東岸Cと雨温図ア〜ウの正しい組合せはどれか。",
+    choices: [
+      "A＝ウ、B＝ア、C＝イ",
+      "A＝イ、B＝ア、C＝ウ",
+      "A＝イ、B＝ウ、C＝ア",
+      "A＝ア、B＝イ、C＝ウ"
+    ],
+    answer: 1,
+    expAlgo: "【ケッペン判別ルート】\n3地点とも北緯45〜50°帯（北半球）。\n・イ：最寒月4℃・最暖月18℃（22℃未満）・夏も38〜55mm降る→西岸海洋性気候（Cfb）＝A（バンクーバー）。\n・ア：最寒月-17℃・最暖月20℃・年降水量約520mm（冬少雪・夏雨傾向）→亜寒帯湿潤気候（Dfb）＝B（ウィニペグ）。\n・ウ：最寒月-10℃・最暖月21℃・年中70〜95mmの豊富な降水（年約1000mm）→亜寒帯湿潤気候（Dfb）＝C（モントリオール）。\n\n【緯度・地形・海流・海からの距離ロジックでの直接判別】\n・A（バンクーバー／49.3°N・西岸）：沖合を暖流の「アラスカ海流」が流れ、偏西風が太平洋から暖湿な空気を運び込み、すぐ背後の海岸山脈・ロッキー山脈にぶつかるため、冬は+4℃と温暖で11〜1月に165〜185mmもの多雨になる（イ）。\n・B（ウィニペグ／49.9°N・内陸）：ロッキー山脈の風下かつ海から遠く離れた北米大陸中央部。海からの水蒸気が届きにくく冬は15〜24mmと少雪で、大陸性気候ゆえ1月-17℃・年較差37℃と最も寒暖差が大きい（ア）。\n・C（モントリオール／45.5°N・東岸）：セントローレンス川沿いの東岸。冬は大陸からの北西風で-10℃まで凍えるが、大西洋やメキシコ湾からの暖湿気団と北極寒気がぶつかる温帯低気圧の通り道にあたるため、冬も毎月70〜85mmの雪が降り年中多雨になる（ウ）。",
+    expMech: "■ なぜ「北米東岸（ウ）」は「ユーラシア東岸（ハバロフスク）」と違って冬も多雪なのか？\nユーラシア大陸は巨大すぎて冬に強烈なシベリア高気圧が居座り、東岸の降水を完全にブロックする（Dw：冬乾燥）。一方、北アメリカ大陸はユーラシアほど巨大ではなく、冬でもメキシコ湾や大西洋から湿った低気圧が北上して五大湖・セントローレンス川沿いを通過するため、モントリオールやケベックは冬も豪雪のDfとなる。\n\n■ 地域の見識：カナダ東西3都市の自然と産業・文化\n・バンクーバー（A）：カナダで最も冬が温暖で住みやすい太平洋の玄関口。背後の温帯雨林（針葉樹）を活かした林業・パルプ輸出や、アジア系移民の増加による多文化都市として発展。\n・ウィニペグ（B）：肥沃なプレーリー（大草原）の東端に位置する「カナダの穀倉地帯」の集散拠点。冬が-17℃と厳しすぎるため秋まき小麦は凍死してしまい、雪解け後の春に種をまいて夏に収穫する「春小麦」のベルト地帯が広がる。\n・モントリオール（C）：フランス語圏ケベック州最大の都市。厳冬と豪雪に適応するため、世界最大級の広大な「地下街（RESO）」が地下鉄・商業施設・オフィスを繋いでいる。また豊かな降水量と氷河地形を活かした水力発電が極めて安価なため、アルミニウム精錬などの電力多消費型工業も発達した。",
+    expTrap: "・誤答③：内陸B（ア）と東岸C（ウ）の取り違え。年中80mm前後降るウが東岸（大西洋＋低気圧）、冬20mm以下で最も寒いアが内陸。\n・誤答①④：バンクーバー（A）は暖流西岸なので氷点下にならないイ一択。\n★本番の罠：イ（バンクーバー）は「冬180mm・夏40mm」と冬雨傾向が強いため地中海性気候（Cs）と誤認しやすい！しかし最少雨月が38mm（30mm超）あり、夏も湿潤で温帯針葉樹林が茂るためケッペン区分ではCfbに分類される（北緯49°という高緯度からもCs帯の30〜40°より北であることが分かる）。"
+  },
+  {
+    id: 19, unitKey: "u3", unit: "単元3：同緯度・冷寒帯", topic: "冷帯湿潤Df vs 冷帯冬季少雨Dw",
+    visual: {
+      map: { region: "eurasia", caption: "冷帯湿潤ア（モスクワ）と冷帯冬季少雨イ（ヤクーツク）の位置", pins: [
+        {label:"ア(モスクワ)", lon:37.6, lat:55.8, color:"#2563eb", dir:"left"},
+        {label:"イ(ヤクーツク)", lon:129.7, lat:62.0, color:"#e11d48", dir:"top"}
+      ]},
+      hythers: [
+        { title: "ア（モスクワ）", t: [-8,-7,-2,7,14,17,19,17,12,5,-1,-6], p: [48,40,36,42,52,78,88,76,64,62,55,52] },
+        { title: "イ（ヤクーツク）", t: [-40,-34,-21,-6,7,16,20,15,6,-8,-28,-38], p: [9,8,7,8,20,38,40,36,28,18,14,10] }
+      ],
+      hytherOpts: { tMin: -45, tMax: 25, pMax: 100 }
+    },
+    question: "ともに冷帯(D)に属するハイサーグラフアとイの比較について、最も適当なものはどれか。",
+    choices: [
+      "アは冬にシベリア高気圧の中心となって無降水となるDwであり、イは年中均等に降るDfである。",
+      "アとイはいずれも最暖月が10℃未満であり、樹木が育たないツンドラ気候(ET)に分類される。",
+      "アは冬も大西洋の低気圧が届いて降雪があるDfであり、イはシベリア高気圧で冬極乾・年較差60℃級のDwである。",
+      "イは暖流の影響で冬の気温がアより30℃以上高く、気温年較差が極めて小さい海洋性気候である。"
+    ],
+    answer: 2,
+    expAlgo: "【ケッペン判別ルート】\nともに最寒月が-3℃未満、最暖月が10℃以上（19〜20℃）なので冷帯（亜寒帯：D）。\n・ア（モスクワ）：最寒月-8℃・最暖月19℃（年較差27℃）。冬も毎月36〜55mmの降雪があり、最多雨月（88mm）が最少雨月（36mm）の10倍未満→冷帯湿潤気候（Dfb）。\n・イ（ヤクーツク）：最寒月-40℃・最暖月20℃（年較差60℃！）。冬（1〜4月）は7〜9mmと極少雨で、夏（6〜8月）は36〜40mm（最少雨月の約5〜6倍以上＋冬乾条件を満たす）→冷帯冬季少雨気候（Dwd/Dfd境界の典型Dw）。\n\n【海からの距離・大気循環・地形ロジックでの直接判別】\n・ア（モスクワ／東経38°・東欧平原）：ヨーロッパ側ではウラル山脈より西にあり、大西洋からの偏西風と温帯低気圧が冬でも届くため、寒さが-8℃程度に緩和され、冬にも一定の雪が降る。\n・イ（ヤクーツク／東経130°・東シベリア内陸）：世界最大のユーラシア大陸の東奥に位置し、周囲を山脈にも囲まれた盆地状のレナ川流域。冬は陸地が極限まで冷やされて世界最強の「シベリア高気圧」が形成され、強い下降気流と晴天放射冷却が続くため、雨も雪も降らず気温は-40℃以下まで急落する。一方夏は高緯度の長い日照時間（白夜に近い）と比熱の小さい大陸の加熱で20℃まで跳ね上がり、地球上で最大級の年較差（60℃）を生む。",
+    expMech: "■ 世界でDw（亜寒帯冬季少雨気候）が「東シベリア〜中国東北部」にしかない理由\n北アメリカ大陸にはDw気候はほとんど存在しない。冬の強烈な大陸性高気圧（シベリア高気圧）によって乾季が生まれるほどの巨大な陸塊はユーラシア大陸東部にしか存在しないからである。\n\n■ 地域の見識：ヤクーツク（永久凍土の都市）の暮らしとエネルギー資源\n・ヤクーツク（サハ共和国首都）：人口30万人以上が暮らす「世界最寒の大都市」。地下数百mまで凍りついた連続永久凍土の上に建てられているため、建物はすべてコンクリート杭で持ち上げた高床構造にし、水道管や暖房パイプも凍土を融かさないよう地上を通す。冬は車のエンジンを切ると二度とかからないため、外出中もアイドリングしたままにすることもある。\n・またシベリアの広大なタイガと地下資源（ダイヤモンド・金・天然ガス・石油・石炭）はロシア経済の生命線だが、近年の地球温暖化による永久凍土融解で建物の傾きやパイプライン破損・メタン放出が深刻な危機となっている。",
+    expTrap: "・誤答①：Df（モスクワ）とDw（ヤクーツク）の説明が完全に逆。\n・誤答②：最暖月は両都市とも19〜20℃（10℃以上）あり、樹木（タイガ）がしっかり育つ冷帯（D）。ツンドラ（ET）は最暖月が0〜10℃未満。\n・誤答④：イの冬は-40℃でアより30℃以上「低く」、年較差60℃は世界最大級の大陸性気候である。\n★本番の罠：ハイサーグラフで「縦に異様に長く（年較差50〜60℃）、左端に張り付いた棒状」を見たら、1秒で東シベリアのDw（ヤクーツク・イルクーツク・ベルホヤンスク）と確信してよい。"
+  },
+  {
+    id: 20, unitKey: "u3", unit: "単元3：同緯度・冷寒帯", topic: "寒帯ツンドラET vs 低緯度高山H",
+    visual: {
+      map: { region: "world", caption: "高緯度ツンドラア（バロー）と低緯度高山イ（ラパス）の位置", pins: [
+        {label:"ア(バロー・71°N)", lon:-156.8, lat:71.3, color:"#2563eb", dir:"bottom"},
+        {label:"イ(ラパス・16°S)", lon:-68.1, lat:-16.5, color:"#059669", dir:"right"}
+      ]},
+      climos: [
+        { title: "ア（バロー・71°N）", t: [-25,-27,-24,-17,-7,2,5,4,-1,-10,-18,-24], p: [4,4,4,5,5,10,24,26,18,11,6,4] },
+        { title: "イ（ラパス・16°S）", t: [9,9,9,8,7,6,5,6,8,9,10,9], p: [130,120,85,35,14,8,6,12,30,45,48,105] }
+      ],
+      climoOpts: { tMin: -30, tMax: 20, pMax: 160 }
+    },
+    question: "ともに最暖月が10℃前後と冷涼なア（ツンドラET）とイ（低緯度高山H）を初見で1秒判別する決定的な指標はどれか。",
+    choices: [
+      "気温年較差（高緯度ETのアは30℃超と極大、低緯度高山Hのイは5℃未満と極小）",
+      "最暖月気温の高さ（アは25℃以上、イは0℃未満であるため）",
+      "冬の降水量（アは冬に300mm以上の豪雪、イは1年中完全無降水であるため）",
+      "最寒月が7月か1月かの違いのみ（年較差は両地点ともほぼ等しいため）"
+    ],
+    answer: 0,
+    expAlgo: "【ケッペン判別＋緯度・地形（標高）ロジックでの直接判別】\nアとイは、どちらも最暖月が5〜10℃と「夏が極めて涼しい」点では似ているが、その冷涼さの成因がまったく異なる。\n・ア（バロー／北緯71.3°・北極海沿岸）：最暖月5℃（0〜10℃未満）→寒帯ツンドラ気候（ET）。高緯度（北極圏）にあるため、夏は太陽が沈まない「白夜」でわずかにプラス気温（5℃）になるが、冬は太陽が昇らない「極夜」で-27℃まで冷え込む。結果として『気温年較差が32℃と極大』になる。また低温ゆえ飽和水蒸気量が小さく、年降水量も約120mmと極めて少ない。\n・イ（ラパス／南緯16.5°・標高約3650m）：最暖月10℃・最寒月5℃→高山気候（H／ケッペン厳密区分ではCwc/ET境界）。赤道に近い低緯度のため、1年中太陽高度の変化が小さく、標高3650mによって気温が一律に約22℃引き下げられても『気温年較差はわずか5℃と極小』のまま。さらに南半球低緯度のため、ITCZが南下する12〜2月に100〜130mmの明確な夏雨季がある点も決定的な違いだ。",
+    expMech: "■ 「高緯度で寒い（ET）」と「標高が高くて寒い（H）」の決定的違い\n・高緯度ツンドラ（ET）：季節による日照時間の差が極端（白夜 vs 極夜）→年較差が極めて大きい（25〜40℃）。また大気が冷たく乾燥しているため年降水量は100〜300mmと少ない。\n・低緯度高山（H）：1年中昼夜ほぼ12時間ずつで日射の季節変化が乏しい→年較差が極めて小さい（2〜6℃）。代わりに空気が薄く夜間の放射冷却が強いため『日較差（1日の寒暖差）』が15〜20℃と非常に大きい。\n\n■ 地域の見識：北極圏ツンドラ（バロー）とアンデス高地（ラパス）の生活文化\n・バロー（ウトキアグヴィク／アラスカ北端）：イヌイット（イヌピアット）の伝統的居住地で、海氷を利用したクジラ猟やアザラシ猟、トナカイ遊牧（ユーラシア側ではサーミ人やネネツ人）が営まれてきた。現在アラスカ北岸（プルドーベイ）では原油採掘が行われ、永久凍土を融かさない高架パイプラインで南岸のバルディーズ港へ輸送される。\n・ラパス（ボリビアの事実上の首都）：標高3650mのすり鉢状の谷底に位置し、世界最高所の首都圏（隣接するエル・アルトは標高4000m超）。低緯度ゆえ日中の日差しは強く、標高3000〜4000mでもジャガイモ（原産地）・キヌア栽培やリャマ・アルパカの放牧が成立し、先住民（アイマラ族・ケチュア族）の高度な高地文明（インカ帝国など）が栄えた。",
+    expTrap: "・誤答②：アの最暖月は5℃（25℃以上ではない）、イの最暖月は10℃（0℃未満ではない）。\n・誤答③：アの冬は-25℃で飽和水蒸気量が極小のため月4mmしか降らない。イも夏（12〜2月）に100mm超降る。\n・誤答④：年較差は32℃ vs 5℃と6倍以上も異なる。\n★本番の罠：「最暖月10℃未満＝即ツンドラ（ET）」と短絡すると、アンデス高地（ラパス・クスコ）やチベット高原で必ず引っかかる。寒い雨温図を見たら必ず最初に『年較差が大きいか（高緯度ET）』『横ばいか（低緯度高山H）』を確認する習慣をつけよう。"
+  },
+  {
+    id: 21, unitKey: "u3", unit: "単元3：同緯度・冷寒帯", topic: "不凍港ムルマンスク vs 結氷港ウラジオストク",
+    visual: {
+      map: { region: "eurasia", caption: "北緯69°の不凍港Aと北緯43°の結氷港B", pins: [
+        {label:"A(ムルマンスク・69°N)", lon:33.1, lat:69.0, color:"#059669", dir:"top"},
+        {label:"B(ウラジオストク・43°N)", lon:131.9, lat:43.1, color:"#2563eb", dir:"right"}
+      ]},
+      bar: {
+        title: "AとBの1月平均気温（℃）",
+        yUnit: "℃", yMax: 15, yStep: 5,
+        labels: ["A(69°N: -10.0℃)", "B(43°N: -12.2℃)"],
+        colors: ["#059669", "#2563eb"],
+        series: [{ name: "氷点下の深さ(|℃|)", vals: [10.0, 12.2] }]
+      }
+    },
+    question: "北極圏（北緯69°）のAが、26°も南に位置する中緯度（北緯43°）のBより1月気温が高く冬も港が凍らない最大の理由はどれか。",
+    choices: [
+      "Aは標高0mの海岸にあるのに対し、Bは標高3000mの高山盆地に位置しているため。",
+      "Aには暖流（北大西洋海流）が流入し、Bにはシベリアからの北西季節風と寒流（リマン海流）が影響するため。",
+      "Aは亜熱帯高圧帯の北上に覆われ、Bは極高圧帯の南下に覆われているため。",
+      "Aの沖合は寒流が流れて海面が凍りにくく、Bの沖合は暖流が流れて結氷するため。"
+    ],
+    answer: 1,
+    expAlgo: "【緯度×海流×季節風ロジックでの直接判別】\n緯度だけで考えれば、北極圏（69°N）のA（ムルマンスク）の方が、北海道・札幌と同緯度（43°N）のB（ウラジオストク）より遥かに寒いはずである。しかし1月気温は A（-10.0℃）＞ B（-12.2℃）と完全に逆転し、しかもAは1年中港が凍らない「不凍港」、Bは冬に3〜4か月間も結氷する「結氷港」となる。\n・A（ムルマンスク・ユーラシア北西岸）：メキシコ湾流に連なる巨大な暖流「北大西洋海流（ノルウェー海流）」がスカンジナビア半島北端を回り込んでバレンツ海まで暖かい海水を運び続けるため、北緯69°でも海面が凍らず、海からの熱供給で冬の気温低下も抑えられる。\n・B（ウラジオストク・ユーラシア東岸）：冬はシベリア高気圧から凍てつく「北西季節風（陸風）」が直接吹き付け、さらに沖合の日本海北西部を冷たい「リマン海流（寒流）」が南下するため、中緯度（43°N）でありながら港が厚い氷で閉ざされる。",
+    expMech: "■ 海流の熱輸送力と「不凍港」の地政学的価値\n水は空気の約3000倍もの熱容量を持つため、暖流が運ぶ熱エネルギーは緯度25°分以上もの太陽日射差をひっくり返すほどの威力を持つ。ヨーロッパ北西岸（ノルウェーのナルビク・トロムソ、ロシアのムルマンスク）は、同緯度のカナダ北極海沿岸やシベリア北岸より冬気温が20〜30℃も高い世界最大の「正の気温異常域」である。\n\n■ 地域の見識：ロシアの海洋戦略と2つの軍港・貿易港\n・ムルマンスク（A）：北極圏最大の都市。ロシアのヨーロッパ側で唯一、大西洋へ直接出られる完全な不凍港であるため、北方艦隊の拠点かつ北極海航路（原子力砕氷船の母港）の西の起点として極めて重要な戦略拠点となっている。\n・ウラジオストク（B）：「東方を支配せよ」を意味するロシア極東最大の港湾都市で、シベリア鉄道の終着駅。冬は砕氷船の支援がなければ航行できないほど結氷するが、日本海・太平洋へ通じる極東の玄関口として、近年は中国東北部や日本・韓国との貿易・LNG輸出・自動車輸入の拠点となっている。",
+    expTrap: "・誤答①：ウラジオストク（B）は日本海に面する標高ほぼ0mの港湾都市であり、標高3000mの高山盆地ではない。\n・誤答③：北緯69°に亜熱帯高圧帯は北上しないし、北緯43°に極高圧帯が直接覆うわけでもない。\n・誤答④：暖流と寒流の配置が完全に逆。\n★本番の罠：「高緯度ほど必ず寒い」という単線的発想を捨て、『緯度＋海流（暖流/寒流）＋風向（海風/陸風）』の3変数で気温を読むこと。ナルビク（ノルウェー北部の鉄鉱石積出不凍港）も同じ原理で頻出だ。"
+  },
+  {
+    id: 22, unitKey: "u3", unit: "単元3：同緯度・冷寒帯", topic: "氷雪気候EF「白い砂漠」",
+    visual: {
+      climo: { title: "南極・昭和基地（EF）の雨温図", t: [-1,-3,-7,-10,-14,-16,-18,-19,-19,-14,-7,-2], p: [15,20,25,22,20,18,15,14,16,18,12,10] },
+      climoOpts: { tMin: -25, tMax: 10, pMax: 100 }
+    },
+    question: "南極大陸の氷雪気候(EF)が厚さ数千mの氷床に覆われながら、年降水量が極めて少なく「白い砂漠」と呼ばれる物理的理由はどれか。",
+    choices: [
+      "南極大陸の周囲はすべて暖流に囲まれており、強い上昇気流が雪雲を吹き飛ばしてしまうため。",
+      "南極では夏季に気温が20℃以上まで上がり、降った雪がすべて瞬時に蒸発してしまうため。",
+      "南極大陸の氷床はすべて海水が直接凍って陸上に打ち上げられたものであり、降雪とは無関係なため。",
+      "極低温の大気は飽和水蒸気量が極めて小さく、さらに極高圧帯の下降気流に覆われて降雪自体が少ないため。"
+    ],
+    answer: 3,
+    expAlgo: "【ケッペン判別＋物理ロジックでの直接判別】\n・雨温図の読解：最暖月（1月：南半球の夏）でも-1℃と全月0℃未満→氷雪気候（EF）。7〜9月の冬は-19℃まで下がる。\n・年降水量の読解：各月10〜25mmで年合計わずか約200mm（南極内陸のボストーク基地などでは年20〜50mm程度でサハラ砂漠並み！）。\n・なぜ「白い砂漠」になるのか（2つの物理要因）：\n  ①【極低温による飽和水蒸気量の極小化】空気は冷たいほど水蒸気を溶かし込めない。-20℃の空気が含める水蒸気量は+25℃の空気の約1/25以下であり、そもそも雪の材料となる水蒸気が大気中にほとんど存在しない。\n  ②【極高圧帯の下降気流】南極大陸は強烈な冷却によって高気圧（極高圧帯）に覆われており、下降気流が雲の発生を抑え、しかも標高2000〜3000m級の高原状大陸であるため周囲の海からの湿気が内陸へ入りにくい。",
+    expMech: "■ 「降雪が極端に少ないのに、なぜ厚さ2000〜4000mもの氷床があるのか？」\n答えは「夏でも0℃未満でまったく融けないから」である。年降水量50〜200mmのごくわずかな雪でも、融解・蒸発せずに数万年〜数百万年かけて降り積もり、自重で押し固められて巨大な大陸氷床（地球上の淡水の約7割を貯蔵）を形成した。氷床の奥深くの氷には過去の気泡が閉じ込められており、アイスコア解析によって過去数十万年の大気中CO2濃度や気温変動が復元されている。\n\n■ 地域の見識：南極大陸の自然と国際ルール（南極条約）\n・南極大陸は特定の国家に属さず、1959年の「南極条約」により①平和利用（軍事利用禁止）、②科学調査の自由、③領有権主張の凍結、④核実験・放射性廃棄物処分の禁止が定められている。さらに環境保護議定書により鉱物資源開発も禁止されている。\n・また昭和基地などの沿岸部では、内陸の氷床上から冷たく重い空気が斜面を猛スピードで滑り降りる「カタバ風（滑降風）」が吹き荒れ、地吹雪（ブリザード）を引き起こす。",
+    expTrap: "・誤答①：南極大陸の周囲は冷たい「南極環流（西風皮流）」に囲まれており、暖流ではない。\n・誤答②：雨温図を見れば最暖月でも-1℃（氷点下）であり、20℃以上になることは絶対にない。\n・誤答③：氷床は「降雪（淡水）」が圧縮されてできたものであり、海水の凍結（海氷・流氷）ではない。この違いは地球温暖化による海面上昇の議論でも超重要（海に浮かぶ海氷が融けても海面は上がらないが、陸上の氷床が融けて海へ流れ込むと海面が上昇する！）。\n★本番の罠：「氷や雪が一面にある＝大雪が降る湿潤地」という直感の罠に注意。高緯度・極寒地ほど『飽和水蒸気量が小さい→降水量（雪）は少ない』という物理法則が支配する。"
+  },
+  {
+    id: 23, unitKey: "u3", unit: "単元3：同緯度・冷寒帯", topic: "南半球に冷帯(D)がほぼない理由",
+    visual: {
+      bar: {
+        title: "緯度帯別の陸地面積割合：北半球 vs 南半球（%）",
+        yUnit: "%", yMax: 80, yStep: 20,
+        labels: ["40-50°", "50-60°", "60-70°"],
+        colors: ["#2563eb", "#e11d48"],
+        series: [
+          { name: "北半球の陸地(%)", vals: [52, 57, 71] },
+          { name: "南半球の陸地(%)", vals: [3, 1, 10] }
+        ]
+      }
+    },
+    question: "上の棒グラフが示す海陸分布の非対称性により、南半球に冷帯(D)がほとんど存在しない地理的理由として最も適当なものはどれか。",
+    choices: [
+      "南半球の緯度45〜65°帯はほぼ広大な海洋であり、比熱の大きい海の影響で冬の気温が-3℃未満まで下がりにくいため。",
+      "南半球の緯度50〜60°帯にはユーラシア大陸より巨大な大陸が広がり、夏も冬も高温が続くため。",
+      "南半球の緯度45〜65°帯は赤道低圧帯の強い上昇気流に覆われ、1年中熱帯雨林気候となるため。",
+      "南半球には偏西風が吹いておらず、南極大陸からの暖かい風が常に中緯度を暖めているため。"
+    ],
+    answer: 0,
+    expAlgo: "【グラフ読解 × 海陸分布・比熱ロジックでの直接判別】\n・棒グラフの読み取り：緯度50〜60°帯の陸地面積割合は、北半球が57%（ユーラシア大陸・北米大陸が広大に横たわる）であるのに対し、南半球はわずか1%（南米パタゴニア南端とわずかな島々のみ）！40〜50°帯でも北半球52%に対し南半球は3%しかない。\n・冷帯（D）の成立条件：「最寒月平均気温が-3℃未満、かつ最暖月が10℃以上」。この条件を満たすには、冬に-3℃未満までしっかり冷え込み、夏に10℃以上まで暖まる「広い陸地（比熱が小さく熱しやすく冷めやすい大陸性気候）」が緯度45〜65°帯に必要になる。\n・南半球ではその緯度帯がほぼ一面の海（南大洋）であるため、比熱の大きい海水の保温効果と年中吹く強い偏西風（吠える40度・狂う50度）によって、南米最南端（南緯53〜55°）でも冬の気温は+1〜+2℃前後にとどまり、-3℃未満にならず西岸海洋性気候（Cfb/Cfc）止まりとなる（高地を除く）。",
+    expMech: "■ 水と陸の「比熱差」が地球の気候図を非対称にする\n水の比熱は岩石や土壌の約4〜5倍大きく、さらに海は波や海流で上下に攪拌されるため、陸地に比べて圧倒的に温まりにくく冷めにくい。そのため、北半球高緯度では「温帯C → 広大な冷帯D（タイガ） → 寒帯E」という3段構成になるのに対し、南半球では「温帯C（ニュージーランド・タスマニア・チリ南部） → 広大な海 → いきなり南極の寒帯E（EF）」となり、冷帯D（タイガの帯）がぽっかり欠落する。\n\n■ 地域の見識：南半球高緯度（南米最南端・NZ南島）の環境と産業\n・チリ南部・アルゼンチン南端（ティエラ・デル・フエゴ、ウシュアイアなど）：南緯55°という高緯度（北半球ならモスクワやカムチャツカ並み）でも冬は0〜2℃程度と極寒にはならず、氷河が削ったフィヨルド地形と強い偏西風のもとで羊の放牧やサーモン養殖、南極観光の拠点として機能している。\n・また、南半球にタイガ（針葉樹林帯）がほぼ存在しないことは、世界の製紙・パルプ用針葉樹木材の主要供給地が北半球（カナダ・ロシア・北欧）に偏る大きな地理的背景にもなっている（南半球のチリやNZでは外来種のラジアータマツやユーカリの人工植林で木材・パルプ産業を育てている）。",
+    expTrap: "・誤答②：棒グラフの読み取りが真逆。南半球50〜60°帯は陸地1%で巨大な大陸はない。\n・誤答③：赤道低圧帯は緯度0°付近であり、45〜65°帯ではない。\n・誤答④：南半球40〜60°帯は陸地の邪魔がないため地球上で最も強烈な偏西風（暴風圏）が吹き荒れる。南極からの風は極寒であり暖める風ではない。\n★本番の罠：「世界気候図でD気候（冷帯）が北半球にしか塗られていない理由」は共通テストの定番中の定番。『海陸分布の非対称性（50〜60°Sがほぼ海）＋海の比熱が大きい』という因果で完璧に説明できるようにしておこう。"
+  },
+  {
+    id: 24, unitKey: "u3", unit: "単元3：同緯度・冷寒帯", topic: "高床式建築の2大理由比較",
+    visual: {
+      hythers: [
+        { title: "ア（熱帯雨林Af）", t: [27,27,28,28,28,28,28,28,27,27,27,26], p: [230,160,180,175,170,155,150,165,170,190,250,280] },
+        { title: "イ（亜寒帯Dw）", t: [-40,-34,-21,-6,7,16,20,15,6,-8,-28,-38], p: [9,8,7,8,20,38,40,36,28,18,14,10] }
+      ],
+      hytherOpts: { tMin: -45, tMax: 35, pMax: 300 }
+    },
+    question: "ハイサーグラフア（東南アジア）とイ（シベリア）では気候が正反対なのに、どちらも「高床式建築」がみられる。それぞれの主な目的の組合せはどれか。",
+    choices: [
+      "ア＝永久凍土の融解防止 ／ イ＝床下の通風による高温多湿の緩和と洪水対策",
+      "ア＝冬の暖房熱の逃散防止 ／ イ＝夏の高温多湿と害虫の侵入防止",
+      "ア＝床下の通風による防湿・洪水対策 ／ イ＝室内の暖房熱が地面に伝わり永久凍土が融解するのを防ぐため",
+      "ア・イともに、乾燥した砂嵐が室内へ侵入するのを防ぐことのみが目的"
+    ],
+    answer: 2,
+    expAlgo: "【ハイサーグラフの形状判別 → 物理ストレスと建築構造の因果】\n・ア：気温が1年中26〜28℃の狭い帯に張り付き、月降水量が毎月150〜280mmと極端に右寄り→赤道直下の「熱帯雨林気候（Af）」（東南アジアなど）。\n  →防ぐべきストレスは「高温多湿・地面からの湿気・スコールや河川の洪水・毒蛇や害虫」。床を高くして風通し（通風）を良くし、湿気と浸水を防ぐのが高床式の目的。\n・イ：縦軸が-40℃〜+20℃（年較差60℃！）と極端に縦長で、横軸は冬10mm未満・夏40mm以下と左寄り→東シベリアの「冷帯冬季少雨気候（Dw）」。\n  →防ぐべきストレスは「永久凍土の融解による地盤沈下・建物の倒壊」。地面に直接建物を建てると、室内の暖房熱が床から地面へ伝わって地下の氷（永久凍土）が融け、地面が泥沼化して建物が傾いてしまう。そのため床と地面の間に冷たい外気が通る空間（高床＋杭打ち）を作り、熱を遮断する。",
+    expMech: "■ 同じ「高床式」でも物理的役割は真逆！気候と住居の適応ロジック\n・東南アジア（ア）：木材・竹・ヤシの葉など現地で豊富な植物建材を使い、壁の隙間や大きな開口部＋急勾配の屋根（スコールを素早く流す）＋高床で「熱と湿気を外へ逃がす」開放構造。\n・シベリア（イ）：分厚い丸太や断熱壁・二重三重の窓・小さな開口部で「室内の暖房熱を徹底的に閉じ込める」密閉構造をとりつつ、地面にだけは熱が逃げないよう高床（断熱空間）にする。\n\n■ 地域の見識：永久凍土帯のインフラと東南アジアの水上・高床生活\n・シベリアやアラスカの永久凍土帯では、住宅だけでなく鉄道・道路・原油パイプラインも凍土融解対策（高架化や熱を逃がすサーモサイフォン設置）が必須となる。近年は温暖化で夏に融ける層（活動層）が深くなり、シベリア各地で既存建築物のひび割れや傾斜が深刻化している。\n・東南アジア（メコン川・チャオプラヤ川流域やボルネオ島など）では、高床の下の空間は日陰の作業場・家畜小屋・農具や小舟の置き場としても活用され、乾季と雨季の水位変動（増水）に柔軟に適応した暮らしが受け継がれてきた。",
+    expTrap: "・誤答①：ア（熱帯雨林）とイ（シベリア）の目的が丸ごと逆。\n・誤答②：熱帯で暖房熱の逃散を防ぐ必要はなく、シベリアで夏の高温多湿対策として高床にするわけではない。\n・誤答④：砂嵐は乾燥帯（砂漠・ステップ）の現象であり、ア（Af）にもイ（Dw）にも当てはまらない。\n★本番の罠：「高床式＝熱帯の湿気・洪水対策だけ」と思い込んでいると、シベリアやカナダ北部の高床住宅の写真・問題で確実に誤答する。『熱帯＝通風・洪水』『永久凍土帯＝暖房熱の遮断（凍土融解防止）』の2大理由をペアで暗記せよ。"
+  },
+
+  // ==================== 単元4：日本の6気候区と衣食住・土壌・農業連動（Q25〜Q32） ====================
+  {
+    id: 25, unitKey: "u4", unit: "単元4：日本・衣食住", topic: "日本の6気候区（4都市雨温図比較）",
+    visual: {
+      map: { region: "japan", caption: "日本の4地点A〜D", pins: [
+        {label:"A(金沢)", lon:136.6, lat:36.6, dir:"top"},
+        {label:"B(高知)", lon:133.5, lat:33.6, dir:"bottom"},
+        {label:"C(高松)", lon:134.0, lat:34.3, dir:"right"},
+        {label:"D(松本)", lon:137.9, lat:36.2, dir:"right"}
+      ]},
+      climos: [
+        { title: "ア", t: [6,8,11,16,20,23,27,28,25,20,14,9], p: [62,105,185,220,255,340,320,285,355,195,120,68] },
+        { title: "イ", t: [4,4,8,13,18,22,26,27,23,18,12,7], p: [275,180,155,140,145,185,230,175,225,185,260,295] },
+        { title: "ウ", t: [6,6,9,15,20,23,27,28,24,19,13,8], p: [45,52,85,90,115,155,140,95,165,115,60,42] },
+        { title: "エ", t: [0,1,5,11,17,20,24,25,21,14,8,2], p: [38,44,82,86,98,125,135,105,145,105,55,35] }
+      ],
+      climoOpts: { tMin: -5, tMax: 35, pMax: 380 }
+    },
+    question: "地図中のA〜Dと雨温図ア〜エの正しい組合せはどれか。",
+    choices: [
+      "A＝ア、B＝イ、C＝ウ、D＝エ",
+      "A＝イ、B＝ア、C＝ウ、D＝エ",
+      "A＝イ、B＝ア、C＝エ、D＝ウ",
+      "A＝ウ、B＝ア、C＝イ、D＝エ"
+    ],
+    answer: 1,
+    expAlgo: "【日本の地形（脊梁山脈）×季節風×海からの距離ロジックでの直接判別】\n4都市はすべてケッペン区分では同じ「温暖湿潤気候（Cfa）」に属するため、ケッペン記号だけでは区別できない！日本の気候は『季節風の向き × 山脈の風上/風下 × 標高・内陸度』で解読する。\n・イ＝A（金沢／日本海側）：11〜1月に260〜295mmの巨大な「冬ピーク」がある！冬の冷たい北西季節風が、暖かい「対馬暖流」の流れる日本海上で大量の水蒸気を吸い上げ、脊梁山脈（飛騨山脈等）にぶつかって大雪を降らせるため。\n・ア＝B（高知／太平洋側）：冬（12〜1月）は60mm台と晴天少雨だが、6〜7月（梅雨）と9月（台風）に320〜355mmの巨大な「夏ピーク」がある！夏の南東季節風が暖かい「黒潮（日本海流）」の上を通って四国山地に正面衝突し、莫大な地形性降雨をもたらすため。\n・ウ＝C（高松／瀬戸内）とエ＝D（松本／中央高地）の比較：どちらも夏・冬の季節風が周囲の山脈（中国山地・四国山地／日本アルプス）に遮られる「雨陰」のため年1050〜1150mmと少雨で降水グラフがそっくり。決め手は『1月気温（標高と海からの距離）』！\n  →海沿いの低地（瀬戸内海）で1月+6℃と温暖なウ＝C（高松）。\n  →標高約600mの内陸盆地で放射冷却が強く、1月0℃（氷点下前後）まで冷え込み年較差が大きいエ＝D（松本）。",
+    expMech: "■ 日本の「狭い国土に6気候区」を生む地形と海流の絶妙な配置\n日本列島の中央を貫く背骨（脊梁山脈）と、周囲を流れる暖流（黒潮・対馬海流）・寒流（親潮）が、夏（南東風）と冬（北西風）で風上と風下を180°入れ替えるため、わずか数百kmの間に世界でも類を見ないほど劇的な気候コントラストが生まれる。\n\n■ 地域の見識：日本の4気候区と伝統産業・農業・防災\n・日本海側（金沢／A）：豊富な積雪は春の雪解け水となって広大な沖積平野（越後・富山・金沢平野）を潤し、日本有数の良質米産地を育てた。冬の農閑期や高湿度を活かした伝統工芸（加賀友禅・輪島塗・越前和紙・繊維工業）や、豊富な水力発電も特徴。\n・太平洋側（高知／B）：黒潮の温暖な気候と冬の日照時間の長さを活かし、ビニールハウスによる促成栽培（ピーマン・ナス・キュウリなど）が全国屈指の規模で発達。\n・瀬戸内（高松／C）：年間を通じて雨が少なく日照が多いため、古くからため池（香川県の満濃池など）が数多く築かれ、かつては入浜式塩田（製塩業）や、現在はオリーブ（小豆島）・ミカン栽培が盛ん。\n・中央高地（松本／D）：昼夜の寒暖差と少雨・高日照を活かし、レタス・キャベツなどの高原野菜（抑制栽培）や、リンゴ・ブドウなどの果樹栽培、さらに冷涼乾燥な環境を活かした精密機械工業（時計・光学機器：諏訪・松本盆地）が発展した。",
+    expTrap: "・誤答①：A（金沢）とB（高知）の夏雨・冬雪が逆。\n・誤答③：C（高松）とD（松本）の取り違え。瀬戸内と中央高地は降水量だけでは非常に紛らわしいため、必ず『1月気温（高松6℃ vs 松本0℃）』で確実に仕分けよ。\n・誤答④：C（高松）を冬多雨のイと誤認。\n★本番の罠：「日本海側（金沢）は冬に雪が多いから夏は乾燥する」と勘違いしやすいが、イを見ると夏も150〜230mmと普通に雨が降る（地中海性Csとは別物！）。『冬に250〜300mmの最大ピークが来るが夏も湿潤』が日本海側のサインだ。"
+  },
+  {
+    id: 26, unitKey: "u4", unit: "単元4：日本・衣食住", topic: "北海道内部の3気候比較",
+    visual: {
+      map: { region: "hokkaido", caption: "北海道の3都市A〜C", pins: [
+        {label:"A(札幌)", lon:141.3, lat:43.1, dir:"left"},
+        {label:"B(釧路)", lon:144.4, lat:43.0, dir:"bottom"},
+        {label:"C(網走)", lon:144.3, lat:44.0, dir:"top"}
+      ]},
+      climos: [
+        { title: "ア", t: [-5,-4,-1,4,9,12,16,18,16,11,4,-2], p: [42,28,62,82,112,115,122,128,155,112,68,50] },
+        { title: "イ", t: [-5,-6,-1,5,10,14,18,20,17,11,4,-2], p: [55,42,45,52,65,68,85,108,115,82,62,55] },
+        { title: "ウ", t: [-3,-3,1,7,13,17,21,22,19,12,5,-1], p: [108,92,78,56,55,48,80,125,138,108,112,110] }
+      ],
+      climoOpts: { tMin: -10, tMax: 25, pMax: 180 }
+    },
+    question: "地図中の北海道3都市A〜Cと雨温図ア〜ウの正しい組合せはどれか。",
+    choices: [
+      "A＝ア、B＝ウ、C＝イ",
+      "A＝ウ、B＝イ、C＝ア",
+      "A＝イ、B＝ア、C＝ウ",
+      "A＝ウ、B＝ア、C＝イ"
+    ],
+    answer: 3,
+    expAlgo: "【ケッペン判別＋北海道の地形・海流・流氷ロジックでの直接判別】\n3都市とも最寒月が-3℃未満の冷帯（亜寒帯湿潤気候：Dfb）かつ6月に梅雨のピークがない「北海道気候」だが、周囲の海（日本海・太平洋・オホーツク海）と山脈（石狩山地・日高山脈・北見山地）の位置関係で明確に分かれる。\n・ウ＝A（札幌／日本海側）：11〜1月に108〜112mmと冬に明確な降雪ピークがあり、年降水量も約1100mmと3都市中最多。冬の北西季節風が日本海（対馬暖流の末端）から水蒸気を補給し、石狩平野へ大量の雪を降らせるため。また夏は内陸・フェーン気味の昇温で8月22℃と最も暖かい。\n・ア＝B（釧路／太平洋側東部）：8月が18℃と3都市中圧倒的に涼しく（夏冷涼）、冬（1〜2月）は28〜42mmと晴天少雪！夏は冷たい寒流「親潮（千島海流）」の上を暖かい南東風が通ることで濃い海霧（ガス）が発生し日射を遮るため夏でも涼しい。冬は北西季節風が日高山脈・大雪山系で雪を落とした後の乾いた風下になるため晴れて雪が少ない。\n・イ＝C（網走／オホーツク海側）：年降水量が約830mmと日本最小級！夏は山脈の風下で少雨、さらに冬（1〜3月）はオホーツク海がシベリア・アムール川からの淡水に由来する「流氷（海氷）」に覆われて海面がフタをされるため、水蒸気供給が断たれて日本海側ほど大雪にならない。",
+    expMech: "■ なぜ北海道には「梅雨（6月の雨ピーク）」がないのか？\nウ（札幌）の6月降水量は48mmと1年で最も少ない。梅雨前線は北の冷たいオホーツク海気団と南の暖かい小笠原気団がぶつかる停滞前線だが、6〜7月は本州付近にとどまり北海道まで北上しにくいためである。代わりに秋（9月）に秋雨前線と台風の影響でピークが来る。\n\n■ 地域の見識：北海道3地域の農業・酪農と自然適応\n・石狩平野・上川盆地（札幌周辺／A）：夏が22℃以上までしっかり暖まるため、品種改良（寒地稲作）と泥炭地の客土（土壌改良）によって、かつて不可能とされた稲作が成功し日本有数の米どころ（ゆめぴりか・ななつぼし）となった。\n・根釧台地（釧路・根室／B）：夏の親潮海霧で気温が上がらず日照不足になりやすいため稲作・畑作には向かない。この冷涼な気候と広大な台地を活かし、戦後のパイロットファーム建設を経て日本最大規模の「大規模酪農（生乳生産）」地帯へ発展した。\n・十勝平野・北見盆地・網走周辺（C）：少雨で日照時間が長く、夏と冬の寒暖差が大きいため、ジャガイモ（馬鈴薯）・テンサイ（砂糖大根）・小麦・豆類・タマネギを輪作する大規模畑作農業が日本一の発展を遂げた。",
+    expTrap: "・誤答①〜③は3都市の取り違え。\n★本番の罠：北海道3都市の1秒見分け公式——①『冬（11〜1月）に100mm超の多雪＆夏22℃＝札幌（日本海側）』、②『夏（8月）が18℃と極端に涼しく冬少雪＝釧路（親潮海霧・太平洋側）』、③『年降水800mm台で全体が一番乾いている＝網走（オホーツク海側・流氷）』。この3つを押さえれば北海道の気候・農業問題は盤石だ。"
+  },
+  {
+    id: 27, unitKey: "u4", unit: "単元4：日本・衣食住", topic: "局地風メカニズム（フェーン vs やませ）",
+    visual: { localWind: true },
+    question: "上の模式図が示す初夏〜夏の東北・北陸地方の局地風（やませ・フェーン現象）について、最も適当なものはどれか。",
+    choices: [
+      "冷湿な北東風「やませ」が東北太平洋側に低温・日照不足の冷害をもたらす一方、山脈を越えて日本海側へ吹き下ろすとフェーン現象で高温・乾燥となる。",
+      "オホーツク海高気圧から吹く高温乾燥の北東風「やませ」が東北太平洋側に猛暑と干ばつをもたらす。",
+      "太平洋側から山脈を越えて日本海側へ吹き下ろす空気は、湿潤断熱膨張によって急冷され大雪を降らせる。",
+      "小笠原気団から吹き出す冷湿な南西風が奥羽山脈にぶつかり、日本海側に冷害をもたらす。"
+    ],
+    answer: 0,
+    expAlgo: "【地形（山脈断面）× 断熱変化の物理ロジックでの直接判別】\n模式図の風の流れを右（東・太平洋側）から左（西・日本海側）へ順に追う。\n・ステップ1（太平洋側・風上）：初夏〜夏（6〜8月）にオホーツク海高気圧から吹き出す「北東風」が、冷たい寒流の「親潮（千島海流）」の上を通過してさらに冷やされ、冷たく湿った風「やませ」となって東北地方の太平洋側（青森・岩手・宮城など）へ吹き込む。低い雲と濃霧で日照不足・低温をもたらし、稲の出穂期に当たると深刻な「冷害」を引き起こす。\n・ステップ2（山越え・風下）：この空気が奥羽山脈などの脊梁山脈を乗り越える際、風上で水蒸気が凝結して雨や霧を落とす（湿潤断熱減率：100mあたり約0.5℃低下）。水分を失って乾いた空気が日本海側（秋田・山形・新潟・北陸など）へ吹き下ろすと、今度は乾燥断熱変化（100mあたり約1.0℃上昇）で急激に昇温し、高温・乾燥風となる「フェーン現象」が発生する。",
+    expMech: "■ なぜ山を越えると元の気温より高くなるのか？（フェーン現象の熱力学）\n湿った空気が上昇して雲（水滴）を作るとき、水蒸気が水に変わる際に「潜熱（凝結熱）」を空気中へ放出するため、気温の下がり方が緩やか（-0.5℃/100m）になる。しかし山を越えて下降するときはすでに水分を落として乾いているため、潜熱のやり取りがなく+1.0℃/100mのハイペースで一気に温度が上がる。例えば標高2000mの山を越えるだけで、10℃以上も高温化して乾いた熱風になることがある。\n\n■ 地域の見識：やませ・フェーンと東北・北陸の農業と防災\n・東北太平洋側（青森県東部・岩手県沿岸）：古くから「やませ」による冷害・凶作（江戸時代の天明・天保の飢饉や1993年の平成の米騒動）に苦しめられてきた。これに対抗するため、耐冷性品種の育成や深水管理（夜間は水田の水位を深くして水の比熱で稲を守る知恵）、さらに稲作に依存しすぎない野菜・畜産・酪農への多角化が進められてきた。\n・日本海側（北陸・新潟・山形）：春〜夏に南風や東風が山脈を越えて吹くと強いフェーン現象が起き、猛暑日（40℃近く）や異常乾燥による大規模火災（糸魚川大火など）や稲の高温障害（白未熟粒の発生）をもたらすため、現代の重要防災テーマとなっている。",
+    expTrap: "・誤答②：「やませ」は高温乾燥ではなく「冷湿」な北東風であり、もたらすのは猛暑ではなく「冷害」。\n・誤答③：山を吹き下ろす空気は断熱「膨張（冷却）」ではなく断熱「圧縮（昇温）」されて高温乾燥になる。\n・誤答④：小笠原気団は夏の高温多湿な「南東風」をもたらす気団であり、冷湿な北東風（オホーツク海気団）ではない。\n★本番の罠：「同じ1つの風でも、山脈の風上（太平洋側＝冷湿なやませ）と風下（日本海側＝高温乾燥のフェーン）で真逆の気象災害が同時発生する」という立体的な地形効果を頭の中でイメージしておこう。"
+  },
+  {
+    id: 28, unitKey: "u4", unit: "単元4：日本・衣食住", topic: "気候と成帯土壌の対応",
+    visual: {
+      map: { region: "world", caption: "代表的な成帯土壌が分布する3地点", pins: [
+        {label:"A(アマゾン)", lon:-60, lat:-3, color:"#e11d48", dir:"bottom"},
+        {label:"B(ウクライナ)", lon:32, lat:49, color:"#059669", dir:"top"},
+        {label:"C(シベリア)", lon:95, lat:62, color:"#2563eb", dir:"top"}
+      ]}
+    },
+    question: "地図中の3地点A〜Cに分布する成帯土壌の組合せとして、最も適当なものはどれか。",
+    choices: [
+      "A＝チェルノーゼム、B＝ラトソル、C＝ポドゾル",
+      "A＝ポドゾル、B＝チェルノーゼム、C＝ラトソル",
+      "A＝ラトソル、B＝チェルノーゼム、C＝ポドゾル",
+      "A＝ラトソル、B＝ポドゾル、C＝チェルノーゼム"
+    ],
+    answer: 2,
+    expAlgo: "【緯度・気候帯 × 水収支（溶脱 vs 蓄積）ロジックでの直接判別】\n土壌の性質は「気温（有機物の分解スピード）」と「降水量と蒸発量の差（栄養分の溶脱の強さ）」という気候条件の産物である。\n・A（アマゾン盆地／赤道直下・熱帯雨林Af）：1年中27℃・年2000mm超の高温多雨。落ち葉は微生物に瞬時に分解され、激しいスコールが土壌中の栄養分（塩基類）を地下深くへ洗い流す（溶脱）。水に溶けにくい酸化鉄や酸化アルミニウムだけが残るため、赤く極めて痩せた土壌「ラトソル（オキソソル）」になる。\n・B（ウクライナ／北緯49°・ステップ〜冷涼半乾燥BS〜Dfb）：年降水量400〜600mmと程よく少なく、冬は寒いため有機物の分解がゆっくり進む。草原の枯れ草（腐植）が雨で洗い流されずに厚く蓄積するため、世界一肥沃な黒土「チェルノーゼム」が形成される。\n・C（シベリア／北緯62°・亜寒帯タイガDw/Df）：低温で針葉樹林（タイガ）が茂る。針葉樹の落ち葉は酸性が強く分解されにくいため、酸性の水が土壌表層の鉄分や養分を溶かし出し、表層が白っぽい灰白色に脱色された強酸性の痩せた土壌「ポドゾル」になる。",
+    expMech: "■ 「木がうっそうと茂る＝土が肥沃」は大間違い！土壌形成の逆説\n熱帯雨林（A）の巨大な密林は「肥沃な土」の上にあるのではなく、落ち葉から出たわずかな養分を木々の浅い根が即座に吸い上げる『超高速の栄養循環』でギリギリ維持されている。そのため一度森林を伐採・焼畑して牧場や農地に変えると、数年で養分が完全に流出して不毛の荒地になりやすい。\n\n■ 地域の見識：3大成帯土壌が規定する世界の食料地図と地政学\n・ウクライナ〜ロシア南部（チェルノーゼム／B）：「ヨーロッパのパンかご」と呼ばれる世界屈指の穀倉地帯。無肥料でも豊かな収穫が得られる肥沃な黒土で小麦・トウモロコシ・ヒマワリが大規模栽培され、世界の食料供給の要となっている（ロシアのウクライナ侵攻が世界的な穀物価格高騰を招いた地理的背景）。なお北米プレーリーの「プレーリー土」やアルゼンチンの「パンパ土」も同系統の肥沃な草原土壌である。\n・アマゾン（ラトソル／A）：伝統的には森林を焼いて灰を肥料にする「焼畑農業（キャッサバ等）」が環境に適応していたが、近年は土壌改良（石灰投入）と大規模開発によりブラジル中西部（セラード）が世界最大級の大豆・牛肉生産地へ変貌し、森林破壊との両立が地球規模の課題になっている。\n・シベリア・北欧・カナダ（ポドゾル／C）：強酸性で小麦栽培には不向きなため、酸性と寒さに強いライ麦・エンバク・ジャガイモ栽培や酪農・林業が中心となる。",
+    expTrap: "・誤答①②④は3大成帯土壌と地域の組み合わせの入れ替え。\n★本番の罠：成帯土壌だけでなく、気候に関係なく母岩（元の岩石）の性質で決まる『間帯土壌』——①テラロッサ（地中海沿岸の石灰岩風化土）、②レグール（インド・デカン高原の玄武岩風化土・綿花栽培に最適）、③テラローシャ（ブラジル高原の玄武岩風化土・コーヒー栽培に最適）——と混同しないようセットで整理しておこう。"
+  },
+  {
+    id: 29, unitKey: "u4", unit: "単元4：日本・衣食住", topic: "気候と伝統的住居の環境適応",
+    visual: {
+      climos: [
+        { title: "ア", t: [12,15,18,22,26,31,34,33,29,23,17,13], p: [12,10,14,8,4,1,0,1,3,8,12,14] },
+        { title: "イ", t: [10,11,13,16,21,26,29,28,25,20,15,12], p: [55,48,45,28,18,8,5,6,15,48,62,68] },
+        { title: "ウ", t: [27,27,28,28,28,28,28,28,27,27,27,26], p: [230,160,180,175,170,155,150,165,170,190,250,280] }
+      ],
+      climoOpts: { tMin: 0, tMax: 38, pMax: 300 }
+    },
+    question: "雨温図ア〜ウの地域でみられる伝統的住居の特徴（①日干しレンガ厚壁・平屋根、②強い日射を反射する白壁・石造、③高床木造・広い開口部）の正しい組合せはどれか。",
+    choices: [
+      "ア＝②、イ＝①、ウ＝③",
+      "ア＝①、イ＝③、ウ＝②",
+      "ア＝③、イ＝②、ウ＝①",
+      "ア＝①、イ＝②、ウ＝③"
+    ],
+    answer: 3,
+    expAlgo: "【雨温図から気候ストレスを読み取り、伝統住居の建材・構造へ直結させる】\n・ア（年降水量約100mm・夏34℃・冬12℃）：乾燥帯の「砂漠気候（BWh）」。\n  →気候ストレス＝「強烈な日射・昼夜の激しい寒暖差（日較差大）・砂嵐・木材の欠乏」。周囲に木がないため現地で手に入る土を固めた『日干しレンガ』を使い、昼の熱気を遮り夜の冷気を防ぐため壁を分厚く窓を小さくし、雨が降らないので屋根は平らな『平屋根（屋上を寝床や乾燥場に利用）』にする＝①。\n・イ（夏29℃で5mm・冬10℃で68mm）：夏乾冬雨の「地中海性気候（Cs）」。\n  →気候ストレス＝「夏の強烈な日射と乾燥・森林資源の乏しさ（硬葉樹林は建材に適さない）」。石灰岩など現地に豊富な石材を使った『石造』とし、夏の強い太陽光を跳ね返して室温上昇を防ぐため外壁を『白壁（石灰塗り）』にする＝②。\n・ウ（年中27℃・毎月150〜280mm）：赤道直下の「熱帯雨林気候（Af）」。\n  →気候ストレス＝「1年中の高温多湿・スコール・洪水・害虫」。豊富な森林資源（木材・竹・ヤシ）を活かし、地面からの湿気や浸水を避けて風を通す『高床木造・広い開口部・急勾配の屋根』にする＝③。",
+    expMech: "■ 伝統的住居は「気候 × 入手可能な建材」の究極の合理設計\nエアコンも鉄筋コンクリートもなかった時代、人々は「その土地で最も手に入りやすい素材（砂漠＝土・泥、地中海＝石・石灰、熱帯・温帯湿潤＝木、ステップ遊牧地＝フェルトと木枠のゲル、北極圏＝雪ブロックのイグルー）」を使って、最大の気候ストレスを最小限のエネルギーでしのぐ建築を磨き上げてきた。\n\n■ 地域の見識：各地域の伝統街並みと現代の観光・暮らし\n・乾燥地域の土壁・日干しレンガ建築（ア／①）：イランのヤズドやイエメンのシバーム（世界最古の「泥の高層ビル群」）、西アフリカのジェンネの大モスクなどが有名。中庭（パティオ）や風採り塔（バードギール）を備え、日陰とわずかな風・水盤の気化熱で室内を涼しく保つ環境工学の傑作である。\n・地中海沿岸の白壁の街並み（イ／②）：ギリシャのサントリーニ島やスペイン・アンダルシア地方の「白い村（ミハス等）」は、強い日射を反射する実用性から生まれた景観がそのまま世界有数の観光資源となっている。\n・東南アジアの伝統高床住居（ウ／③）：都市部ではコンクリート造へ移行しつつあるが、農村部や河川・海岸沿いでは今も通風性に優れた高床建築が現役であり、現代のエコ建築（パッシブデザイン）にもその知恵が見直されている。",
+    expTrap: "・誤答①〜③は3つの気候と住居の組み合わせの入れ替え。\n★本番の罠：「屋根の傾き」は降水量の直感的なバロメーター！『平屋根＝乾燥地（BW/BS）』『緩やかな勾配＝地中海性（Cs）』『急勾配＝熱帯雨林（スコール排水）や日本海側・アルプス（豪雪の雪落とし）』と視覚的に結びつけておけば絶対に迷わない。"
+  },
+  {
+    id: 30, unitKey: "u4", unit: "単元4：日本・衣食住", topic: "気候と農作物・家畜の立地",
+    visual: {
+      map: { region: "world", caption: "4つの農牧業適地A〜D", pins: [
+        {label:"A(サハラ内陸)", lon:8, lat:28, color:"#d97706", dir:"bottom"},
+        {label:"B(スペイン南部)", lon:-4, lat:37, color:"#059669", dir:"top"},
+        {label:"C(アッサム・茶)", lon:92, lat:26, color:"#2563eb", dir:"top"},
+        {label:"D(モンゴル)", lon:104, lat:47, color:"#e11d48", dir:"top"}
+      ]}
+    },
+    question: "地図中の4地点A〜Dの自然環境に適した代表的な農作物・家畜の組合せとして、最も適当なものはどれか。",
+    choices: [
+      "A＝ナツメヤシ、B＝オリーブ・ブドウ、C＝茶、D＝羊・ヤギ",
+      "A＝オリーブ・ブドウ、B＝ナツメヤシ、C＝羊・ヤギ、D＝茶",
+      "A＝ナツメヤシ、B＝茶、C＝オリーブ・ブドウ、D＝羊・ヤギ",
+      "A＝茶、B＝オリーブ・ブドウ、C＝ナツメヤシ、D＝羊・ヤギ"
+    ],
+    answer: 0,
+    expAlgo: "【緯度・地形・気候帯から各農作物・家畜の生理条件を照合する】\n・A（サハラ砂漠内陸／28°N・BWh）：雨がほとんど降らない極度乾燥地だが、オアシス（地下水・湧水）では強い日射と高温を好み乾燥に極めて強い「ナツメヤシ（デーツ）」が栽培される。ナツメヤシは木陰を作って下層で小麦や野菜を育てる「多層農業」の傘の役割も果たす。\n・B（スペイン南部／37°N・地中海性Cs）：夏の高温乾燥に耐えるため、根が地中深くまで伸び、葉が小さく硬く（蒸散を抑える）耐乾性に優れた樹木作物「オリーブ・ブドウ・コルクガシ・柑橘類」が最適（スペインはオリーブオイル生産量世界1位）。\n・C（インド北東部アッサム地方／26°N・高温多雨モンスーン＋丘陵地）：茶の木は「高温多雨（年1500mm以上）・霧が多い・水はけの良い緩やかな傾斜地（酸性土壌でも育つ）」を好む。ヒマラヤ山麓のアッサム丘陵やダージリン、スリランカ中央高地は世界屈指の紅茶産地。\n・D（モンゴル高原／47°N・寒冷ステップBSk）：年降水量200〜300mmの短草草原と厳冬（-20℃以下）。作物の安定栽培は難しく、少ない草と水で生きられる「羊・ヤギ（および馬・牛・ラクダ）」の遊牧が伝統的に営まれる。",
+    expMech: "■ なぜ「その場所」にその農作物・家畜が定着したのか？（自然制約と商品化）\n農作物は「生育に必要な積算温度・降水量・耐乾性・排水性」という明確な生物学的限界を持つ。さらに歴史的には、大航海時代・植民地時代に宗主国（イギリスなど）が気候適地に大規模プランテーションを開いたことで現在の世界産地が形成されたケースも多い。\n\n■ 地域の見識：4地域の農業と社会・経済のリアル\n・サハラ・中東オアシス（A）：ナツメヤシは栄養価が高く保存性にも優れ、イスラム世界のラマダン（断食月）明けに最初に口にする伝統食として宗教文化とも深く結びついている。\n・スペイン南部・アンダルシア（B）：伝統的なオリーブ・ブドウ栽培に加え、近年は温暖な冬の日照と地下水・点滴灌漑を活かした世界最大級のビニールハウス群（アルメリアの「プラスチックの海」）で、冬季のEU諸国向けトマト・パプリカ・イチゴの一大供給地となっている。\n・インド・アッサム（C）：19世紀にイギリスが中国産茶への依存を脱するため、アッサムやスリランカに大規模な紅茶プランテーションを開設した歴史を持つ。労働集約的な茶摘み作業が地域雇用を支える一方、インド国内の消費拡大と輸出競争が続く。\n・モンゴル（D）：移動式住居「ゲル」を用いた遊牧が今も国の象徴であり、カシミヤヤギの毛は重要な輸出品。ただし近年は「ゾド（雪害・厳冬）」による家畜の大量死や過放牧による草原劣化から、首都ウランバートル周辺へ人口が急集中する「ゲル地区」問題が起きている。",
+    expTrap: "・誤答②③④はいずれも気候適地と作物の対応が矛盾（サハラ砂漠で茶やオリーブの大規模栽培は不可能、モンゴルの乾燥極寒ステップで茶は絶対に育たない）。\n★本番の罠：受験生が最も間違えやすいのが『ナツメヤシ（砂漠オアシス・食用デーツ・中東/北アフリカ）』と『アブラヤシ（熱帯雨林Af・パーム油・インドネシア/マレーシア）』の混同！同じ「ヤシ」でも乾燥帯と熱帯雨林で正反対の気候だ。"
+  },
+  {
+    id: 31, unitKey: "u4", unit: "単元4：日本・衣食住", topic: "気候と植生帯の対応",
+    visual: {
+      scatter: {
+        title: "年平均気温 vs 年降水量 と4大植生帯（模式図）",
+        xLabel: "年平均気温 (℃)", yLabel: "年降水量 (mm)",
+        xMin: -15, xMax: 25, xStep: 5, yMin: 0, yMax: 2000, yStep: 500,
+        points: [
+          {x:16,  y:1600, label:"①", color:"#059669"},
+          {x:17,  y:600,  label:"②", color:"#d97706"},
+          {x:-2,  y:450,  label:"③", color:"#2563eb"},
+          {x:-11, y:150,  label:"④", color:"#64748b"}
+        ]
+      }
+    },
+    question: "散布図中の①〜④と代表的な植生帯（硬葉樹林・照葉樹林・タイガ・ツンドラ）の正しい組合せはどれか。",
+    choices: [
+      "①＝硬葉樹林、②＝照葉樹林、③＝タイガ、④＝ツンドラ",
+      "①＝照葉樹林、②＝硬葉樹林、③＝ツンドラ、④＝タイガ",
+      "①＝照葉樹林、②＝硬葉樹林、③＝タイガ、④＝ツンドラ",
+      "①＝タイガ、②＝硬葉樹林、③＝照葉樹林、④＝ツンドラ"
+    ],
+    answer: 2,
+    expAlgo: "【年平均気温 × 年降水量の散布図から気候区と植生帯を2軸判定】\n散布図の4点を「気温（横軸）」と「降水量（縦軸）」から気候帯へ変換し、対応する植生帯へ結ぶ。\n・①（年16℃・年1600mm）：温暖かつ多雨→東アジア（西日本・中国南部）などの温暖湿潤気候（Cfa）。夏の豊富な雨と高い気温により、葉が厚く表面に光沢（クチクラ層）がある常緑広葉樹林「照葉樹林（シイ・カシ・クスノキ・ツバキ）」が成立する。\n・②（年17℃・年600mm）：①と同じ温暖さ（17℃）なのに降水量が1/3近くまで少ない→夏に乾燥する地中海性気候（Cs）。夏の激しい乾燥に耐えるため、葉が小さく硬く厚い常緑広葉樹林「硬葉樹林（オリーブ・コルクガシ・ゲッケイジュ）」が成立する。\n・③（年-2℃・年450mm）：年平均氷点下だが450mmの水分があり、低温ゆえ蒸発が小さいため乾燥限界を上回る→シベリアやカナダの冷帯（D）。寒さと積雪に耐える常緑針葉樹林「タイガ（エゾマツ・トドマツ・カラマツ等）」が広がる。\n・④（年-11℃・年150mm）：極寒かつ極少雨→北極圏の寒帯ツンドラ気候（ET）。夏でも10℃未満で樹木は育たず、夏に表層の凍土が融けた短い期間だけ「ツンドラ（コケ・地衣類・矮性低木）」が芽吹く。",
+    expMech: "■ なぜ同じ「常緑広葉樹林」なのに、照葉樹林と硬葉樹林で葉の形が違うのか？\n・照葉樹林（①・Cfa）：夏に高温多雨なので水を惜しまず光合成でき、葉はやや大きめでツヤがある。日本の西日本（九州〜関東）の鎮守の森や、中国南部・ヒマラヤ南麓にかけて「照葉樹林文化圏」（茶・絹・漆・納豆・麹などの発酵食品・モチ米文化）が共通して発達した。\n・硬葉樹林（②・Cs）：最も日射が強い夏に雨が降らないため、水分を逃がさないよう葉を小さく硬くして気孔を閉じられる構造へ進化した。また樹皮が厚いコルクガシなどは乾燥と山火事にも耐性を持つ。\n\n■ 地域の見識：タイガとツンドラの環境変化と産業\n・タイガ（③）：世界最大の森林面積を占め、建築用材や紙・パルプの最重要供給源（ロシア・カナダ・フィンランド・スウェーデン）。単一樹種が広範囲にまとまって生える「純林」が多いため、熱帯雨林（多種多様な木が混生する混交林）より大型機械による商業伐採が効率的である点も工業・林業分野で超重要。\n・ツンドラ（④）：トナカイの餌となる地衣類（ハナゴケ）が育ち、先住民の遊牧生活を支えてきたが、温暖化により南から針葉樹林（タイガ）が北上し生態系が変化しつつある。",
+    expTrap: "・誤答①：①（多雨1600mm＝照葉樹林）と②（少雨600mm＝硬葉樹林）が逆。\n・誤答②：③（-2℃・450mm＝タイガ）と④（-11℃・150mm＝ツンドラ）が逆。\n・誤答④：年平均16℃の温暖多雨にタイガ（針葉樹林）は成立しない。\n★本番の罠：温帯の2大常緑樹『照葉樹林（東アジア・夏雨Cfa・多雨1500mm前後）』と『硬葉樹林（地中海・夏乾Cs・少雨500〜700mm）』は年平均気温がほぼ同じ（15〜18℃）なので、必ず『縦軸の降水量』で見分けよ。"
+  },
+  {
+    id: 32, unitKey: "u4", unit: "単元4：日本・衣食住", topic: "総合仕上げ：地図×雨温図×農業×土壌",
+    visual: {
+      map: { region: "world", caption: "総合判定の4地点①〜④", pins: [
+        {label:"①(ウクライナ)", lon:32, lat:49, color:"#059669", dir:"top"},
+        {label:"②(コンゴ盆地)", lon:22, lat:0, color:"#e11d48", dir:"bottom"},
+        {label:"③(アラビア)", lon:46, lat:24, color:"#d97706", dir:"bottom"},
+        {label:"④(地中海沿岸)", lon:13, lat:40, color:"#2563eb", dir:"top"}
+      ]},
+      climo: { title: "ある地点の雨温図", t: [25,26,26,25,25,25,24,24,25,25,25,25], p: [65,95,165,160,145,120,115,155,180,215,195,95] },
+      climoOpts: { tMin: 0, tMax: 35, pMax: 260 }
+    },
+    question: "上の雨温図に該当する地点と、その地域に分布する土壌・伝統的農業の正しい組合せはどれか。",
+    choices: [
+      "①：肥沃な黒土チェルノーゼムが分布し、大規模な小麦栽培が行われる。",
+      "②：塩基が溶脱した赤色土ラトソルが分布し、焼畑によるキャッサバ栽培が行われる。",
+      "③：砂漠土が分布し、オアシスでのナツメヤシ栽培やラクダの遊牧が行われる。",
+      "④：赤色土テラロッサが分布し、夏の乾燥に耐えるオリーブやブドウ栽培が行われる。"
+    ],
+    answer: 1,
+    expAlgo: "【雨温図の多角判別 → 地点特定 → 土壌・農業の総合チェーン】\nStep1（雨温図から気候と緯度を特定）：\n・気温曲線：1年中24〜26℃の完全な横ばい（年較差わずか2℃！）→赤道直下（緯度0°付近）の低地であることが1秒で確定する（低緯度高山なら13〜15℃台になる）。\n・降水量：全月が65〜215mm（最少雨月が60mm以上、年降水量約1700mm）で乾季なし。しかも3〜4月（春分頃）と10〜11月（秋分頃）の年2回に降水ピーク（二峰性）がある→太陽が年2回天頂を通過する赤道直下の「熱帯雨林気候（Af）」。\nStep2（地図上の地点と照合）：\n・赤道（0°線）の真上に位置するのは②（コンゴ盆地：キサンガニ等）のみ！\nStep3（土壌と伝統農業の確認）：\n・高温多雨のAfでは激しい溶脱で栄養分（塩基）が流出した赤色土「ラトソル」が分布し、伝統的には森林を伐採・焼却して灰を肥料にし、数年間キャッサバやヤムイモ・タロイモを栽培した後に森を休閑させて地力回復を待つ「焼畑農業」が営まれてきた。よって②が完全正解。",
+    expMech: "■ 共通テスト地理の王道：「気候 → 植生 → 土壌 → 農業・暮らし」の因果1本鎖\nこの問題のように、1枚の雨温図から「緯度・大気循環（ITCZの年2回通過）→ 気候区（Af）→ 土壌（ラトソル）→ 伝統農業（焼畑・キャッサバ）」まで一気通貫で結びつける力が、共通テスト地理で8割〜満点を取るための核心である。\n\n■ 地域の見識：コンゴ盆地（中部アフリカ）の自然と現代の課題\n・コンゴ盆地はアマゾンに次ぐ世界第2位の熱帯雨林と、世界最大級の熱帯泥炭地を擁する地球の重要な炭素貯蔵庫である。\n・キャッサバ（タピオカの原料）は南米原産だが、大航海時代にポルトガル人によってアフリカへ伝わり、痩せたラトソルでもよく育ち干ばつにも強いため、現在では中部〜西アフリカの最重要主食作物となっている。\n・一方、コンゴ民主共和国はスマートフォンやEV電池に不可欠な「コバルト」の世界最大産出国（世界シェア約7割）であり、豊かな鉱産資源と熱帯林を抱えながら、政情不安・紛争・森林伐採（薪炭材や商業伐採）という複雑な開発課題に直面している。",
+    expTrap: "・誤答①（ウクライナ）：チェルノーゼム＋大規模小麦栽培という地域説明自体は100%正しいが、気候は冬氷点下・夏20℃の冷帯/ステップ（Dfb/BSk）であり、年中25℃の雨温図と不一致。\n・誤答③（アラビア半島）：砂漠土＋オアシスのナツメヤシ・ラクダ遊牧の説明自体は正しいが、気候は年降水量100mm未満の高温砂漠（BWh）であり不一致。\n・誤答④（地中海沿岸）：テラロッサ＋オリーブ・ブドウ栽培の説明自体は正しいが、気候は夏乾冬雨の地中海性気候（Cs）であり不一致。\n★本番の罠：文章の正誤だけで選ぶと①③④も「地理の事実としてはすべて正しい」ため迷ってしまう！必ず『冒頭の図版（雨温図）が示す地点②に一致するもの』という条件を最優先に照合せよ。"
+  }
+];
+
+// =========================================================================
+// LAB 1: 乾燥限界リアルタイムシミュレーター
+// =========================================================================
+let simA = 7;
+
+function setAridityA(val) {
+  simA = val;
+  [0, 7, 14].forEach(v => {
+    const el = document.getElementById("a-btn-" + v);
+    if (el) el.classList.toggle("active", v === val);
+  });
+  updateAriditySim();
+}
+
+function applyPreset(t, p, a) {
+  document.getElementById("sim-t").value = t;
+  document.getElementById("sim-p").value = p;
+  setAridityA(a);
+}
+
+function updateAriditySim() {
+  const t = Number(document.getElementById("sim-t").value);
+  const p = Number(document.getElementById("sim-p").value);
+  document.getElementById("sim-t-val").textContent = t + " ℃";
+  document.getElementById("sim-p-val").textContent = p + " mm";
+
+  const r = Math.max(0, 20 * (t + simA));
+  const halfR = r / 2;
+  const jEl = document.getElementById("sim-judge");
+  let status, cls, msg;
+  if (p < halfR) {
+    status = t >= 18 ? "砂漠気候（BWh：高温砂漠）" : "砂漠気候（BWk：寒冷砂漠）";
+    cls = "judge-bw";
+    msg = `年降水量 ${p}mm ＜ 砂漠限界 ${halfR}mm（乾燥限界 ${r}mm）。蒸発量が降水量を大きく上回り、植生がほぼ育たない砂漠気候です。`;
+  } else if (p < r) {
+    status = t >= 18 ? "ステップ気候（BSh：高温ステップ）" : "ステップ気候（BSk：寒冷ステップ）";
+    cls = "judge-bs";
+    msg = `砂漠限界 ${halfR}mm ≦ 年降水量 ${p}mm ＜ 乾燥限界 ${r}mm。短草草原が広がるステップ気候です。`;
+  } else {
+    status = t < 0 ? "湿潤気候（冷帯 D / 寒帯 E）" : (t >= 22 ? "湿潤気候（熱帯 A）" : "湿潤気候（温帯 C / 冷帯 D）");
+    cls = "judge-wet";
+    msg = `年降水量 ${p}mm ≧ 乾燥限界 ${r}mm。蒸発量を上回る水分が残るため、森林が成立する湿潤気候になります。`;
+  }
+  jEl.className = "judge-box " + cls;
+  jEl.innerHTML = `<div style="font-weight:900;font-size:15px;margin-bottom:4px;">判定：${status}</div><div>${msg}</div>`;
+
+  document.getElementById("sim-svg-wrap").innerHTML = renderScatterSVG({
+    title: `乾燥限界グラフ（r = 20(t + ${simA})）`,
+    xLabel: "年平均気温 t (℃)", yLabel: "年降水量 P (mm)",
+    xMin: -5, xMax: 30, xStep: 5, yMin: 0, yMax: 1200, yStep: 300,
+    aridityA: simA,
+    points: [{ x: t, y: p, label: `現在(${t}℃, ${p}mm)`, color: "#0f172a" }]
+  });
+}
+
+// =========================================================================
+// LAB 2: 日本の6気候区ワンタップ比較ビューア
+// =========================================================================
+const JP_ZONES = [
+  { key: "kanazawa", name: "日本海側（金沢）", lon: 136.6, lat: 36.6, dir: "top",
+    t: [4,4,8,13,18,22,26,27,23,18,12,7], p: [275,180,155,140,145,185,230,175,225,185,260,295],
+    desc: "【判別の急所】11〜2月に260〜295mmの巨大な冬ピーク＋夏も150〜230mmと普通に多雨（Csと違い夏も雨が多い）。冬の北西季節風×対馬暖流×脊梁山脈。" },
+  { key: "kochi", name: "太平洋側（高知）", lon: 133.5, lat: 33.6, dir: "bottom",
+    t: [6,8,11,16,20,23,27,28,25,20,14,9], p: [62,105,185,220,255,340,320,285,355,195,120,68],
+    desc: "【判別の急所】冬は晴天乾燥で少雨、夏（6〜7月梅雨＋9月台風）に340〜355mmの2大ピーク。黒潮上の南東季節風と地形性降雨。" },
+  { key: "takamatsu", name: "瀬戸内（高松）", lon: 134.0, lat: 34.3, dir: "right",
+    t: [6,6,9,15,20,23,27,28,24,19,13,8], p: [45,52,85,90,115,155,140,95,165,115,60,42],
+    desc: "【判別の急所】年降水量約1150mmと少雨だが、海沿いで最寒月5〜6℃と温暖。中国山地・四国山地に挟まれ夏冬とも雨陰となる。" },
+  { key: "matsumoto", name: "中央高地（松本）", lon: 137.9, lat: 36.2, dir: "left",
+    t: [0,1,5,11,17,20,24,25,21,14,8,2], p: [38,44,82,86,98,125,135,105,145,105,55,35],
+    desc: "【判別の急所】瀬戸内と同じく年約1050mmの少雨だが、標高約600mの内陸盆地のため最寒月が0℃前後（氷点下）で年較差が大きい。" },
+  { key: "sapporo", name: "北海道（札幌）", lon: 141.3, lat: 43.1, dir: "top",
+    t: [-3,-3,1,7,13,17,21,22,19,12,5,-1], p: [108,92,78,56,55,48,80,125,138,108,112,110],
+    desc: "【判別の急所】最寒月-3℃未満（亜寒帯Df）＆6月が48mmと凹む『梅雨なし』が1秒判定サイン。日本海側のため冬も100mm超の多雪。" },
+  { key: "naha", name: "南西諸島（那覇）", lon: 127.7, lat: 26.2, dir: "right",
+    t: [17,18,19,22,24,27,29,29,28,25,22,19], p: [105,120,150,165,230,250,180,245,260,165,115,105],
+    desc: "【判別の急所】最寒月17.3℃（18℃未満なのでCfa！石垣島からAf）＆5〜6月の早い梅雨＋8〜9月台風＋冬も100mm超の温暖多雨。" }
+];
+
+function selectJpZone(key) {
+  const z = JP_ZONES.find(x => x.key === key) || JP_ZONES[0];
+  document.getElementById("jp-pills").innerHTML = JP_ZONES.map(item => `
+    <button class="pill-btn ${item.key === z.key ? 'active' : ''}" onclick="selectJpZone('${item.key}')">${item.name}</button>
+  `).join("");
+  document.getElementById("jp-map-wrap").innerHTML = renderMapSVG({
+    region: "japan", caption: "選択中：" + z.name,
+    pins: JP_ZONES.map(item => ({
+      label: item.name.split("（")[1].replace("）", ""),
+      lon: item.lon, lat: item.lat, dir: item.dir,
+      color: item.key === z.key ? "#e11d48" : "#64748b"
+    }))
+  });
+  document.getElementById("jp-climo-wrap").innerHTML = renderClimographSVG(
+    { title: z.name + "の雨温図", t: z.t, p: z.p },
+    { tMin: -10, tMax: 35, pMax: 380 }
+  );
+  document.getElementById("jp-desc-wrap").innerHTML = `<h3>📌 ${z.name}の特徴</h3><p>${z.desc}</p>`;
+}
+
+// =========================================================================
+// 状態管理 & localStorage（try-catch保護）
+// =========================================================================
+let store = { records: {}, stars: {}, helpFlags: {}, shuffleQ: false, shuffleC: false };
+let quiz = { active: false, queue: [], idx: 0, answered: false, currentChoices: [], results: [], startTime: 0, lastSelectedText: "", lastIsCorrect: false };
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      store.records = p.records || {};
+      store.stars = p.stars || {};
+      store.helpFlags = p.helpFlags || {};
+      store.shuffleQ = !!p.shuffleQ;
+      store.shuffleC = !!p.shuffleC;
+    }
+  } catch (e) {
+    store = { records: {}, stars: {}, helpFlags: {}, shuffleQ: false, shuffleC: false };
+  }
+  document.getElementById("chk-shuffle-q").checked = store.shuffleQ;
+  document.getElementById("chk-shuffle-c").checked = store.shuffleC;
+}
+
+function saveStore() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch (e) {}
+}
+
+function saveSettings() {
+  store.shuffleQ = document.getElementById("chk-shuffle-q").checked;
+  store.shuffleC = document.getElementById("chk-shuffle-c").checked;
+  saveStore();
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function switchTab(tabId) {
+  if (tabId !== "tab-quiz") quiz.active = false;
+  ["tab-home", "tab-quiz", "tab-lab", "tab-browse"].forEach(id => {
+    document.getElementById(id).classList.toggle("hidden", id !== tabId);
+    document.getElementById("nav-" + id).classList.toggle("active", id === tabId);
+  });
+  const isPlay = tabId === "tab-quiz" && !document.getElementById("view-quiz").classList.contains("hidden");
+  document.getElementById("bottom-bar-quiz").classList.toggle("hidden", !isPlay);
+  document.getElementById("main-wrap").classList.toggle("bottom-pad", isPlay);
+  document.body.classList.toggle("has-bottom-bar", isPlay);
+  updateAiContextBadge();
+  if (tabId === "tab-home") renderHome();
+  if (tabId === "tab-browse") renderBrowseList();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openQuizTab() {
+  if (quiz.queue.length === 0) {
+    startQuizMode("all_random");
+  } else {
+    quiz.active = !document.getElementById("view-quiz").classList.contains("hidden");
+    switchTab("tab-quiz");
+  }
+}
+
+function renderHome() {
+  let correct = 0, wrong = 0, unans = 0, stars = 0;
+  QUESTIONS.forEach(q => {
+    const rec = store.records[q.id];
+    if (!rec) unans++;
+    else if (rec.status === "correct") correct++;
+    else wrong++;
+    if (store.stars[q.id]) stars++;
+  });
+  const done = correct + wrong;
+  const masterRate = Math.round((correct / QUESTIONS.length) * 100);
+  const accRate = done > 0 ? Math.round((correct / done) * 100) : 0;
+
+  document.getElementById("hdr-done").textContent = correct;
+  document.getElementById("hdr-acc").textContent = accRate + "%";
+  document.getElementById("dash-rate").textContent = masterRate + "%";
+  document.getElementById("dash-bar").style.width = masterRate + "%";
+  document.getElementById("st-correct").textContent = correct;
+  document.getElementById("st-wrong").textContent = wrong;
+  document.getElementById("st-unans").textContent = unans;
+  document.getElementById("st-star").textContent = stars;
+
+  document.getElementById("cnt-unans").textContent = unans;
+  document.getElementById("cnt-wrong").textContent = wrong;
+  document.getElementById("cnt-star").textContent = stars;
+  document.getElementById("btn-mode-unans").disabled = unans === 0;
+  document.getElementById("btn-mode-wrong").disabled = wrong === 0;
+  document.getElementById("btn-mode-star").disabled = stars === 0;
+
+  document.getElementById("unit-grid").innerHTML = UNIT_META.map(u => {
+    const qs = QUESTIONS.filter(q => q.unitKey === u.key);
+    const c = qs.filter(q => store.records[q.id] && store.records[q.id].status === "correct").length;
+    const d = qs.filter(q => !!store.records[q.id]).length;
+    const s = qs.filter(q => !!store.stars[q.id]).length;
+    const acc = d > 0 ? Math.round((c / d) * 100) : 0;
+    const pct = Math.round((c / qs.length) * 100);
+    const isDone = c === qs.length;
+    return `
+      <button class="matrix-cell ${isDone ? 'done' : ''}" onclick="startUnit('${u.key}')">
+        <div class="cell-top">
+          <span class="badge badge-${u.key}">${u.short}</span>
+          <span style="font-size:13.5px;font-weight:800;color:${isDone ? '#059669' : '#0f172a'};">${c}/${qs.length} 習得</span>
+        </div>
+        <div class="cell-title">${u.title}</div>
+        <div class="cell-bar-bg"><div class="cell-bar" style="width:${pct}%;background:${isDone ? '#10b981' : u.color};"></div></div>
+        <div class="cell-meta"><span>正答率 ${acc}%（済 ${d}）</span><span style="color:#d97706;">★ ${s}</span></div>
+      </button>
+    `;
+  }).join("");
+}
+
+function startUnit(unitKey) {
+  let list = QUESTIONS.filter(q => q.unitKey === unitKey);
+  if (store.shuffleQ) list = shuffle(list);
+  launchQuiz(list);
+}
+
+function startQuizMode(mode) {
+  let list = [];
+  if (mode === "all_random") list = shuffle(QUESTIONS);
+  else if (mode === "unanswered") list = QUESTIONS.filter(q => !store.records[q.id]);
+  else if (mode === "wrong") list = QUESTIONS.filter(q => store.records[q.id] && store.records[q.id].status === "wrong");
+  else if (mode === "star") list = QUESTIONS.filter(q => !!store.stars[q.id]);
+  if (list.length === 0) return;
+  if (mode !== "all_random" && store.shuffleQ) list = shuffle(list);
+  launchQuiz(list);
+}
+
+function launchQuiz(list) {
+  quiz = { active: true, queue: list.slice(), idx: 0, answered: false, currentChoices: [], results: [] };
+  document.getElementById("view-quiz").classList.remove("hidden");
+  document.getElementById("view-result").classList.add("hidden");
+  switchTab("tab-quiz");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quiz.queue[quiz.idx];
+  quiz.answered = false;
+  quiz.startTime = Date.now();
+  quiz.lastSelectedText = "";
+  quiz.lastIsCorrect = false;
+  aiDrawerState.pinnedQuestionId = null;
+  const baseChoices = q.choices.map((text, i) => ({ text, isCorrect: i === q.answer }));
+  quiz.currentChoices = store.shuffleC ? shuffle(baseChoices) : baseChoices;
+
+  const uBadge = document.getElementById("q-badge-unit");
+  uBadge.textContent = q.unit;
+  uBadge.className = "badge badge-" + q.unitKey;
+  document.getElementById("q-badge-topic").textContent = q.topic;
+
+  const total = quiz.queue.length;
+  document.getElementById("q-counter").textContent = `第 ${quiz.idx + 1} / ${total} 問`;
+  document.getElementById("q-progress-fill").style.width = `${(quiz.idx / total) * 100}%`;
+  document.getElementById("q-id-lbl").textContent = "Q" + String(q.id).padStart(2, "0");
+
+  const rec = store.records[q.id];
+  document.getElementById("q-attempts-lbl").textContent = rec ? `累計：${rec.correctCount || 0}勝 / ${rec.attempts}回` : "初見問題";
+
+  document.getElementById("q-visual").innerHTML = renderVisualBlock(q.visual);
+  document.getElementById("q-text").textContent = q.question;
+  updateStarBtn(q.id);
+  updateHelpFlagBtn(q.id);
+  updateAiContextBadge();
+
+  document.getElementById("q-choices").innerHTML = quiz.currentChoices.map((c, i) => `
+    <button id="c-btn-${i}" class="choice-btn" onclick="selectChoice(${i})">
+      <span class="choice-key">${i + 1}</span><span>${c.text}</span>
+    </button>
+  `).join("");
+
+  document.getElementById("exp-placeholder").classList.remove("hidden");
+  document.getElementById("exp-area").classList.add("hidden");
+
+  const nextBtn = document.getElementById("btn-next");
+  nextBtn.disabled = true;
+  nextBtn.classList.remove("ready");
+  nextBtn.textContent = "選択肢を選んでください";
+}
+
+function selectChoice(idx) {
+  if (quiz.answered) return;
+  quiz.answered = true;
+  const q = quiz.queue[quiz.idx];
+  const isCorrect = quiz.currentChoices[idx].isCorrect;
+  const selectedText = quiz.currentChoices[idx].text;
+  const correctText = q.choices[q.answer];
+  const timeSpentSec = quiz.startTime ? Math.max(1, Math.round((Date.now() - quiz.startTime) / 1000)) : 0;
+  quiz.lastSelectedText = selectedText;
+  quiz.lastIsCorrect = isCorrect;
+
+  const prev = store.records[q.id] || { attempts: 0, correctCount: 0 };
+  store.records[q.id] = {
+    status: isCorrect ? "correct" : "wrong",
+    attempts: prev.attempts + 1,
+    correctCount: (prev.correctCount || 0) + (isCorrect ? 1 : 0)
+  };
+  saveStore();
+  renderHome();
+
+  quiz.results.push({ q, isCorrect });
+  document.getElementById("q-progress-fill").style.width = `${((quiz.idx + 1) / quiz.queue.length) * 100}%`;
+
+  let correctNum = 1;
+  quiz.currentChoices.forEach((c, i) => {
+    const btn = document.getElementById("c-btn-" + i);
+    btn.disabled = true;
+    if (c.isCorrect) { correctNum = i + 1; btn.classList.add("correct"); }
+    else if (i === idx && !isCorrect) btn.classList.add("wrong");
+    else btn.classList.add("dim");
+  });
+
+  const banner = document.getElementById("res-banner");
+  banner.className = "result-banner " + (isCorrect ? "ok" : "ng");
+  document.getElementById("res-icon").textContent = isCorrect ? "○" : "×";
+  document.getElementById("res-title").textContent = isCorrect ? "正解！" : `不正解…（正解は ${correctNum} 番）`;
+  document.getElementById("res-sub").textContent = isCorrect
+    ? "再現性のある思考手順で導けたか、下の①〜③を確認しましょう。"
+    : "今ここで穴が見つかったのは収穫です。①のアルゴリズムを頭に刻みましょう。";
+
+  document.getElementById("exp-algo").textContent = q.expAlgo;
+  document.getElementById("exp-mech").textContent = q.expMech;
+  document.getElementById("exp-trap").textContent = q.expTrap;
+
+  document.getElementById("exp-placeholder").classList.add("hidden");
+  document.getElementById("exp-area").classList.remove("hidden");
+  updateHelpFlagBtn(q.id);
+  updateAiContextBadge();
+  sendAnswerToGas(q, isCorrect, selectedText, correctText, !!store.helpFlags[q.id], timeSpentSec);
+
+  const nextBtn = document.getElementById("btn-next");
+  nextBtn.disabled = false;
+  nextBtn.classList.add("ready");
+  nextBtn.textContent = quiz.idx === quiz.queue.length - 1 ? "結果を見る →" : "次の問題へ (Enter) →";
+
+  if (window.innerWidth <= 899) {
+    setTimeout(() => banner.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  }
+}
+
+function nextQuestion() {
+  if (!quiz.answered) return;
+  if (quiz.idx < quiz.queue.length - 1) {
+    quiz.idx++;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    showResult();
+  }
+}
+
+function toggleStar() {
+  if (!quiz.active) return;
+  const q = quiz.queue[quiz.idx];
+  if (store.stars[q.id]) delete store.stars[q.id];
+  else store.stars[q.id] = true;
+  saveStore();
+  updateStarBtn(q.id);
+  updateHelpFlagBtn(q.id);
+  updateAiContextBadge();
+}
+
+function updateStarBtn(id) {
+  const btn = document.getElementById("btn-star");
+  const on = !!store.stars[id];
+  btn.classList.toggle("active", on);
+  btn.textContent = on ? "★ 要復習ON (S)" : "☆ 要復習 (S)";
+}
+
+function showResult() {
+  quiz.active = false;
+  const total = quiz.results.length;
+  const correct = quiz.results.filter(r => r.isCorrect).length;
+  const rate = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+  document.getElementById("fin-correct").textContent = correct;
+  document.getElementById("fin-total").textContent = total;
+  document.getElementById("fin-rate").textContent = rate + "%";
+
+  const cm = document.getElementById("fin-comment");
+  if (rate >= 90) cm.textContent = "盤石です。乾燥限界・砂漠4成因・温帯冷帯対決・日本の6気候区・衣食住連動まで思考OSが完成しています。";
+  else if (rate >= 80) cm.textContent = "高水準ですが、境界の罠でわずかに落としています。今すぐ誤答だけ即再挑戦して100%に仕上げましょう。";
+  else if (rate >= 60) cm.textContent = "紛らわしい気候対決で引っかかっています。「🧪 気候ラボ」で乾燥限界と日本の6気候区を確認しましょう。";
+  else cm.textContent = "境界の罠（乾燥限界・最暖月22℃・年較差）がまだ曖昧です。誤答を解き直し、①再現アルゴリズムを1問ずつ定着させましょう。";
+
+  const wrongs = quiz.results.filter(r => !r.isCorrect);
+  const actionsWrap = document.getElementById("result-actions-wrap");
+  const retryBtn = document.getElementById("btn-retry-wrong");
+  const wrongCard = document.getElementById("fin-wrong-card");
+  const wrongList = document.getElementById("fin-wrong-list");
+
+  if (wrongs.length > 0) {
+    actionsWrap.classList.add("has-wrong");
+    retryBtn.classList.remove("hidden");
+    wrongCard.classList.remove("hidden");
+    wrongList.innerHTML = wrongs.map(item => `
+      <div class="wrong-item">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:5px;">
+          <span class="badge badge-${item.q.unitKey}">${item.q.unit}</span>
+          <span class="badge badge-gray">${item.q.topic}</span>
+          <span style="font-size:11px;font-family:ui-monospace,monospace;color:#64748b;">Q${String(item.q.id).padStart(2,"0")}</span>
+        </div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:6px;">${item.q.question}</div>
+        <div style="font-size:13px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:8px 11px;border-radius:8px;margin-bottom:6px;">
+          <strong>正解：</strong>${item.q.choices[item.q.answer]}
+        </div>
+        <div style="font-size:13px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e293b;padding:8px 11px;border-radius:8px;">
+          <strong>① アルゴリズム：</strong>${item.q.expAlgo}
+        </div>
+      </div>
+    `).join("");
+  } else {
+    actionsWrap.classList.remove("has-wrong");
+    retryBtn.classList.add("hidden");
+    wrongCard.classList.add("hidden");
+  }
+
+  document.getElementById("view-quiz").classList.add("hidden");
+  document.getElementById("view-result").classList.remove("hidden");
+  document.getElementById("bottom-bar-quiz").classList.add("hidden");
+  document.getElementById("main-wrap").classList.remove("bottom-pad");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function retryWrong() {
+  const wrongQs = quiz.results.filter(r => !r.isCorrect).map(r => r.q);
+  if (wrongQs.length > 0) launchQuiz(wrongQs);
+}
+
+// =========================================================================
+// 辞書検索モード
+// =========================================================================
+function renderBrowseList() {
+  const fUnit = document.getElementById("b-unit").value;
+  const fStat = document.getElementById("b-status").value;
+  const kw = document.getElementById("b-keyword").value.trim().toLowerCase();
+
+  const filtered = QUESTIONS.filter(q => {
+    if (fUnit !== "all" && q.unitKey !== fUnit) return false;
+    const rec = store.records[q.id];
+    if (fStat === "correct" && (!rec || rec.status !== "correct")) return false;
+    if (fStat === "wrong" && (!rec || rec.status !== "wrong")) return false;
+    if (fStat === "unanswered" && !!rec) return false;
+    if (fStat === "star" && !store.stars[q.id]) return false;
+    if (kw) {
+      const hay = `${q.topic} ${q.unit} ${q.question} ${q.choices.join(" ")} ${q.expAlgo} ${q.expMech} ${q.expTrap}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("browse-count").textContent = `表示件数：${filtered.length} / ${QUESTIONS.length} 問`;
+  const listEl = document.getElementById("browse-list");
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="padding:24px;text-align:center;color:#64748b;">条件に一致する問題はありません。</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(q => {
+    const rec = store.records[q.id];
+    const stBadge = !rec ? `<span class="badge badge-gray">未回答</span>`
+      : rec.status === "correct" ? `<span class="badge" style="background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;">○ 正解済</span>`
+      : `<span class="badge" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3;">× 誤答</span>`;
+    const starMark = store.stars[q.id] ? `<span style="color:#d97706;font-weight:800;">★</span>` : "";
+
+    return `
+      <div class="acc-item">
+        <button class="acc-head" onclick="toggleAcc(${q.id})">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-family:ui-monospace,monospace;font-size:12px;font-weight:800;color:#64748b;">Q${String(q.id).padStart(2,"0")}</span>
+            <span class="badge badge-${q.unitKey}">${q.unit}</span>
+            <span class="badge badge-gray">${q.topic}</span>
+            ${stBadge} ${starMark}
+          </div>
+          <div style="font-size:14px;font-weight:700;color:#0f172a;">${q.question}</div>
+        </button>
+        <div id="acc-body-${q.id}" class="acc-body hidden">
+          <div class="visual-box">${renderVisualBlock(q.visual)}</div>
+          <div style="font-size:13.5px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:10px 12px;border-radius:9px;margin-bottom:10px;">
+            <strong>正解：</strong>${q.choices[q.answer]}
+          </div>
+          <div class="exp-block exp-algo"><h3>①【多角判別アルゴリズム：ケッペン × 緯度・地形・海流・内陸度】</h3><p>${q.expAlgo}</p></div>
+          <div class="exp-block exp-mech"><h3>②【物理メカニズム × 地域の風土・暮らし・産業（見識を深める解説）】</h3><p>${q.expMech}</p></div>
+          <div class="exp-block exp-trap"><h3>③【誤答の徹底解剖（他地点・他国の解説）＆本番の罠】</h3><p>${q.expTrap}</p></div>
+          <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+            <button class="btn-ask-this" style="min-height:38px;padding:6px 12px;" onclick="openAiDrawerForQuestion(${q.id})">💬 この問題(Q${String(q.id).padStart(2,"0")})をAIに質問する</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleAcc(id) {
+  const el = document.getElementById("acc-body-" + id);
+  if (el) el.classList.toggle("hidden");
+}
+
+function toggleAllAcc(open) {
+  document.querySelectorAll("#browse-list .acc-body").forEach(el => el.classList.toggle("hidden", !open));
+}
+
+// =========================================================================
+// リセットモーダル & 外付けキーボードショートカット
+// =========================================================================
+function openResetModal() { document.getElementById("reset-modal").classList.remove("hidden"); }
+function closeResetModal() { document.getElementById("reset-modal").classList.add("hidden"); }
+function executeReset() {
+  store.records = {};
+  store.stars = {};
+  store.helpFlags = {};
+  saveStore();
+  closeResetModal();
+  switchTab("tab-home");
+}
+
+document.addEventListener("keydown", function (e) {
+  const aiOpen = !document.getElementById("ai-drawer-backdrop").classList.contains("hidden");
+  const syncOpen = !document.getElementById("sync-modal").classList.contains("hidden");
+  if (aiOpen) {
+    if (e.key === "Escape") { e.preventDefault(); closeAiDrawer(); }
+    return;
+  }
+  if (syncOpen) {
+    if (e.key === "Escape") { e.preventDefault(); closeSyncModal(); }
+    return;
+  }
+  if (!quiz.active) return;
+  if (e.target && ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+  if (e.key === "Escape") { e.preventDefault(); switchTab("tab-home"); return; }
+  if (e.key === "s" || e.key === "S") { e.preventDefault(); toggleStar(); return; }
+  if (!quiz.answered) {
+    if (["1", "2", "3", "4"].includes(e.key)) {
+      e.preventDefault();
+      selectChoice(parseInt(e.key, 10) - 1);
+    }
+  } else {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      nextQuestion();
+    }
+  }
+});
+
+
+// =========================================================================
+// 親機GAS連携 ＆ 全画面対応 AI質問チャット欄（A案：GAS中継方式）
+// =========================================================================
+const SYNC_URL_KEY = "geo_child_gas_url";
+const SYNC_STUDENT_KEY = "geo_child_student_id";
+const APP_CATEGORY_NAME = "雨温図・気候 Vol.2";
+const QUESTION_ID_PREFIX = "CLM2-";
+
+const aiDrawerState = {
+  open: false,
+  sending: false,
+  pinnedQuestionId: null, // 図版辞書等から特定問題を指定して開いた場合
+  messages: [],           // { role: 'user'|'bot'|'sys', text: string }
+  toastTimer: null
+};
+
+function getSyncConfig() {
+  let url = "", studentId = "";
+  try {
+    url = localStorage.getItem(SYNC_URL_KEY) || "";
+    studentId = localStorage.getItem(SYNC_STUDENT_KEY) || "";
+  } catch (e) {}
+  return { url: url.trim(), studentId: studentId.trim() };
+}
+
+function initSyncFromQueryParams() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const qGas = params.get("gas");
+    const qSid = params.get("student") || params.get("studentId");
+    if (qGas) localStorage.setItem(SYNC_URL_KEY, qGas.trim());
+    if (qSid) localStorage.setItem(SYNC_STUDENT_KEY, qSid.trim());
+  } catch (e) {}
+  refreshSyncUi();
+}
+
+function refreshSyncUi() {
+  const cfg = getSyncConfig();
+  const ready = !!(cfg.url && cfg.studentId);
+  const topBtn = document.getElementById("btn-open-sync");
+  if (topBtn) {
+    topBtn.classList.toggle("connected", ready);
+    topBtn.textContent = ready ? `🟢 ${cfg.studentId}` : "⚙️ 連携";
+  }
+  const dot = document.getElementById("ai-fab-dot");
+  if (dot) dot.classList.toggle("live", !!cfg.url);
+  const warn = document.getElementById("ai-config-warn");
+  if (warn) warn.classList.toggle("hidden", !!cfg.url);
+}
+
+function showChildToast(msg) {
+  const el = document.getElementById("child-toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(aiDrawerState.toastTimer);
+  aiDrawerState.toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+}
+
+function openSyncModal() {
+  const cfg = getSyncConfig();
+  document.getElementById("sync-gas-url").value = cfg.url;
+  document.getElementById("sync-student-id").value = cfg.studentId;
+  document.getElementById("sync-modal").classList.remove("hidden");
+}
+
+function closeSyncModal() {
+  document.getElementById("sync-modal").classList.add("hidden");
+}
+
+function saveSyncSettings() {
+  const url = document.getElementById("sync-gas-url").value.trim();
+  const sid = document.getElementById("sync-student-id").value.trim();
+  try {
+    if (url) localStorage.setItem(SYNC_URL_KEY, url);
+    else localStorage.removeItem(SYNC_URL_KEY);
+    if (sid) localStorage.setItem(SYNC_STUDENT_KEY, sid);
+    else localStorage.removeItem(SYNC_STUDENT_KEY);
+  } catch (e) {}
+  refreshSyncUi();
+  closeSyncModal();
+  showChildToast(url ? "親機・AI連携設定を保存しました" : "連携設定をクリアしました");
+}
+
+function formatQuestionCode(id) {
+  return QUESTION_ID_PREFIX + String(id).padStart(2, "0");
+}
+
+// 親機（GAS）へ回答ログ／質問フラグを非同期送信（オフライン時は静かにスキップ）
+async function sendAnswerToGas(q, isCorrect, selectedAnswer, correctAnswer, needHelp, timeSpentSec) {
+  const cfg = getSyncConfig();
+  if (!cfg.url) return;
+  const studentId = cfg.studentId || "student_guest";
+  try {
+    await fetch(cfg.url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "saveAnswer",
+        studentId: studentId,
+        category: APP_CATEGORY_NAME,
+        questionId: formatQuestionCode(q.id),
+        questionTitle: q.topic || ("Q" + q.id),
+        isCorrect: !!isCorrect,
+        selectedAnswer: selectedAnswer || "",
+        correctAnswer: correctAnswer || "",
+        needHelp: !!needHelp,
+        timeSpentSec: timeSpentSec || 0
+      })
+    });
+  } catch (e) {
+    // 通信失敗しても生徒の演習体験を止めない
+  }
+}
+
+// 質問フラグ（「解説を読んでもピンとこない／授業で聞きたい」）
+function toggleHelpFlag() {
+  if (!quiz.active && quiz.queue.length === 0) return;
+  const q = quiz.queue[quiz.idx];
+  if (!q) return;
+  const nextVal = !store.helpFlags[q.id];
+  if (nextVal) store.helpFlags[q.id] = true;
+  else delete store.helpFlags[q.id];
+  saveStore();
+  updateHelpFlagBtn(q.id);
+
+  const cfg = getSyncConfig();
+  if (cfg.url) {
+    sendAnswerToGas(
+      q,
+      quiz.lastIsCorrect,
+      quiz.lastSelectedText || (store.records[q.id]?.status === "correct" ? q.choices[q.answer] : ""),
+      q.choices[q.answer],
+      nextVal,
+      0
+    );
+    showChildToast(nextVal ? "質問フラグをONにして親機へ送信しました" : "質問フラグを解除しました");
+  } else {
+    showChildToast(nextVal ? "質問フラグをONにしました（GAS設定で親機へ同期）" : "質問フラグを解除しました");
+  }
+}
+
+function updateHelpFlagBtn(id) {
+  const btn = document.getElementById("btn-help-flag");
+  if (!btn) return;
+  const on = !!(store.helpFlags && store.helpFlags[id]);
+  btn.classList.toggle("active", on);
+  btn.textContent = on ? "🙋 授業で聞きたいON（親機へ通知済）" : "🙋 授業で聞きたい（質問フラグ）";
+}
+
+// 現在画面のコンテキストを自動収集してAIへ渡す
+function buildCurrentAiContext() {
+  let targetQ = null;
+  let screenMode = "home";
+
+  if (aiDrawerState.pinnedQuestionId !== null) {
+    targetQ = QUESTIONS.find(x => x.id === aiDrawerState.pinnedQuestionId) || null;
+    screenMode = "browse";
+  } else if (!document.getElementById("tab-quiz").classList.contains("hidden") &&
+             !document.getElementById("view-quiz").classList.contains("hidden") &&
+             quiz.queue.length > 0 && quiz.queue[quiz.idx]) {
+    targetQ = quiz.queue[quiz.idx];
+    screenMode = "quiz";
+  } else if (!document.getElementById("tab-lab").classList.contains("hidden")) {
+    screenMode = "lab";
+  } else if (!document.getElementById("tab-browse").classList.contains("hidden")) {
+    screenMode = "browse";
+  }
+
+  if (targetQ) {
+    const qCode = formatQuestionCode(targetQ.id);
+    const choicesText = targetQ.choices.map((c, i) => `${i + 1}. ${c}`).join("\n");
+    const isQuizAnswered = (screenMode === "quiz" && quiz.answered) || screenMode === "browse";
+    let ctx = [
+      `【分野】${APP_CATEGORY_NAME}`,
+      `【問題ID】${qCode} / ${targetQ.unit} / ${targetQ.topic}`,
+      `【問題文】${targetQ.question}`,
+      `【選択肢】\n${choicesText}`
+    ];
+    if (isQuizAnswered) {
+      ctx.push(`【正解】${targetQ.choices[targetQ.answer]}`);
+      if (screenMode === "quiz" && quiz.lastSelectedText) {
+        ctx.push(`【生徒の回答】${quiz.lastSelectedText}（${quiz.lastIsCorrect ? "正解" : "不正解"}）`);
+      }
+      ctx.push(`【解説① 多角判別】${targetQ.expAlgo}`);
+      ctx.push(`【解説② メカニズムと地域見識】${targetQ.expMech}`);
+      ctx.push(`【解説③ 誤答解剖と罠】${targetQ.expTrap}`);
+    } else {
+      ctx.push("【状態】生徒はまだ回答前です。答えの番号をいきなり暴露せず、緯度・地形・海からの距離・海流などの考え方のヒントから丁寧に導いてください。");
+    }
+    return {
+      questionId: qCode,
+      questionTitle: targetQ.topic,
+      label: `📎 参照中：Q${String(targetQ.id).padStart(2, "0")} ${targetQ.topic}${isQuizAnswered ? "（解説込）" : "（回答前ヒントモード）"}`,
+      contextText: ctx.join("\n\n")
+    };
+  }
+
+  if (screenMode === "lab") {
+    const t = document.getElementById("sim-t")?.value || "";
+    const p = document.getElementById("sim-p")?.value || "";
+    return {
+      questionId: "CLM2-LAB",
+      questionTitle: "気候ラボ（乾燥限界・日本6気候区）",
+      label: `📎 参照中：気候ラボ（t=${t}℃, P=${p}mm, a=${simA}）`,
+      contextText: `【分野】${APP_CATEGORY_NAME} 気候ラボ\n現在、乾燥限界シミュレーター（年平均気温t=${t}℃、年降水量P=${p}mm、降水型係数a=${simA}）および日本の6気候区比較ビューアを閲覧中です。`
+    };
+  }
+
+  return {
+    questionId: "CLM2-GENERAL",
+    questionTitle: "雨温図・気候 Vol.2 全般",
+    label: "📎 参照中：雨温図・気候 Vol.2（地理全般の質問OK）",
+    contextText: `【分野】${APP_CATEGORY_NAME}\n現在ホームまたは図版辞書画面です。共通テスト地理（雨温図・気候・乾燥帯・温帯・冷寒帯・日本6気候区・土壌・農業・住居）に関する生徒の質問に、緯度・地形・海流・地域背景を交えて分かりやすく答えてください。`
+  };
+}
+
+function updateAiContextBadge() {
+  const el = document.getElementById("ai-context-label");
+  if (!el) return;
+  el.textContent = buildCurrentAiContext().label;
+}
+
+function openAiDrawer(fromCurrentQuiz) {
+  if (fromCurrentQuiz) aiDrawerState.pinnedQuestionId = null;
+  aiDrawerState.open = true;
+  refreshSyncUi();
+  updateAiContextBadge();
+  renderAiMessages();
+  document.getElementById("ai-drawer-backdrop").classList.remove("hidden");
+  setTimeout(() => {
+    const ta = document.getElementById("ai-input");
+    if (ta) ta.focus();
+  }, 80);
+}
+
+function openAiDrawerForQuestion(qId) {
+  aiDrawerState.pinnedQuestionId = qId;
+  openAiDrawer(false);
+}
+
+function closeAiDrawer() {
+  aiDrawerState.open = false;
+  document.getElementById("ai-drawer-backdrop").classList.add("hidden");
+}
+
+function clearAiMessages() {
+  aiDrawerState.messages = [];
+  renderAiMessages();
+}
+
+function renderAiMessages() {
+  const box = document.getElementById("ai-messages");
+  if (!box) return;
+  if (aiDrawerState.messages.length === 0) {
+    const ctx = buildCurrentAiContext();
+    box.innerHTML = `<div class="ai-msg sys">今開いている画面（${ctx.questionTitle}）の内容を自動で読み込んでいます。<br>「なんでここだけ夏に雨が減るの？」「緯度と海流の関係を整理して」など、気軽に聞いてください！</div>`;
+    return;
+  }
+  box.innerHTML = aiDrawerState.messages.map(m => {
+    const cls = m.role === "user" ? "user" : (m.role === "bot" ? "bot" : "sys");
+    return `<div class="ai-msg ${cls}">${escapeHtmlForChat(m.text)}</div>`;
+  }).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+function escapeHtmlForChat(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function sendQuickAi(text) {
+  document.getElementById("ai-input").value = text;
+  sendAiMessage();
+}
+
+async function sendAiMessage() {
+  if (aiDrawerState.sending) return;
+  const input = document.getElementById("ai-input");
+  const text = input.value.trim();
+  if (!text) return;
+
+  const cfg = getSyncConfig();
+  if (!cfg.url) {
+    aiDrawerState.messages.push({ role: "user", text: text });
+    aiDrawerState.messages.push({
+      role: "bot",
+      text: "まだGAS（AI中継サーバー）のURLが設定されていません。右上の「⚙️ GAS設定」から、先生より共有されたGASウェブアプリURLと生徒IDを入力して保存してください。"
+    });
+    input.value = "";
+    renderAiMessages();
+    return;
+  }
+
+  const ctx = buildCurrentAiContext();
+  aiDrawerState.messages.push({ role: "user", text: text });
+  aiDrawerState.messages.push({ role: "sys", text: "AIが回答を考えています..." });
+  input.value = "";
+  aiDrawerState.sending = true;
+  document.getElementById("ai-send-btn").disabled = true;
+  renderAiMessages();
+
+  // 直近6件の会話履歴を添付
+  const recentHistory = aiDrawerState.messages
+    .filter(m => m.role === "user" || m.role === "bot")
+    .slice(-7, -1)
+    .map(m => ({ role: m.role === "user" ? "user" : "model", text: m.text }));
+
+  try {
+    const res = await fetch(cfg.url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "askAI",
+        studentId: cfg.studentId || "student_guest",
+        category: APP_CATEGORY_NAME,
+        questionId: ctx.questionId,
+        questionTitle: ctx.questionTitle,
+        userMessage: text,
+        context: ctx.contextText,
+        history: recentHistory
+      })
+    });
+    const data = await res.json();
+    // 読み込み中メッセージを削除
+    aiDrawerState.messages.pop();
+    if (data && data.ok) {
+      const reply = data.reply || data.aiReply || data.answer || data.text || "回答を取得しました。";
+      aiDrawerState.messages.push({ role: "bot", text: reply });
+    } else {
+      aiDrawerState.messages.push({
+        role: "bot",
+        text: "エラー：" + ((data && data.error) ? data.error : "AIからの応答取得に失敗しました。GASの設定（Gemini APIキーや公開設定）を確認してください。")
+      });
+    }
+  } catch (err) {
+    aiDrawerState.messages.pop();
+    aiDrawerState.messages.push({
+      role: "bot",
+      text: "通信エラーが発生しました（" + err.message + "）。ネットワーク環境やGAS URLを確認してください。"
+    });
+  } finally {
+    aiDrawerState.sending = false;
+    document.getElementById("ai-send-btn").disabled = false;
+    renderAiMessages();
+  }
+}
+
+document.getElementById("ai-input").addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    sendAiMessage();
+  }
+});
+
+window.addEventListener("DOMContentLoaded", function () {
+  loadStore();
+  initSyncFromQueryParams();
+  renderHome();
+  updateAriditySim();
+  selectJpZone("kanazawa");
+  updateAiContextBadge();
+});
+</script>
+</body>
+</html>
