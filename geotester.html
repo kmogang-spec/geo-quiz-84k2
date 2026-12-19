@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>共通テスト地理 完全攻略ポータル v2（全8分野・292問／進捗分析＆AIコーチ版）</title>
+<title>共通テスト地理 完全攻略ポータル v2.1（全8分野・292問／親機リアルタイム同期＆AIコーチ版）</title>
 <style>
   :root {
     --navy: #0f172a;
@@ -450,7 +450,7 @@
     <button class="brand" onclick="switchTab('tab-home')" aria-label="ポータルホームへ">
       <div class="brand-badge">地理8</div>
       <div class="brand-text">
-        <h1>共通テスト地理 完全攻略ポータル v2</h1>
+        <h1>共通テスト地理 完全攻略ポータル v2.1</h1>
         <p>全8分野・292問 進捗分析・弱点自動処方・本番模試・AI地理コーチ統合</p>
       </div>
     </button>
@@ -513,6 +513,10 @@
             <span id="est-gap-badge" style="font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:8px;background:#334155;color:#e2e8f0;">計測中</span>
           </div>
           <div id="est-msg" class="est-msg"></div>
+          <div id="parent-sync-mini" style="margin-top:4px;padding-top:8px;border-top:1px dashed #334155;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span id="parent-sync-status" style="font-size:11px;color:#94a3b8;font-weight:700;">親機同期：未設定</span>
+            <button id="btn-bulk-sync-home" style="padding:4px 10px;border-radius:8px;background:rgba(16,185,129,0.22);border:1px solid #10b981;color:#6ee7b7;font-size:11px;font-weight:800;" onclick="syncAllProgressToGas()">☁️ 今の進捗を親機へ同期</button>
+          </div>
         </div>
       </div>
     </div>
@@ -809,6 +813,14 @@
       <label for="sync-gas-url">GAS ウェブアプリURL（... /exec）</label>
       <input type="url" id="sync-gas-url" placeholder="https://script.google.com/macros/s/....../exec">
     </div>
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:11px;margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+      <div style="font-size:12px;font-weight:800;color:#334155;">☁️ 親機への進捗同期＆通信診断</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="btn-bulk-sync-modal" class="btn-sm" style="min-height:38px;background:#059669;color:#fff;" onclick="syncAllProgressToGas()">☁️ 既存進捗を一括同期</button>
+        <button id="btn-test-save-gas" class="btn-sm btn-sm-ai" style="min-height:38px;" onclick="testSaveAnswerToGas()">🔍 進捗送信テスト</button>
+      </div>
+      <div id="sync-diag-log" style="font-size:11.5px;color:#475569;line-height:1.5;word-break:break-all;">※ 回答すると自動で親機へ送信されます。設定前に解いた過去分は「既存進捗を一括同期」で反映できます。</div>
+    </div>
     <div class="modal-actions">
       <button class="btn-sm btn-sm-neutral" style="min-height:44px;font-size:13.5px;" onclick="closeSyncModal()">閉じる</button>
       <button class="btn-sm btn-sm-solve" style="min-height:44px;font-size:13.5px;background:#2563eb;" onclick="saveSyncSettings()">保存する</button>
@@ -1102,6 +1114,7 @@ function refreshSyncUi() {
   btn.textContent = ready ? `🟢 ${cfg.studentId}` : "⚙️ 連携";
   document.getElementById("portal-ai-dot").classList.toggle("live", !!cfg.url);
   document.getElementById("ai-config-warn").classList.toggle("hidden", !!cfg.url);
+  updateParentSyncStatusUi();
 }
 
 function openSyncModal() {
@@ -1127,6 +1140,166 @@ function saveSyncSettings() {
   refreshSyncUi();
   closeSyncModal();
   showToast(url ? "親機・AI連携設定を全8分野へ反映しました" : "連携設定をクリアしました");
+}
+
+let lastParentSyncLabel = "";
+let bulkSyncRunning = false;
+
+function updateParentSyncStatusUi(customText) {
+  if (customText !== undefined) lastParentSyncLabel = customText;
+  const el = document.getElementById("parent-sync-status");
+  const btn = document.getElementById("btn-bulk-sync-home");
+  if (!el) return;
+  const cfg = getSyncConfig();
+  if (!cfg.url) {
+    el.textContent = "親機同期：未設定（右上の⚙️連携から設定）";
+    el.style.color = "#94a3b8";
+    if (btn) btn.style.display = "none";
+  } else {
+    el.textContent = lastParentSyncLabel || `親機同期：接続中（ID: ${cfg.studentId || "student_guest"}）`;
+    el.style.color = lastParentSyncLabel && lastParentSyncLabel.includes("失敗") ? "#fda4af" : "#6ee7b7";
+    if (btn) btn.style.display = "inline-block";
+  }
+}
+
+async function sendSaveAnswerFromPortal(payload, silentToast) {
+  const cfg = getSyncConfig();
+  if (!cfg.url) return { ok: false, error: "GAS URL未設定" };
+  const bodyObj = Object.assign({}, payload, {
+    action: "saveAnswer",
+    studentId: cfg.studentId || "student_guest"
+  });
+  try {
+    const res = await fetch(cfg.url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(bodyObj)
+    });
+    const text = await res.text();
+    let data = null;
+    try { data = JSON.parse(text); } catch (e) {}
+    if (data && data.ok) {
+      const nowStr = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      updateParentSyncStatusUi(`親機へ送信済（${nowStr}・${bodyObj.questionId}）`);
+      return { ok: true, data };
+    } else {
+      const errMsg = (data && data.error) ? data.error : ("HTTP " + res.status + " / " + text.slice(0, 80));
+      updateParentSyncStatusUi("親機送信失敗：" + errMsg);
+      if (!silentToast) showToast("親機への進捗送信に失敗：" + errMsg);
+      return { ok: false, error: errMsg };
+    }
+  } catch (err) {
+    updateParentSyncStatusUi("親機通信エラー：" + err.message);
+    if (!silentToast) showToast("親機通信エラー：" + err.message);
+    return { ok: false, error: err.message };
+  }
+}
+
+async function testSaveAnswerToGas() {
+  const logEl = document.getElementById("sync-diag-log");
+  const url = document.getElementById("sync-gas-url").value.trim() || getSyncConfig().url;
+  const sid = document.getElementById("sync-student-id").value.trim() || getSyncConfig().studentId || "student_test";
+  if (!url) {
+    if (logEl) logEl.textContent = "❌ 先にGAS ウェブアプリURLを入力してください。";
+    return;
+  }
+  try {
+    localStorage.setItem(SYNC_URL_KEY, url);
+    if (sid) localStorage.setItem(SYNC_STUDENT_KEY, sid);
+    refreshSyncUi();
+  } catch (e) {}
+  if (logEl) logEl.textContent = "⏳ GAS (action: saveAnswer) へテスト送信中...";
+  const r = await sendSaveAnswerFromPortal({
+    category: "接続テスト",
+    questionId: "TEST-00",
+    questionTitle: "親機進捗同期テスト送信",
+    isCorrect: true,
+    selectedAnswer: "テスト回答",
+    correctAnswer: "テスト回答",
+    needHelp: false,
+    timeSpentSec: 1
+  }, true);
+  if (logEl) {
+    logEl.textContent = r.ok
+      ? "✅ 成功！親機スプレッドシート（回答ログ）へ書き込みできました。親機側で「最新を取得」を押して確認してください。"
+      : "❌ 送信失敗：" + r.error + "（GASのCode.gsに saveAnswer 処理があるか、最新版で再デプロイされているか確認してください）";
+  }
+}
+
+async function syncAllProgressToGas() {
+  if (bulkSyncRunning) return;
+  const cfg = getSyncConfig();
+  if (!cfg.url) {
+    openSyncModal();
+    showToast("先にGAS URLと生徒IDを設定してください");
+    return;
+  }
+  const items = [];
+  APPS.forEach(a => {
+    const st = readAppStore(a.key);
+    const metaList = (appData[a.key] && Array.isArray(appData[a.key].meta)) ? appData[a.key].meta : [];
+    const metaById = {};
+    metaList.forEach(m => { metaById[String(m.id)] = m; });
+    Object.keys(st.records || {}).forEach(idKey => {
+      const rec = st.records[idKey];
+      if (!rec || !rec.status) return;
+      const m = metaById[String(idKey)] || {};
+      const qCode = a.prefix + String(idKey).padStart(2, "0");
+      const isOk = rec.status === "correct";
+      items.push({
+        category: a.title,
+        questionId: qCode,
+        questionTitle: m.topic || ("Q" + idKey),
+        isCorrect: isOk,
+        selectedAnswer: isOk ? (m.answerText || "正解") : "（過去誤答・同期データ）",
+        correctAnswer: m.answerText || "",
+        needHelp: !!(st.helpFlags && st.helpFlags[idKey]),
+        timeSpentSec: 0
+      });
+    });
+  });
+
+  if (items.length === 0) {
+    showToast("送信する回答済み進捗データがありません");
+    return;
+  }
+
+  bulkSyncRunning = true;
+  const logEl = document.getElementById("sync-diag-log");
+  const btnHome = document.getElementById("btn-bulk-sync-home");
+  const btnModal = document.getElementById("btn-bulk-sync-modal");
+  if (btnHome) btnHome.disabled = true;
+  if (btnModal) btnModal.disabled = true;
+
+  let okCnt = 0, ngCnt = 0, lastErr = "";
+  for (let i = 0; i < items.length; i++) {
+    const progMsg = `☁️ 親機へ進捗同期中... (${i + 1} / ${items.length}問)`;
+    updateParentSyncStatusUi(progMsg);
+    if (logEl) logEl.textContent = progMsg;
+    const r = await sendSaveAnswerFromPortal(items[i], true);
+    if (r.ok) okCnt++;
+    else {
+      ngCnt++;
+      lastErr = r.error || "";
+      if (ngCnt >= 3 && okCnt === 0) break; // GAS側エラー時は早期中断
+    }
+  }
+
+  bulkSyncRunning = false;
+  if (btnHome) btnHome.disabled = false;
+  if (btnModal) btnModal.disabled = false;
+
+  if (ngCnt === 0) {
+    const msg = `✅ 全${okCnt}問の進捗を親機へ同期完了！`;
+    updateParentSyncStatusUi(`親機へ全${okCnt}問同期済`);
+    if (logEl) logEl.textContent = msg + " 親機で「最新を取得」を押してください。";
+    showToast(msg);
+  } else {
+    const msg = `同期結果：成功${okCnt} / 失敗${ngCnt}（${lastErr}）`;
+    updateParentSyncStatusUi("親機同期失敗：" + lastErr);
+    if (logEl) logEl.textContent = "❌ " + msg;
+    showToast(msg);
+  }
 }
 
 // =========================================================================
@@ -1372,6 +1545,9 @@ function confirmDeleteSlot(key) {
 // Bridge Injection (Normal & Cross-Mode + Activity & AI Sync)
 // =========================================================================
 function injectBridge(rawHtml, appKey, isCrossMode) {
+  const syncCfg = getSyncConfig();
+  const appDef = APPS.find(a => a.key === appKey) || { title: appKey, prefix: "Q-" };
+  const initialStore = readAppStore(appKey);
   const crossCss = `
     <style id="portal-bridge-style">
       body.portal-cross-mode header,
@@ -1386,10 +1562,18 @@ function injectBridge(rawHtml, appKey, isCrossMode) {
   const bridgeJs = `<script id="portal-bridge-script">
     (function(){
       var APP_KEY = ${JSON.stringify(appKey)};
+      var APP_CAT_FALLBACK = ${JSON.stringify(appDef.title)};
+      var APP_PREFIX_FALLBACK = ${JSON.stringify(appDef.prefix)};
       var IS_CROSS = ${isCrossMode ? "true" : "false"};
+      var PARENT_SYNC = ${JSON.stringify(syncCfg)};
+      var PARENT_STORE = ${JSON.stringify(initialStore)};
 
       function sendSync(){
-        try{ if(typeof store !== 'undefined') window.parent.postMessage({ type: 'PORTAL_SYNC', appKey: APP_KEY, storeSnapshot: store }, '*'); }catch(e){}
+        try{
+          if(typeof store !== 'undefined'){
+            window.parent.postMessage({ type: 'PORTAL_SYNC', appKey: APP_KEY, storeSnapshot: JSON.parse(JSON.stringify(store)) }, '*');
+          }
+        }catch(e){}
       }
 
       function sendHeight(){
@@ -1414,8 +1598,70 @@ function injectBridge(rawHtml, appKey, isCrossMode) {
         }catch(e){ return null; }
       }
 
+      function relayAnswerToParent(q, isCorrect, selectedAnswer, correctAnswer, needHelp, timeSpentSec){
+        try{
+          var catName = (typeof APP_CATEGORY_NAME !== 'undefined' && APP_CATEGORY_NAME) ? APP_CATEGORY_NAME : APP_CAT_FALLBACK;
+          var qCode = (typeof formatQuestionCode === 'function')
+            ? formatQuestionCode(q.id)
+            : (APP_PREFIX_FALLBACK + String(q.id).padStart(2, '0'));
+          window.parent.postMessage({
+            type: 'PORTAL_SAVE_ANSWER',
+            appKey: APP_KEY,
+            payload: {
+              action: 'saveAnswer',
+              category: catName,
+              questionId: qCode,
+              questionTitle: (q && q.topic) ? q.topic : ('Q' + (q ? q.id : '')),
+              isCorrect: !!isCorrect,
+              selectedAnswer: selectedAnswer || '',
+              correctAnswer: correctAnswer || '',
+              needHelp: !!needHelp,
+              timeSpentSec: timeSpentSec || 0
+            }
+          }, '*');
+        }catch(e){}
+      }
+
       function hookFunctions(){
         if(IS_CROSS) document.body.classList.add('portal-cross-mode');
+
+        // 1. 親のGAS設定を子機へ確実に引き継ぐ（srcdoc/file://でも動作保証）
+        if(typeof getSyncConfig === 'function' && !getSyncConfig.__portalHooked){
+          var origGetSync = getSyncConfig;
+          getSyncConfig = function(){
+            var localCfg = { url: '', studentId: '' };
+            try { localCfg = origGetSync.apply(this, arguments) || localCfg; } catch(e){}
+            return {
+              url: (localCfg.url || PARENT_SYNC.url || '').trim(),
+              studentId: (localCfg.studentId || PARENT_SYNC.studentId || '').trim()
+            };
+          };
+          getSyncConfig.__portalHooked = true;
+          if(typeof refreshSyncUi === 'function') refreshSyncUi();
+        }
+
+        // 2. file:// 等でiframeのlocalStorageが空の場合、親のstoreを復元
+        try{
+          if(typeof store !== 'undefined' && PARENT_STORE){
+            var localCount = Object.keys(store.records || {}).length + Object.keys(store.stars || {}).length;
+            var parentCount = Object.keys(PARENT_STORE.records || {}).length + Object.keys(PARENT_STORE.stars || {}).length;
+            if(localCount === 0 && parentCount > 0){
+              store.records = Object.assign({}, PARENT_STORE.records || {});
+              store.stars = Object.assign({}, PARENT_STORE.stars || {});
+              store.helpFlags = Object.assign({}, PARENT_STORE.helpFlags || {});
+              if(typeof renderHome === 'function') renderHome();
+            }
+          }
+        }catch(e){}
+
+        // 3. 子機からのGAS送信を親ポータル経由へ一本化（中断防止・Origin null回避）
+        if(typeof sendAnswerToGas === 'function' && !sendAnswerToGas.__portalHooked){
+          sendAnswerToGas = function(q, isCorrect, selectedAnswer, correctAnswer, needHelp, timeSpentSec){
+            relayAnswerToParent(q, isCorrect, selectedAnswer, correctAnswer, needHelp, timeSpentSec);
+            return Promise.resolve();
+          };
+          sendAnswerToGas.__portalHooked = true;
+        }
 
         if(typeof saveStore === 'function' && !saveStore.__portalHooked){
           var origSave = saveStore;
@@ -1434,18 +1680,26 @@ function injectBridge(rawHtml, appKey, isCrossMode) {
           var origSel = selectChoice;
           selectChoice = function(idx){
             var wasAns = (typeof quiz !== 'undefined' && quiz.answered);
+            var hasNativeGas = (typeof sendAnswerToGas === 'function');
             var r = origSel.apply(this, arguments);
             if(!wasAns && typeof quiz !== 'undefined' && quiz.answered){
+              var q = quiz.queue[quiz.idx];
+              var chosen = quiz.currentChoices[idx];
+              var isOk = !!(chosen && chosen.isCorrect);
+              var selTxt = chosen ? chosen.text : '';
+              var corTxt = (q.choices && q.choices[q.answer]) ? q.choices[q.answer] : '';
+              var helpOn = !!(typeof store !== 'undefined' && store.helpFlags && store.helpFlags[q.id]);
+              if(!hasNativeGas){
+                relayAnswerToParent(q, isOk, selTxt, corTxt, helpOn, 0);
+              }
               window.parent.postMessage({ type: 'PORTAL_ANSWERED', appKey: APP_KEY }, '*');
               if(IS_CROSS){
                 var det = buildQPayload();
-                var q = quiz.queue[quiz.idx];
-                var chosen = quiz.currentChoices[idx];
                 window.parent.postMessage({
                   type: 'CROSS_ANSWERED',
-                  appKey: APP_KEY, qId: q.id, isCorrect: !!(chosen && chosen.isCorrect),
+                  appKey: APP_KEY, qId: q.id, isCorrect: isOk,
                   question: q.question, unit: q.unit || '', topic: q.topic || '',
-                  correctText: (q.choices && q.choices[q.answer]) ? q.choices[q.answer] : '',
+                  correctText: corTxt,
                   expAlgo: q.expAlgo || '', detail: det
                 }, '*');
                 setTimeout(sendHeight, 60);
@@ -1501,6 +1755,9 @@ function injectBridge(rawHtml, appKey, isCrossMode) {
             if(typeof selectChoice === 'function') selectChoice(d.idx);
           } else if(d.type === 'GET_Q_DETAIL'){
             window.parent.postMessage({ type: 'CROSS_Q_DETAIL', detail: buildQPayload() }, '*');
+          } else if(d.type === 'UPDATE_SYNC_CFG'){
+            PARENT_SYNC = d.cfg || PARENT_SYNC;
+            if(typeof refreshSyncUi === 'function') refreshSyncUi();
           }
         });
 
@@ -2033,7 +2290,12 @@ window.addEventListener("message", (e) => {
   } else if (d.type === "PORTAL_ANSWERED") {
     recordOneAnswerActivity();
     renderHome();
+  } else if (d.type === "PORTAL_SAVE_ANSWER") {
+    if (d.payload) sendSaveAnswerFromPortal(d.payload, false);
   } else if (d.type === "PORTAL_SYNC") {
+    if (d.appKey && d.storeSnapshot) {
+      try { writeAppStore(d.appKey, d.storeSnapshot); } catch (err) {}
+    }
     if (runnerState.active) updateRunnerStarCount();
     if (crossState.active) updateCrossStarBtn();
     renderAll();
