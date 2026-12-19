@@ -1,0 +1,2582 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MARKFLOW — Precision Marksheet Grader</title>
+<style>
+:root, [data-theme="dark"] {
+  --bg: #09090b;
+  --surface: #121216;
+  --surface-2: #18181d;
+  --surface-3: #222229;
+  --text: #f4f4f5;
+  --text-2: #a1a1aa;
+  --text-3: #71717a;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-2: rgba(255, 255, 255, 0.14);
+  --border-focus: rgba(99, 102, 241, 0.65);
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --accent-text: #a5b4fc;
+  --emerald: #10b981;
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --emerald-text: #34d399;
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --amber-text: #fbbf24;
+  --rose: #f43f5e;
+  --rose-soft: rgba(244, 63, 94, 0.14);
+  --rose-text: #fb7185;
+  --glass: rgba(9, 9, 11, 0.78);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --bubble-fill: #f4f4f5;
+  --bubble-fill-text: #09090b;
+}
+
+[data-theme="light"] {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --surface-3: #e2e8f0;
+  --text: #0f172a;
+  --text-2: #475569;
+  --text-3: #64748b;
+  --border: rgba(15, 23, 42, 0.09);
+  --border-2: rgba(15, 23, 42, 0.16);
+  --border-focus: rgba(99, 102, 241, 0.6);
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.1);
+  --accent-text: #4338ca;
+  --emerald: #059669;
+  --emerald-soft: rgba(5, 150, 105, 0.1);
+  --emerald-text: #047857;
+  --amber: #d97706;
+  --amber-soft: rgba(217, 119, 6, 0.1);
+  --amber-text: #b45309;
+  --rose: #e11d48;
+  --rose-soft: rgba(225, 29, 72, 0.1);
+  --rose-text: #be123c;
+  --glass: rgba(248, 250, 252, 0.84);
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 20px rgba(15, 23, 42, 0.04);
+  --bubble-fill: #0f172a;
+  --bubble-fill-text: #ffffff;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.5; font-size: 14px; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font-family: inherit; font-size: 13.5px; color: inherit; }
+button {
+  cursor: pointer; border: none; background: none;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+button:active:not(:disabled) { transform: scale(0.98); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+.ico { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Header */
+.app-header {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--glass);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  max-width: 1120px; margin: 0 auto;
+  padding: 10px 16px;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 800; font-size: 14px; letter-spacing: 0.08em; color: var(--text);
+}
+.brand-mark {
+  width: 24px; height: 24px; border-radius: 7px;
+  background: linear-gradient(135deg, var(--accent), #818cf8);
+  color: #fff; display: inline-flex; align-items: center; justify-content: center;
+}
+.nav-seg {
+  justify-self: center;
+  display: inline-grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+  background: var(--surface-2); padding: 3px; border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.nav-tab {
+  min-height: 30px; padding: 0 14px; border-radius: 7px;
+  font-size: 12.5px; font-weight: 600; color: var(--text-2);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.nav-tab.active {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.header-tools { display: flex; align-items: center; gap: 6px; }
+.save-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--emerald); box-shadow: 0 0 8px rgba(16,185,129,0.6);
+  transition: background 0.2s;
+}
+.save-dot.saving { background: var(--amber); box-shadow: 0 0 8px rgba(245,158,11,0.6); }
+.timer-pill {
+  height: 32px; padding: 0 10px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text-2); font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.timer-pill:hover { border-color: var(--border-2); color: var(--text); }
+.timer-pill.running { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+.timer-pill.warn { background: var(--amber-soft); border-color: var(--amber); color: var(--amber-text); }
+.timer-pill.danger { background: var(--rose-soft); border-color: var(--rose); color: var(--rose-text); }
+.icon-btn {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text-2); display: inline-flex; align-items: center; justify-content: center;
+}
+.icon-btn:hover { color: var(--text); border-color: var(--border-2); background: var(--surface-3); }
+
+@media (max-width: 680px) {
+  .header-inner { grid-template-columns: 1fr auto; padding: 10px 12px; gap: 8px; }
+  .nav-seg { grid-column: 1 / -1; order: 3; width: 100%; justify-self: stretch; }
+  .nav-tab { padding: 0 8px; }
+}
+
+/* Main Layout */
+.app-main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 112px; }
+
+/* Horizontal Stepper */
+.stepper {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  margin-bottom: 20px;
+}
+.step-item {
+  position: relative; text-align: left; padding: 10px 12px;
+  border-radius: 10px; background: var(--surface); border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px; color: var(--text-3);
+}
+.step-num {
+  width: 20px; height: 20px; border-radius: 6px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+}
+.step-lbl { font-size: 12.5px; font-weight: 600; }
+.step-item.active { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.step-item.active .step-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+.step-item.done { color: var(--text-2); }
+.step-item.done .step-num { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald-text); }
+@media (max-width: 560px) {
+  .step-item { padding: 8px 6px; justify-content: center; }
+  .step-lbl { font-size: 11.5px; }
+}
+
+/* Cards & Typography */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-size: 14px; font-weight: 700; color: var(--text);
+  display: inline-flex; align-items: center; gap: 8px; margin: 0;
+}
+.muted { color: var(--text-2); }
+.subtle { color: var(--text-3); }
+.text-xs { font-size: 12px; }
+.text-sm { font-size: 13px; }
+.font-bold { font-weight: 700; }
+.flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 680px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+/* Buttons */
+.btn {
+  min-height: 38px; padding: 0 14px; border-radius: 9px;
+  font-size: 13px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  white-space: nowrap;
+}
+.btn-sm { min-height: 32px; padding: 0 10px; font-size: 12px; border-radius: 8px; gap: 5px; }
+.btn-xs { min-height: 26px; padding: 0 8px; font-size: 11.5px; border-radius: 6px; gap: 4px; }
+.btn-block { width: 100%; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--surface-3); border-color: var(--border-2); }
+.btn-emerald { background: var(--emerald); color: #fff; }
+.btn-emerald:hover { filter: brightness(1.06); }
+.btn-rose { background: var(--rose-soft); color: var(--rose-text); border: 1px solid rgba(244,63,94,0.28); }
+.btn-rose:hover { background: var(--rose); color: #fff; }
+.btn-amber { background: var(--amber-soft); color: var(--amber-text); border: 1px solid rgba(245,158,11,0.28); }
+.btn-ghost { background: transparent; color: var(--text-2); }
+.btn-ghost:hover { color: var(--text); background: var(--surface-2); }
+
+/* Inputs */
+.input, .select, .textarea {
+  width: 100%; min-height: 38px; padding: 7px 11px;
+  border: 1px solid var(--border); border-radius: 9px;
+  background: var(--surface-2); color: var(--text);
+  outline: none; transition: border-color 0.15s;
+}
+.input:focus, .select:focus, .textarea:focus { border-color: var(--border-focus); }
+.input-sm { min-height: 32px; padding: 4px 8px; font-size: 12.5px; border-radius: 7px; }
+.textarea { min-height: 110px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+.field-lbl { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-3); margin-bottom: 5px; }
+
+/* Segment Control */
+.segment {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+  background: var(--surface-2); padding: 3px; border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.segment-2 { grid-template-columns: repeat(2, 1fr); }
+.seg-btn {
+  min-height: 32px; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--text-2);
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+.seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.18); }
+
+/* Badges & Alerts */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+}
+.badge-accent { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
+.badge-emerald { background: var(--emerald-soft); border-color: transparent; color: var(--emerald-text); }
+.badge-amber { background: var(--amber-soft); border-color: transparent; color: var(--amber-text); }
+.badge-rose { background: var(--rose-soft); border-color: transparent; color: var(--rose-text); }
+
+.alert {
+  padding: 12px 14px; border-radius: 11px; margin-bottom: 14px;
+  border: 1px solid var(--border); font-size: 12.5px;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.alert-ok { background: var(--emerald-soft); border-color: rgba(16,185,129,0.25); color: var(--emerald-text); }
+.alert-warn { background: var(--amber-soft); border-color: rgba(245,158,11,0.25); color: var(--amber-text); }
+.alert-err { background: var(--rose-soft); border-color: rgba(244,63,94,0.28); color: var(--rose-text); }
+.alert-ai { background: var(--accent-soft); border-color: rgba(99,102,241,0.28); color: var(--accent-text); }
+
+/* Upload Dropzone & Studio */
+.dropzone {
+  border: 1px dashed var(--border-2); border-radius: 12px;
+  padding: 28px 16px; text-align: center; background: var(--surface-2);
+  transition: border-color 0.15s, background 0.15s;
+}
+.dropzone:hover { border-color: var(--accent); }
+.studio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 14px; }
+.studio-card {
+  border: 1px solid var(--border); border-radius: 11px; overflow: hidden; background: var(--surface-2);
+}
+.studio-thumb {
+  position: relative; height: 144px; background: #000;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.studio-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.studio-tag {
+  position: absolute; top: 8px; left: 8px;
+  background: rgba(9,9,11,0.78); color: #f4f4f5;
+  font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.studio-body { padding: 10px; }
+
+/* AI Progress */
+.ai-progress {
+  margin-top: 14px; padding: 14px; border-radius: 11px;
+  background: var(--surface-2); border: 1px solid var(--border-focus);
+}
+.ai-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ai-pill {
+  font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-3);
+}
+.ai-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ai-pill.done { background: var(--emerald-soft); border-color: rgba(16,185,129,0.3); color: var(--emerald-text); }
+
+/* Accordion / Details */
+details.minimal-acc {
+  border: 1px solid var(--border); border-radius: 11px; background: var(--surface);
+  margin-bottom: 14px; overflow: hidden;
+}
+details.minimal-acc summary {
+  list-style: none; cursor: pointer; padding: 12px 16px;
+  font-size: 13px; font-weight: 600; color: var(--text-2);
+  display: flex; align-items: center; justify-content: space-between;
+}
+details.minimal-acc summary::-webkit-details-marker { display: none; }
+details.minimal-acc[open] summary { border-bottom: 1px solid var(--border); color: var(--text); }
+.acc-body { padding: 14px 16px; }
+
+/* Template Cards */
+.tpl-card {
+  text-align: left; padding: 13px 14px; border-radius: 11px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.tpl-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+.tpl-title { font-weight: 700; font-size: 13.5px; color: var(--text); }
+.tpl-sub { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+
+/* Section Selection Bar */
+.sec-bar {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+}
+.sec-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sec-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 4px 3px 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text-2); font-size: 12px; font-weight: 600;
+}
+.sec-chip.on { background: var(--accent-soft); border-color: rgba(99,102,241,0.45); color: var(--accent-text); }
+.sec-solo {
+  padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+  background: var(--surface); color: var(--text-2); border: 1px solid var(--border);
+}
+.sec-chip.on .sec-solo { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Split Reference Viewer */
+.split-pane { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 900px) { .split-pane.with-ref { grid-template-columns: 44% 56%; align-items: start; } }
+.ref-viewer {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 12px; position: sticky; top: 68px; z-index: 20;
+}
+.ref-img-wrap {
+  max-height: 52vh; overflow: auto; background: #000;
+  border-radius: 9px; margin-top: 10px; border: 1px solid var(--border);
+}
+.ref-img-wrap img { display: block; margin: 0 auto; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th, .data-table td {
+  padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle;
+}
+.data-table th { font-size: 11px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.group-sep td { border-top: 2px solid var(--border-2); }
+.row-low { background: var(--amber-soft); }
+
+/* Progress Bar */
+.prog-bg { height: 5px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.2s ease; }
+.prog-emerald { background: var(--emerald); }
+.prog-amber { background: var(--amber); }
+.prog-rose { background: var(--rose); }
+
+/* Input Keypads & Minimap */
+.input-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 780px) { .input-grid { grid-template-columns: 1.15fr 0.85fr; } }
+.display-box {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+  padding: 14px 16px; margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.display-val { font-size: 28px; font-weight: 800; letter-spacing: 0.06em; color: var(--text); }
+.keypad-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.keypad-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.keypad-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.key-btn {
+  min-height: 50px; border-radius: 10px; font-size: 17px; font-weight: 700;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+}
+.key-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+
+.ox-box {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 12px; padding: 24px 16px; text-align: center; margin: 12px 0;
+}
+.ox-ans { font-size: 38px; font-weight: 800; color: var(--text); letter-spacing: 0.06em; }
+.ox-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ox-big {
+  min-height: 58px; border-radius: 11px; font-size: 16px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.ox-big.is-x { background: var(--rose-soft); color: var(--rose-text); border: 1px solid rgba(244,63,94,0.3); }
+.ox-big.is-x:hover { background: var(--rose); color: #fff; }
+.ox-big.is-o { background: var(--emerald-soft); color: var(--emerald-text); border: 1px solid rgba(16,185,129,0.3); }
+.ox-big.is-o:hover { background: var(--emerald); color: #fff; }
+
+.bulk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.bulk-card {
+  padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); text-align: left;
+}
+.bulk-card.is-o { background: var(--emerald-soft); border-color: rgba(16,185,129,0.45); color: var(--emerald-text); }
+.bulk-card.is-x { background: var(--rose-soft); border-color: rgba(244,63,94,0.45); color: var(--rose-text); }
+
+.minimap { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.mm-cell {
+  min-height: 44px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-2); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px;
+}
+.mm-cell.answered { background: var(--accent-soft); border-color: rgba(99,102,241,0.4); color: var(--accent-text); }
+.mm-cell.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+/* Bottom Frosted Bar */
+.bottom-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+  background: var(--glass);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border); padding: 12px 16px;
+}
+.bottom-bar-inner { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Score Hero */
+.hero {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px; margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+@media (max-width: 640px) { .hero-grid { grid-template-columns: 1fr; } }
+.hero-stat {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: center;
+}
+.sec-result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.sec-res-card {
+  width: 100%; text-align: left; padding: 14px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface-2);
+}
+.sec-res-card:hover { border-color: var(--border-2); }
+.sec-res-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+.sec-res-card.inactive { opacity: 0.55; border-style: dashed; }
+.rate-emerald { color: var(--emerald-text); }
+.rate-amber { color: var(--amber-text); }
+.rate-rose { color: var(--rose-text); }
+
+/* Practice Marksheet */
+.ms-paper { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 16px; }
+.ms-header {
+  background: var(--surface-2); border-bottom: 1px solid var(--border);
+  padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.ms-sec-title {
+  background: var(--surface-2); padding: 7px 14px; font-weight: 700; font-size: 12px;
+  color: var(--text-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  letter-spacing: 0.04em;
+}
+.ms-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.ms-row.active-row { background: var(--accent-soft); }
+.ms-row.sep { border-top: 2px solid var(--border-2); }
+.ms-lbl { min-width: 34px; font-weight: 700; font-size: 13px; text-align: center; color: var(--text-2); }
+.ms-bubbles { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; }
+.ms-bubble {
+  min-width: 32px; height: 24px; border-radius: 999px;
+  border: 1px solid var(--border-2); background: var(--surface-2); color: var(--text-2);
+  font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+}
+.ms-bubble.filled { background: var(--bubble-fill); border-color: var(--bubble-fill); color: var(--bubble-fill-text); }
+.ms-flag {
+  width: 28px; height: 26px; border-radius: 7px;
+  background: transparent; border: 1px solid transparent; color: var(--text-3);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ms-flag.on { background: var(--amber-soft); border-color: rgba(245,158,11,0.4); color: var(--amber-text); }
+
+.keypad-dock {
+  position: sticky; bottom: 72px; z-index: 30;
+  background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-2); border-radius: 14px; padding: 12px; margin-top: 10px;
+}
+.dock-keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dock-key {
+  min-width: 38px; min-height: 38px; border-radius: 8px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  font-weight: 700; font-size: 14px;
+}
+.dock-key:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Crop Stage */
+.crop-stage {
+  position: relative; width: 100%; max-height: 55vh; background: #000;
+  border-radius: 10px; overflow: hidden; touch-action: none; user-select: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.crop-stage canvas { max-width: 100%; max-height: 55vh; display: block; }
+
+/* Modal & Toast */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border-2);
+  border-radius: 16px; box-shadow: 0 24px 48px rgba(0,0,0,0.45);
+}
+.modal-head {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  font-weight: 700; font-size: 14px;
+}
+.modal-body { padding: 18px; }
+.modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+.toast-wrap { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 200; pointer-events: none; width: min(92vw, 400px); }
+.toast {
+  background: var(--surface-2); border: 1px solid var(--border-2); color: var(--text);
+  padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+  text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.35); margin-bottom: 6px;
+}
+.toast.ok { border-color: var(--emerald); color: var(--emerald-text); }
+.toast.warn { border-color: var(--amber); color: var(--amber-text); }
+.toast.err { border-color: var(--rose); color: var(--rose-text); }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </span>
+      MARKFLOW
+    </div>
+
+    <nav class="nav-seg" aria-label="Primary">
+      <button id="tab-grade" class="nav-tab active" type="button" onclick="switchTab('grade')">採点</button>
+      <button id="tab-practice" class="nav-tab" type="button" onclick="switchTab('practice')">演習</button>
+      <button id="tab-history" class="nav-tab" type="button" onclick="switchTab('history')">履歴</button>
+    </nav>
+
+    <div class="header-tools">
+      <span id="saveDot" class="save-dot" title="自動保存済み"></span>
+      <button id="timerBtn" class="timer-pill tabular" type="button" onclick="openTimerModal()">
+        <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="timerBtnText">タイマー</span>
+      </button>
+      <button id="themeBtn" class="icon-btn" type="button" title="テーマ切替" onclick="toggleTheme()"></button>
+      <button class="icon-btn" type="button" title="AI設定" onclick="openAiSettingsModal()">
+        <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="appMain" class="app-main"></main>
+
+<div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+  <div id="modalCard" class="modal-card"></div>
+</div>
+<div id="toastWrap" class="toast-wrap"></div>
+<div id="runtimeErrBar" style="display:none; position:fixed; top:56px; left:12px; right:12px; z-index:300; background:var(--rose); color:#fff; padding:10px 14px; border-radius:10px; font-size:12px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,0.4);"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  function showRuntimeError(msg) {
+    try {
+      const bar = document.getElementById('runtimeErrBar');
+      if (bar) {
+        bar.style.display = 'block';
+        bar.textContent = 'エラーを検出しました: ' + String(msg || '不明なエラー');
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('error', function (ev) { showRuntimeError(ev.message || 'Runtime Error'); });
+  window.addEventListener('unhandledrejection', function (ev) { showRuntimeError(ev.reason && ev.reason.message ? ev.reason.message : ev.reason); });
+
+  // =========================================================================
+  // 1. Monochrome SVG Icon Library (Lucide-style, stroke-width: 1.75)
+  // =========================================================================
+  const ICONS = {
+    camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+    sparkles: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/>',
+    crop: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+    sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+    image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+    undo: '<polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
+    keyboard: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+    refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+    chevronRight: '<polyline points="9 18 15 12 9 6"/>',
+    chevronLeft: '<polyline points="15 18 9 12 15 6"/>',
+    chevronDown: '<polyline points="6 9 12 15 18 9"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    minus: '<line x1="5" y1="12" x2="19" y2="12"/>',
+    sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+    moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+    alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    play: '<polygon points="5 3 19 12 5 21 5 3"/>',
+    pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+    fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+    rotateCcw: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+    rotateCw: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    volume: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>',
+    volumeX: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'
+  };
+
+  function ico(name, size) {
+    const s = size || 15;
+    return '<svg class="ico" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || '') + '</svg>';
+  }
+
+  // =========================================================================
+  // 2. Hybrid Storage (IndexedDB + localStorage + In-memory Fallback)
+  // =========================================================================
+  const LS_KEY = 'markflow_v1';
+  const IDB_NAME = 'MarkFlowDB';
+  const IDB_STORE = 'state';
+  let memFallback = null;
+
+  function idbOpen() {
+    return new Promise(function (resolve) {
+      try {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = window.indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function (e) {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = function (e) { resolve(e.target.result); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+  }
+  function idbPut(val) {
+    idbOpen().then(function (db) {
+      if (!db) return;
+      try { db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).put(val, 'main'); } catch (e) {}
+    });
+  }
+  function idbGet() {
+    return new Promise(function (resolve) {
+      idbOpen().then(function (db) {
+        if (!db) { resolve(null); return; }
+        try {
+          const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get('main');
+          req.onsuccess = function () { resolve(req.result || null); };
+          req.onerror = function () { resolve(null); };
+        } catch (e) { resolve(null); }
+      });
+    });
+  }
+  function lsLoad() {
+    try {
+      const raw = window.localStorage.getItem(LS_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return memFallback;
+  }
+  function lsSave(obj) {
+    memFallback = obj;
+    try {
+      const slim = JSON.parse(JSON.stringify(obj));
+      slim.keyImages = (slim.keyImages || []).map(function (im) {
+        return { id: im.id, enhance: im.enhance, split: im.split, origUrl: '', procUrl: '' };
+      });
+      slim.practice.images = [];
+      if (Array.isArray(slim.history)) slim.history.forEach(function (h) { h.refThumbs = []; });
+      window.localStorage.setItem(LS_KEY, JSON.stringify(slim));
+    } catch (e) {}
+  }
+
+  let saveTimer = null;
+  function persist() {
+    const dot = document.getElementById('saveDot');
+    if (dot) dot.classList.add('saving');
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      const snap = {
+        theme: state.theme,
+        tab: state.tab,
+        step: state.step,
+        apiKey: state.apiKey,
+        aiSettings: state.aiSettings,
+        exam: state.exam,
+        selectedSections: state.selectedSections,
+        answers: state.answers,
+        inputMode: state.inputMode,
+        mathOxSub: state.mathOxSub,
+        currentIndex: state.currentIndex,
+        keyImages: state.keyImages,
+        pass2Report: state.pass2Report,
+        currentHistoryId: state.currentHistoryId,
+        lastSessionSource: state.lastSessionSource,
+        lastTimerSnapshot: state.lastTimerSnapshot,
+        practice: {
+          step: state.practice.step,
+          sheet: state.practice.sheet,
+          marks: state.practice.marks,
+          flags: state.practice.flags,
+          showKeypadDock: state.practice.showKeypadDock,
+          multiMode: state.practice.multiMode,
+          sectionFilter: state.practice.sectionFilter,
+          templateId: state.practice.templateId,
+          images: state.practice.images
+        },
+        history: state.history
+      };
+      lsSave(snap);
+      idbPut(snap);
+      if (dot) dot.classList.remove('saving');
+    }, 180);
+  }
+
+  // =========================================================================
+  // 3. Utilities & State
+  // =========================================================================
+  function uid() { return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function showToast(msg, type) {
+    const w = document.getElementById('toastWrap');
+    if (!w) return;
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type || '');
+    el.textContent = msg;
+    w.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2600);
+  }
+  function copyText(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      showToast('クリップボードにコピーしました', 'ok');
+    } catch (e) { showToast('コピーに失敗しました', 'err'); }
+  }
+  function formatSec(sec) {
+    const neg = sec < 0, s = Math.abs(Math.floor(sec));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    const p = function (n) { return String(n).padStart(2, '0'); };
+    return (neg ? '+' : '') + (h > 0 ? (h + ':' + p(m) + ':' + p(r)) : (p(m) + ':' + p(r)));
+  }
+  function normalizeAns(s) {
+    return String(s == null ? '' : s)
+      .replace(/[０-９Ａ-Ｚａ-ｚ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[－ー―−]/g, '-').replace(/[／]/g, '/').replace(/[±]/g, '±')
+      .replace(/\s+/g, '').toLowerCase();
+  }
+
+  const state = {
+    theme: 'dark',
+    tab: 'grade',
+    step: 1,
+    apiKey: '',
+    aiSettings: {
+      provider: 'gemini',
+      preset: 'ultra',
+      model: 'gemini-3-flash-preview',
+      customModel: '',
+      detectedModels: [],
+      autoFallback: true,
+      openaiBaseUrl: 'https://api.openai.com/v1',
+      openaiApiKey: '',
+      openaiModel: 'gpt-4o',
+      subjectMode: 'standard',
+      expectedTotal: 100,
+      twoPassVerify: true,
+      defaultEnhance: true
+    },
+    keyImages: [],
+    aiBusy: false,
+    aiStage: '',
+    aiStageIdx: 0,
+    aiActiveModel: '',
+    aiElapsedMs: 0,
+    aiUsedModel: '',
+    aiFallbackUsed: false,
+    aiDiag: null,
+    pass2Report: null,
+    refOpen: false,
+    refIndex: 0,
+    refZoom: 100,
+    step2LowOnly: false,
+    bulkText: '',
+
+    exam: { subjectName: '', isMathMode: false, expectedTotal: 100, items: [] },
+    selectedSections: [],
+    answers: {},
+    inputMode: 'standard',
+    mathOxSub: 'focus',
+    keypadAlpha: false,
+    multiInputMode: false,
+    currentIndex: 0,
+    resultSectionFilter: 'all',
+    resultWrongOnly: false,
+    currentHistoryId: null,
+    lastSessionSource: 'grade',
+    lastTimerSnapshot: null,
+
+    practice: {
+      step: 'setup',
+      images: [],
+      aiBusy: false,
+      aiStage: '',
+      aiDiag: null,
+      templateId: '',
+      sheet: null,
+      marks: {},
+      flags: {},
+      undoStack: [],
+      activeRowId: null,
+      showKeypadDock: false,
+      multiMode: false,
+      sectionFilter: 'all',
+      customSections: 4,
+      customPerSec: 6,
+      customChoices: '1-4'
+    },
+
+    timer: {
+      mode: 'countdown',
+      presetMin: 60,
+      remainingSec: 3600,
+      elapsedSec: 0,
+      running: false,
+      soundOn: true,
+      warned10: false, warned5: false, warned0: false,
+      laps: []
+    },
+    history: []
+  };
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.innerHTML = state.theme === 'dark' ? ico('sun', 15) : ico('moon', 15);
+  }
+
+  // =========================================================================
+  // 4. Image Preprocessing Studio
+  // =========================================================================
+  function loadImageObj(src) {
+    return new Promise(function (resolve, reject) {
+      const img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('画像の読み込みに失敗しました')); };
+      img.src = src;
+    });
+  }
+
+  function applyDocumentEnhance(ctx, w, h) {
+    try {
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data, len = d.length;
+      const hist = new Uint32Array(256);
+      for (let i = 0; i < len; i += 4) hist[(d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8]++;
+      const total = w * h, lowCut = total * 0.015, highCut = total * 0.975;
+      let acc = 0, minL = 0, maxL = 255;
+      for (let v = 0; v < 256; v++) {
+        acc += hist[v];
+        if (acc <= lowCut) minL = v;
+        if (acc <= highCut) maxL = v;
+      }
+      const scale = 255 / Math.max(20, maxL - minL);
+      for (let i = 0; i < len; i += 4) {
+        d[i] = Math.min(255, Math.max(0, (d[i] - minL) * scale));
+        d[i + 1] = Math.min(255, Math.max(0, (d[i + 1] - minL) * scale));
+        d[i + 2] = Math.min(255, Math.max(0, (d[i + 2] - minL) * scale));
+      }
+      const copy = new Uint8ClampedArray(d), amount = 0.45;
+      for (let y = 1; y < h - 1; y++) {
+        const row = y * w * 4;
+        for (let x = 1; x < w - 1; x++) {
+          const idx = row + x * 4;
+          for (let c = 0; c < 3; c++) {
+            const center = copy[idx + c];
+            const avg = (copy[idx - 4 + c] + copy[idx + 4 + c] + copy[idx - w * 4 + c] + copy[idx + w * 4 + c]) * 0.25;
+            d[idx + c] = Math.min(255, Math.max(0, center + (center - avg) * amount));
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    } catch (e) {}
+  }
+
+  async function buildProcessedDataUrl(origUrl, enhance) {
+    const img = await loadImageObj(origUrl);
+    const maxDim = 2400;
+    let w = img.width, h = img.height;
+    if (w > maxDim || h > maxDim) {
+      if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+      else { w = Math.round(w * maxDim / h); h = maxDim; }
+    }
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    if (enhance) applyDocumentEnhance(ctx, w, h);
+    return { url: c.toDataURL('image/jpeg', 0.9), width: w, height: h };
+  }
+
+  async function ingestFileToStudio(file, defaultEnhance) {
+    const rawUrl = await new Promise(function (resolve, reject) {
+      const r = new FileReader();
+      r.onload = function (e) { resolve(e.target.result); };
+      r.onerror = function () { reject(new Error('ファイル読込失敗')); };
+      r.readAsDataURL(file);
+    });
+    const safeOrig = await buildProcessedDataUrl(rawUrl, false);
+    const proc = defaultEnhance ? await buildProcessedDataUrl(safeOrig.url, true) : safeOrig;
+    return { id: uid(), origUrl: safeOrig.url, procUrl: proc.url, enhance: !!defaultEnhance, split: 'none', width: proc.width, height: proc.height };
+  }
+
+  async function splitImageForScan(dataUrl, mode) {
+    if (!mode || mode === 'none') return [dataUrl];
+    const img = await loadImageObj(dataUrl);
+    const w = img.width, h = img.height, overlap = 0.06, results = [];
+    if (mode === 'lr') {
+      const halfW = Math.round(w * (0.5 + overlap)), x2 = Math.max(0, w - halfW);
+      [0, x2].forEach(function (sx) {
+        const c = document.createElement('canvas'); c.width = halfW; c.height = h;
+        c.getContext('2d').drawImage(img, sx, 0, halfW, h, 0, 0, halfW, h);
+        results.push(c.toDataURL('image/jpeg', 0.9));
+      });
+    } else if (mode === 'tb') {
+      const halfH = Math.round(h * (0.5 + overlap)), y2 = Math.max(0, h - halfH);
+      [0, y2].forEach(function (sy) {
+        const c = document.createElement('canvas'); c.width = w; c.height = halfH;
+        c.getContext('2d').drawImage(img, 0, sy, w, halfH, 0, 0, w, halfH);
+        results.push(c.toDataURL('image/jpeg', 0.9));
+      });
+    }
+    return results;
+  }
+
+  let cropCtxObj = null;
+  async function openCropModal(targetListName, imgId) {
+    const list = targetListName === 'practice' ? state.practice.images : state.keyImages;
+    const item = list.find(function (x) { return x.id === imgId; });
+    if (!item || !item.origUrl) return;
+    const img = await loadImageObj(item.origUrl);
+    cropCtxObj = { targetListName: targetListName, imgId: imgId, img: img, rot: 0, rect: { x: 0.04, y: 0.04, w: 0.92, h: 0.92 }, drag: null };
+    openModal(
+      '<div class="modal-head"><span>切り抜き・回転</span><button class="icon-btn" onclick="closeModal()">' + ico('x', 15) + '</button></div>' +
+      '<div class="modal-body">' +
+      '<div class="text-xs muted mb-2">枠の四隅をドラッグして解答表だけに絞ると読み取り精度が向上します。</div>' +
+      '<div class="crop-stage"><canvas id="cropCanvas"></canvas></div>' +
+      '<div class="flex mt-3" style="justify-content:center;">' +
+      '<button class="btn btn-secondary btn-sm" onclick="rotateCrop(-90)">' + ico('rotateCcw', 13) + ' 左90°</button>' +
+      '<button class="btn btn-secondary btn-sm" onclick="rotateCrop(90)">' + ico('rotateCw', 13) + ' 右90°</button>' +
+      '<button class="btn btn-secondary btn-sm" onclick="resetCropRect()">全範囲</button>' +
+      '</div></div>' +
+      '<div class="modal-foot">' +
+      '<button class="btn btn-secondary btn-sm" onclick="closeModal()">キャンセル</button>' +
+      '<button class="btn btn-primary btn-sm" onclick="applyCropModal()">' + ico('check', 13) + ' 適用する</button>' +
+      '</div>',
+      'crop'
+    );
+    setTimeout(initCropCanvas, 30);
+  }
+
+  function getRotatedCanvas(img, rot) {
+    const rad = (rot * Math.PI) / 180, swap = rot === 90 || rot === 270;
+    const c = document.createElement('canvas');
+    c.width = swap ? img.height : img.width; c.height = swap ? img.width : img.height;
+    const ctx = c.getContext('2d');
+    ctx.translate(c.width / 2, c.height / 2); ctx.rotate(rad);
+    ctx.drawImage(img, -img.width / 2, -img.height / 2);
+    return c;
+  }
+
+  function drawCropCanvas() {
+    if (!cropCtxObj) return;
+    const canvas = document.getElementById('cropCanvas'); if (!canvas) return;
+    const srcC = getRotatedCanvas(cropCtxObj.img, cropCtxObj.rot);
+    const scale = Math.min(480 / srcC.width, 360 / srcC.height, 1);
+    const cw = Math.round(srcC.width * scale), ch = Math.round(srcC.height * scale);
+    canvas.width = cw; canvas.height = ch;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(srcC, 0, 0, cw, ch);
+    const r = cropCtxObj.rect, rx = r.x * cw, ry = r.y * ch, rw = r.w * cw, rh = r.h * ch;
+    ctx.fillStyle = 'rgba(9, 9, 11, 0.6)';
+    ctx.fillRect(0, 0, cw, ry); ctx.fillRect(0, ry + rh, cw, ch - (ry + rh));
+    ctx.fillRect(0, ry, rx, rh); ctx.fillRect(rx + rw, ry, cw - (rx + rw), rh);
+    ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 2; ctx.strokeRect(rx, ry, rw, rh);
+    ctx.fillStyle = '#fff';
+    [[rx, ry], [rx + rw, ry], [rx, ry + rh], [rx + rw, ry + rh]].forEach(function (pt) {
+      ctx.beginPath(); ctx.arc(pt[0], pt[1], 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+  }
+
+  function initCropCanvas() {
+    const canvas = document.getElementById('cropCanvas'); if (!canvas || !cropCtxObj) return;
+    drawCropCanvas();
+    function getPos(ev) {
+      const rect = canvas.getBoundingClientRect(), t = ev.touches ? ev.touches[0] : ev;
+      return { x: Math.max(0, Math.min(1, (t.clientX - rect.left) / rect.width)), y: Math.max(0, Math.min(1, (t.clientY - rect.top) / rect.height)) };
+    }
+    function onDown(ev) {
+      ev.preventDefault();
+      const p = getPos(ev), r = cropCtxObj.rect, th = 0.09;
+      let mode = null;
+      if (Math.hypot(p.x - r.x, p.y - r.y) < th) mode = 'tl';
+      else if (Math.hypot(p.x - (r.x + r.w), p.y - r.y) < th) mode = 'tr';
+      else if (Math.hypot(p.x - r.x, p.y - (r.y + r.h)) < th) mode = 'bl';
+      else if (Math.hypot(p.x - (r.x + r.w), p.y - (r.y + r.h)) < th) mode = 'br';
+      else if (p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h) mode = 'move';
+      if (mode) cropCtxObj.drag = { mode: mode, sx: p.x, sy: p.y, orig: Object.assign({}, r) };
+    }
+    function onMove(ev) {
+      if (!cropCtxObj || !cropCtxObj.drag) return;
+      ev.preventDefault();
+      const p = getPos(ev), d = cropCtxObj.drag, o = d.orig, r = cropCtxObj.rect;
+      const dx = p.x - d.sx, dy = p.y - d.sy, minS = 0.1;
+      if (d.mode === 'move') { r.x = Math.max(0, Math.min(1 - o.w, o.x + dx)); r.y = Math.max(0, Math.min(1 - o.h, o.y + dy)); }
+      else if (d.mode === 'tl') { const nx = Math.max(0, Math.min(o.x + o.w - minS, o.x + dx)), ny = Math.max(0, Math.min(o.y + o.h - minS, o.y + dy)); r.w = o.x + o.w - nx; r.h = o.y + o.h - ny; r.x = nx; r.y = ny; }
+      else if (d.mode === 'tr') { const ny = Math.max(0, Math.min(o.y + o.h - minS, o.y + dy)); r.w = Math.max(minS, Math.min(1 - o.x, o.w + dx)); r.h = o.y + o.h - ny; r.y = ny; }
+      else if (d.mode === 'bl') { const nx = Math.max(0, Math.min(o.x + o.w - minS, o.x + dx)); r.w = o.x + o.w - nx; r.x = nx; r.h = Math.max(minS, Math.min(1 - o.y, o.h + dy)); }
+      else if (d.mode === 'br') { r.w = Math.max(minS, Math.min(1 - o.x, o.w + dx)); r.h = Math.max(minS, Math.min(1 - o.y, o.h + dy)); }
+      drawCropCanvas();
+    }
+    function onUp() { if (cropCtxObj) cropCtxObj.drag = null; }
+    canvas.onmousedown = onDown; window.onmousemove = onMove; window.onmouseup = onUp;
+    canvas.ontouchstart = onDown; canvas.ontouchmove = onMove; canvas.ontouchend = onUp;
+  }
+
+  window.rotateCrop = function (deg) { if (!cropCtxObj) return; cropCtxObj.rot = (cropCtxObj.rot + deg + 360) % 360; drawCropCanvas(); };
+  window.resetCropRect = function () { if (!cropCtxObj) return; cropCtxObj.rect = { x: 0, y: 0, w: 1, h: 1 }; drawCropCanvas(); };
+  window.applyCropModal = async function () {
+    if (!cropCtxObj) return;
+    const srcC = getRotatedCanvas(cropCtxObj.img, cropCtxObj.rot), r = cropCtxObj.rect;
+    const sx = Math.round(r.x * srcC.width), sy = Math.round(r.y * srcC.height);
+    const sw = Math.max(40, Math.round(r.w * srcC.width)), sh = Math.max(40, Math.round(r.h * srcC.height));
+    const out = document.createElement('canvas'); out.width = sw; out.height = sh;
+    out.getContext('2d').drawImage(srcC, sx, sy, sw, sh, 0, 0, sw, sh);
+    const newOrig = out.toDataURL('image/jpeg', 0.92);
+    const list = cropCtxObj.targetListName === 'practice' ? state.practice.images : state.keyImages;
+    const item = list.find(function (x) { return x.id === cropCtxObj.imgId; });
+    if (item) {
+      item.origUrl = newOrig;
+      const proc = await buildProcessedDataUrl(newOrig, item.enhance);
+      item.procUrl = proc.url; item.width = proc.width; item.height = proc.height;
+    }
+    closeModal(); showToast('切り抜き・回転を適用しました', 'ok'); persist(); render();
+  };
+
+  // =========================================================================
+  // 5. Top-Tier AI Engine (Pro / Thinking / Auto-Detect / Fallback / OpenAI)
+  // =========================================================================
+  const ANSWER_KEY_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      subjectName: { type: 'STRING' },
+      isMathMode: { type: 'BOOLEAN' },
+      expectedTotal: { type: 'NUMBER' },
+      items: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            section: { type: 'STRING' }, label: { type: 'STRING' }, answer: { type: 'STRING' },
+            points: { type: 'NUMBER' }, type: { type: 'STRING' }, orderIndependent: { type: 'BOOLEAN' }, confidence: { type: 'STRING' }
+          },
+          required: ['section', 'label', 'answer', 'points', 'confidence']
+        }
+      }
+    },
+    required: ['items']
+  };
+
+  const PRACTICE_SHEET_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      title: { type: 'STRING' }, isMath: { type: 'BOOLEAN' },
+      sections: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            name: { type: 'STRING' },
+            items: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: { label: { type: 'STRING' }, choices: { type: 'ARRAY', items: { type: 'STRING' } } },
+                required: ['label', 'choices']
+              }
+            }
+          },
+          required: ['name', 'items']
+        }
+      }
+    },
+    required: ['sections']
+  };
+
+  function getPresetMeta(preset) {
+    if (preset === 'ultra') return { label: 'ウルトラ高精度 (2パス自己検算 + 2400px)', defaultModel: 'gemini-3-flash-preview', thinkingBudget: 1024, twoPass: true };
+    if (preset === 'fast') return { label: '最高速 (単発スキャン)', defaultModel: 'gemini-3-flash-preview', thinkingBudget: 0, twoPass: false };
+    return { label: 'バランス高精度 (2パス検算)', defaultModel: 'gemini-3-flash-preview', thinkingBudget: 512, twoPass: true };
+  }
+
+  function getEffectiveModelChain() {
+    const s = state.aiSettings;
+    const primary = (s.customModel && s.customModel.trim())
+      ? s.customModel.trim()
+      : (s.model || getPresetMeta(s.preset).defaultModel);
+    if (!s.autoFallback) return [primary];
+    const hasKey = !!(state.apiKey && state.apiKey.trim());
+    const fallbacks = hasKey
+      ? ['gemini-2.5-pro', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-preview-09-2025']
+      : ['gemini-3-flash-preview', 'gemini-2.5-flash-preview-09-2025', 'gemini-2.5-flash'];
+    const chain = hasKey ? [primary] : ['gemini-3-flash-preview', primary];
+    fallbacks.forEach(function (m) { if (m && chain.indexOf(m) === -1) chain.push(m); });
+    return chain;
+  }
+
+  function robustJsonParse(rawText) {
+    let cleaned = String(rawText || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+    try { return JSON.parse(cleaned); }
+    catch (e1) {
+      const firstBrace = cleaned.indexOf('{');
+      if (firstBrace >= 0) cleaned = cleaned.slice(firstBrace);
+      const lastObjEnd = cleaned.lastIndexOf('}');
+      if (lastObjEnd > 0) {
+        const attempts = [cleaned.slice(0, lastObjEnd + 1), cleaned.slice(0, lastObjEnd + 1) + ']}', cleaned.slice(0, lastObjEnd + 1) + ']}]'];
+        for (let i = 0; i < attempts.length; i++) { try { return JSON.parse(attempts[i]); } catch (e2) {} }
+      }
+      throw new Error('JSON_TRUNCATED: ' + e1.message);
+    }
+  }
+
+  function diagnoseError(err) {
+    const msg = String(err && err.message ? err.message : err);
+    if (/401|403|API_KEY_INVALID|API key not valid/i.test(msg)) return { category: 'APIキー認証エラー', raw: msg, hint: '右上の設定アイコンから有効なAPIキーを設定し、接続テストを行ってください。' };
+    if (/429|RESOURCE_EXHAUSTED|quota/i.test(msg)) return { category: 'レート制限（一時混雑）', raw: msg, hint: '数秒待って再試行するか、AI設定で「自動フォールバック」をONにしてください。' };
+    if (/JSON_TRUNCATED|Unexpected end/i.test(msg)) return { category: 'JSON出力の途切れ', raw: msg, hint: '「左右2分割スキャン」で再試行すると安定して抽出できます。' };
+    if (/Failed to fetch|NetworkError|CORS/i.test(msg)) return { category: 'ネットワーク通信エラー', raw: msg, hint: '通信環境を確認するか、テキスト一括取込をご利用ください。' };
+    return { category: 'AI解析エラー', raw: msg, hint: '画像を切り抜きで表だけに絞るか、分割スキャンをお試しください。' };
+  }
+
+  async function callOpenAICompatible(promptText, dataUrls) {
+    const s = state.aiSettings;
+    const base = (s.openaiBaseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
+    const model = s.openaiModel || 'gpt-4o';
+    state.aiActiveModel = model;
+    const content = [{ type: 'text', text: promptText + '\n\n必ず有効なJSONオブジェクトのみを返してください。' }];
+    (dataUrls || []).forEach(function (d) {
+      if (d) content.push({ type: 'image_url', image_url: { url: d, detail: 'high' } });
+    });
+    const res = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (s.openaiApiKey || '') },
+      body: JSON.stringify({ model: model, temperature: 0, max_tokens: 8192, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: content }] })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + (await res.text()).slice(0, 180));
+    const json = await res.json();
+    const txt = json && json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
+    if (!txt) throw new Error('AIから空の応答が返りました');
+    return { data: robustJsonParse(txt), model: model, fallbackUsed: false };
+  }
+
+  async function callGeminiStructured(promptText, dataUrls, schema) {
+    if (state.aiSettings.provider === 'openai') return callOpenAICompatible(promptText, dataUrls);
+    const apiKey = state.apiKey || '';
+    const models = getEffectiveModelChain();
+    const presetMeta = getPresetMeta(state.aiSettings.preset);
+    const parts = [{ text: promptText }];
+    (dataUrls || []).forEach(function (d) {
+      const m = String(d || '').match(/^data:(image\/[^;]+);base64,(.+)$/);
+      if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
+    });
+
+    const delays = [1000, 2000, 4000];
+    let lastErr = null;
+    for (let mIdx = 0; mIdx < models.length; mIdx++) {
+      const model = models[mIdx];
+      state.aiActiveModel = model;
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+      let useThinking = presetMeta.thinkingBudget > 0 && /2\.5|pro|thinking/i.test(model);
+      let useSchema = !!schema;
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const genCfg = { responseMimeType: 'application/json', temperature: 0.0, maxOutputTokens: 16384 };
+          if (useSchema) genCfg.responseSchema = schema;
+          if (useThinking) genCfg.thinkingConfig = { thinkingBudget: presetMeta.thinkingBudget };
+          const payload = { contents: [{ role: 'user', parts: parts }], generationConfig: genCfg };
+          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+
+          if (!res.ok) {
+            const errTxt = await res.text();
+            if (res.status === 400 && useThinking) {
+              useThinking = false;
+              continue;
+            }
+            if (res.status === 400 && useSchema) {
+              useSchema = false;
+              continue;
+            }
+            if ((res.status === 400 || res.status === 403 || res.status === 404 || res.status === 429) && mIdx < models.length - 1 && state.aiSettings.autoFallback) {
+              lastErr = new Error('HTTP ' + res.status + ': ' + errTxt.slice(0, 180));
+              break;
+            }
+            if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
+              await new Promise(function (r) { setTimeout(r, delays[attempt]); });
+              continue;
+            }
+            throw new Error('HTTP ' + res.status + ': ' + errTxt.slice(0, 180));
+          }
+          const json = await res.json();
+          const cParts = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts;
+          const textPart = Array.isArray(cParts) ? (cParts.find(function (p) { return p.text && !p.thought; }) || cParts[cParts.length - 1]) : null;
+          const txt = textPart && textPart.text;
+          if (!txt) throw new Error('AIから空の応答が返りました');
+          return { data: robustJsonParse(txt), model: model, fallbackUsed: mIdx > 0 };
+        } catch (e) {
+          lastErr = e;
+          if (attempt < delays.length && /Failed to fetch|NetworkError/i.test(String(e.message))) {
+            await new Promise(function (r) { setTimeout(r, delays[attempt]); });
+            continue;
+          }
+          break;
+        }
+      }
+    }
+    throw lastErr || new Error('AI通信に失敗しました');
+  }
+
+  function auditItemsForPass2(items, expectedTotal) {
+    const issues = []; let sumPts = 0; const seen = {};
+    items.forEach(function (it, idx) {
+      const p = Number(it.points) || 0; sumPts += p;
+      if (p <= 0) issues.push('行' + (idx + 1) + '(' + it.section + ' ' + it.label + '): 配点0以下');
+      if (!String(it.answer || '').trim()) issues.push('行' + (idx + 1) + '(' + it.section + ' ' + it.label + '): 正解空');
+      if (it.confidence === 'low' || it.confidence === 'medium') issues.push('行' + (idx + 1) + '(' + it.section + ' ' + it.label + '): 確信度=' + it.confidence);
+      const key = it.section + '::' + it.label;
+      if (seen[key]) issues.push('重複: ' + it.section + ' ' + it.label);
+      seen[key] = true;
+    });
+    if (expectedTotal > 0 && sumPts !== expectedTotal) issues.unshift('配点合計不一致: ' + sumPts + '点 / 想定' + expectedTotal + '点');
+    return issues;
+  }
+
+  async function runAnswerKeyAI(forceSplit) {
+    if (state.keyImages.length === 0) { showToast('正解・配点表の画像をアップロードしてください', 'warn'); return; }
+    const t0 = Date.now();
+    const presetMeta = getPresetMeta(state.aiSettings.preset);
+    state.aiBusy = true; state.aiDiag = null; state.pass2Report = null;
+    state.aiUsedModel = ''; state.aiFallbackUsed = false; state.aiElapsedMs = 0;
+    state.aiStageIdx = 1; state.aiStage = '1. 画像高精細化・分割準備中…'; render();
+    try {
+      const scanBatches = [];
+      for (let i = 0; i < state.keyImages.length; i++) {
+        const im = state.keyImages[i];
+        const slices = await splitImageForScan(im.procUrl || im.origUrl, forceSplit ? 'lr' : (im.split || 'none'));
+        slices.forEach(function (sUrl) { scanBatches.push(sUrl); });
+      }
+      const modeHint = state.aiSettings.subjectMode === 'math'
+        ? '【数学モード】共通テスト等の完答ブロック（例: アイウ）は label="アイウ", answer="-25", type="math_block" として1項目に統合すること。分数や符号も正確に読み取ること。'
+        : '【標準モード】2段組みの場合は左列を上から下まで読み切ってから右列へ進むこと。複数選択・完答条件があれば type="multi" とすること。';
+      const pass1Prompt = [
+        'マークシートの正解・配点表を極限精度で文字起こししてください。',
+        modeHint,
+        '全角数字・記号は半角に正規化し、各大問番号・小問番号・正答・配点を正確に抽出し、各項目に confidence ("high"|"medium"|"low") を必ず付与すること。',
+        '想定満点: ' + (state.aiSettings.expectedTotal > 0 ? state.aiSettings.expectedTotal + '点' : '自動')
+      ].join('\n');
+
+      state.aiStageIdx = 2; state.aiStage = '2. 最上位AI解析中 (' + presetMeta.label + ' / ' + scanBatches.length + 'ブロック)…'; render();
+      let mergedItems = [], subjectName = '', isMathMode = state.aiSettings.subjectMode === 'math', expectedTotal = Number(state.aiSettings.expectedTotal) || 100;
+      let usedModel = '', fallbackUsed = false;
+
+      if (scanBatches.length > 1 && state.keyImages.some(function (im) { return im.split !== 'none' || forceSplit; })) {
+        for (let b = 0; b < scanBatches.length; b++) {
+          state.aiStage = '2. 最上位AI解析中 (ブロック ' + (b + 1) + '/' + scanBatches.length + ')…'; render();
+          const res = await callGeminiStructured(pass1Prompt, [scanBatches[b]], ANSWER_KEY_SCHEMA);
+          usedModel = res.model; fallbackUsed = fallbackUsed || res.fallbackUsed;
+          if (res.data) {
+            if (!subjectName && res.data.subjectName) subjectName = res.data.subjectName;
+            if (typeof res.data.isMathMode === 'boolean') isMathMode = res.data.isMathMode;
+            (res.data.items || []).forEach(function (it) {
+              if (!mergedItems.some(function (m) { return m.section === it.section && m.label === it.label; })) mergedItems.push(it);
+            });
+          }
+        }
+      } else {
+        const res = await callGeminiStructured(pass1Prompt, scanBatches, ANSWER_KEY_SCHEMA);
+        usedModel = res.model; fallbackUsed = res.fallbackUsed;
+        if (res.data) {
+          subjectName = res.data.subjectName || '';
+          if (typeof res.data.isMathMode === 'boolean') isMathMode = res.data.isMathMode;
+          if (res.data.expectedTotal && state.aiSettings.expectedTotal === 0) expectedTotal = Number(res.data.expectedTotal) || 100;
+          mergedItems = Array.isArray(res.data.items) ? res.data.items : [];
+        }
+      }
+      if (mergedItems.length === 0) throw new Error('正解データを抽出できませんでした');
+
+      state.aiStageIdx = 3; state.aiStage = '3. 配点・連番 自己検算中…'; render();
+      const issues = auditItemsForPass2(mergedItems, state.aiSettings.expectedTotal);
+      const shouldPass2 = presetMeta.twoPass && state.aiSettings.twoPassVerify && issues.length > 0 && scanBatches.length <= 4;
+
+      if (shouldPass2) {
+        state.aiStage = '3. Pass 2 自己検算中（' + issues.length + '件を元画像と再照合）…'; render();
+        const pass2Prompt = '以下の不整合・要確認箇所を画像と再照合して修正した完全なJSONを出力してください。\n' + issues.slice(0, 15).join('\n') + '\n前回JSON:\n' + JSON.stringify({ subjectName: subjectName, isMathMode: isMathMode, expectedTotal: expectedTotal, items: mergedItems });
+        try {
+          const res2 = await callGeminiStructured(pass2Prompt, scanBatches, ANSWER_KEY_SCHEMA);
+          usedModel = res2.model; fallbackUsed = fallbackUsed || res2.fallbackUsed;
+          if (res2.data && Array.isArray(res2.data.items) && res2.data.items.length > 0) {
+            let fixed = 0;
+            res2.data.items.forEach(function (it2, idx) { const o = mergedItems[idx]; if (!o || o.answer !== it2.answer || Number(o.points) !== Number(it2.points)) fixed++; });
+            mergedItems = res2.data.items;
+            state.pass2Report = { ran: true, fixedCount: fixed, summary: 'Pass 2 自己検算完了：' + issues.length + '件を再照合し、' + fixed + '箇所を補正しました。' };
+          }
+        } catch (e2) {
+          state.pass2Report = { ran: true, fixedCount: 0, summary: 'Pass 2 はスキップされました（Pass 1 結果を採用）' };
+        }
+      } else {
+        state.pass2Report = { ran: false, fixedCount: 0, summary: presetMeta.twoPass ? 'Pass 1 で全項目が高確信度・検算一致しました。' : '最高速（単発）モードで抽出完了しました。' };
+      }
+
+      state.aiStageIdx = 4;
+      state.aiUsedModel = usedModel;
+      state.aiFallbackUsed = fallbackUsed;
+      state.aiElapsedMs = Date.now() - t0;
+
+      applyExamData({
+        subjectName: subjectName || 'AI読取試験', isMathMode: isMathMode, expectedTotal: expectedTotal,
+        items: mergedItems.map(function (it) {
+          return {
+            section: it.section || '第1問', label: it.label || '1',
+            correctAnswers: [String(it.answer || '')], displayAnswer: String(it.answer || ''),
+            points: Number(it.points) || 0,
+            format: it.type === 'math_block' ? 'block' : (it.type === 'multi' ? 'multi' : 'single'),
+            confidence: it.confidence || 'high'
+          };
+        })
+      });
+      state.aiBusy = false; state.step = 2;
+      showToast(mergedItems.length + '問を抽出しました (' + usedModel + ')', 'ok');
+      persist(); render();
+    } catch (e) {
+      state.aiBusy = false; state.aiDiag = diagnoseError(e); render();
+    }
+  }
+
+  async function runPracticeSheetAI() {
+    if (state.practice.images.length === 0) { showToast('白紙のマークシート画像を選択してください', 'warn'); return; }
+    const t0 = Date.now();
+    state.practice.aiBusy = true; state.practice.aiDiag = null;
+    state.practice.aiStage = '最上位AIでマークシート構成（大問・カタカナ欄・選択肢範囲）を解析中…'; render();
+    try {
+      const urls = state.practice.images.map(function (im) { return im.procUrl || im.origUrl; });
+      const res = await callGeminiStructured('白紙のマークシート画像から、大問名・解答欄ラベル（数字やア・イ・ウ等）・各行の選択肢配列（0〜9、-、±、a〜f等）を正確に抽出してください。', urls, PRACTICE_SHEET_SCHEMA);
+      if (!res.data || !Array.isArray(res.data.sections) || res.data.sections.length === 0) throw new Error('構成を検出できませんでした');
+      state.practice.sheet = {
+        title: res.data.title || 'AI再現マークシート', isMath: !!res.data.isMath,
+        sections: res.data.sections.map(function (s) {
+          return {
+            id: uid(), name: s.name || '第1問',
+            items: (s.items || []).map(function (it) {
+              return { id: uid(), label: String(it.label || '1'), choices: Array.isArray(it.choices) && it.choices.length > 0 ? it.choices.map(String) : ['1','2','3','4'] };
+            })
+          };
+        })
+      };
+      state.practice.marks = {}; state.practice.flags = {}; state.practice.undoStack = []; state.practice.sectionFilter = 'all';
+      const rows = getAllPracticeRows(); state.practice.activeRowId = rows.length > 0 ? rows[0].id : null;
+      state.practice.step = 'sheet'; state.practice.aiBusy = false;
+      showToast('マークシートを再現しました (' + res.model + ' · ' + ((Date.now() - t0) / 1000).toFixed(1) + '秒)', 'ok'); persist(); render();
+    } catch (e) {
+      state.practice.aiBusy = false; state.practice.aiDiag = diagnoseError(e); render();
+    }
+  }
+
+  function parseBulkText() {
+    const raw = (state.bulkText || '').trim();
+    if (!raw) { showToast('テキストを貼り付けてください', 'warn'); return; }
+    try {
+      if (raw.startsWith('{') || raw.startsWith('[')) {
+        const j = JSON.parse(raw), arr = Array.isArray(j) ? j : (j.items || []);
+        if (arr.length > 0) {
+          applyExamData({ subjectName: j.subjectName || 'テキスト取込', isMathMode: !!j.isMathMode, expectedTotal: j.expectedTotal || 100, items: arr });
+          state.step = 2; persist(); render(); showToast(arr.length + '問を取り込みました', 'ok'); return;
+        }
+      }
+    } catch (e) {}
+    const lines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    let curSec = '第1問'; const items = [];
+    lines.forEach(function (line) {
+      if (/^(第\d+問|大問\d+|Section\s*\d+)/i.test(line) && line.length < 24 && !/\s+\d+\s+\d+/.test(line)) { curSec = line; return; }
+      const cols = line.split(/[\t,，\s]+/).filter(Boolean);
+      if (cols.length >= 2) {
+        const lbl = cols[0], ans = cols[1], pts = cols[2] ? (parseInt(cols[2].replace(/[^\d]/g, ''), 10) || 4) : 4;
+        items.push({ section: curSec, label: lbl, correctAnswers: [ans], displayAnswer: ans, points: pts, format: /^[ァ-ヶー]{2,}$/.test(lbl) ? 'block' : 'single', confidence: 'high' });
+      }
+    });
+    if (items.length === 0) { showToast('解析できませんでした。「番号 正解 配点」形式で入力してください', 'err'); return; }
+    applyExamData({ subjectName: 'テキスト取込', isMathMode: items.some(function (i) { return i.format === 'block'; }), expectedTotal: state.aiSettings.expectedTotal || 100, items: items });
+    state.step = 2; persist(); render(); showToast(items.length + '問を取り込みました', 'ok');
+  }
+
+  // =========================================================================
+  // 6. Dual Timer Engine
+  // =========================================================================
+  let timerInterval = null;
+  function playBeep(freq, dur) {
+    if (!state.timer.soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ctx = new AC(), osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.frequency.value = freq || 880;
+      g.gain.setValueAtTime(0.12, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.25));
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + (dur || 0.25));
+    } catch (e) {}
+  }
+  function updateTimerHeader() {
+    const btn = document.getElementById('timerBtn'), txt = document.getElementById('timerBtnText');
+    if (!btn || !txt) return;
+    const t = state.timer;
+    btn.className = 'timer-pill tabular';
+    if (!t.running && t.elapsedSec === 0) { txt.textContent = 'タイマー'; return; }
+    if (t.mode === 'countdown') {
+      txt.textContent = t.remainingSec >= 0 ? formatSec(t.remainingSec) : ('+' + formatSec(-t.remainingSec));
+      if (t.remainingSec <= 300) btn.classList.add('danger');
+      else if (t.remainingSec <= 600) btn.classList.add('warn');
+      else if (t.running) btn.classList.add('running');
+    } else {
+      txt.textContent = formatSec(t.elapsedSec);
+      if (t.running) btn.classList.add('running');
+    }
+    const clk = document.getElementById('modalTimerClock');
+    if (clk) clk.textContent = t.mode === 'countdown' ? (t.remainingSec >= 0 ? formatSec(t.remainingSec) : ('超過 +' + formatSec(-t.remainingSec))) : formatSec(t.elapsedSec);
+  }
+  function startTimer() {
+    if (state.timer.running) return;
+    state.timer.running = true;
+    timerInterval = setInterval(function () {
+      const t = state.timer; t.elapsedSec += 1;
+      if (t.mode === 'countdown') {
+        t.remainingSec -= 1;
+        if (t.remainingSec === 600 && !t.warned10) { t.warned10 = true; playBeep(660, 0.3); showToast('残り10分です', 'warn'); }
+        if (t.remainingSec === 300 && !t.warned5) { t.warned5 = true; playBeep(880, 0.4); showToast('残り5分です', 'warn'); }
+        if (t.remainingSec === 0 && !t.warned0) { t.warned0 = true; playBeep(1046, 0.6); showToast('終了時間です（超過計測中）', 'err'); }
+      }
+      updateTimerHeader();
+    }, 1000);
+    updateTimerHeader();
+    if (isModalOpen('timer')) openTimerModal();
+  }
+  function pauseTimer() {
+    state.timer.running = false;
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    updateTimerHeader();
+    if (isModalOpen('timer')) openTimerModal();
+  }
+  function resetTimer() {
+    pauseTimer();
+    state.timer.elapsedSec = 0; state.timer.remainingSec = state.timer.presetMin * 60;
+    state.timer.warned10 = false; state.timer.warned5 = false; state.timer.warned0 = false;
+    state.timer.laps = [];
+    updateTimerHeader();
+    if (isModalOpen('timer')) openTimerModal();
+  }
+  function setTimerPreset(min) {
+    const m = Math.max(1, Number(min) || 60);
+    state.timer.presetMin = m; state.timer.remainingSec = m * 60; state.timer.elapsedSec = 0;
+    updateTimerHeader();
+    if (isModalOpen('timer')) openTimerModal();
+  }
+  function recordLap() {
+    const t = state.timer, prev = t.laps.length > 0 ? t.laps[t.laps.length - 1].totalSec : 0, lap = t.elapsedSec - prev;
+    t.laps.push({ label: '第' + (t.laps.length + 1) + '問', lapSec: lap, totalSec: t.elapsedSec });
+    showToast('ラップ記録: ' + formatSec(lap), 'ok');
+    if (isModalOpen('timer')) openTimerModal();
+  }
+  function snapshotTimer() {
+    if (state.timer.elapsedSec === 0 && state.timer.laps.length === 0) return null;
+    return { mode: state.timer.mode, elapsedSec: state.timer.elapsedSec, presetMin: state.timer.presetMin, laps: state.timer.laps.slice() };
+  }
+
+  // =========================================================================
+  // 7. Samples, Sections, Grading & History
+  // =========================================================================
+  function applyExamData(data) {
+    state.exam = {
+      subjectName: data.subjectName || 'マークシート試験',
+      isMathMode: !!data.isMathMode,
+      expectedTotal: Number(data.expectedTotal) || 100,
+      items: (data.items || []).map(function (it, idx) {
+        const ca = Array.isArray(it.correctAnswers) ? it.correctAnswers.map(String) : [String(it.displayAnswer || it.answer || '1')];
+        return {
+          id: uid(), section: String(it.section || '第1問'), label: String(it.label || (idx + 1)),
+          correctAnswers: ca, displayAnswer: String(it.displayAnswer || ca[0] || ''),
+          points: Number(it.points) || 0, format: it.format || (data.isMathMode ? 'block' : 'single'),
+          confidence: it.confidence || 'high', verified: false
+        };
+      })
+    };
+    state.selectedSections = getAllSections();
+    state.answers = {}; state.currentIndex = 0; state.resultSectionFilter = 'all'; state.resultWrongOnly = false;
+    state.currentHistoryId = null; state.inputMode = state.exam.isMathMode ? 'math_ox' : 'standard';
+  }
+
+  function loadSample(type, goStep2) {
+    state.keyImages = []; state.aiDiag = null; state.pass2Report = null; state.refOpen = false;
+    if (type === 'math1a') {
+      applyExamData({
+        subjectName: '共通テスト 数学Ⅰ・A', isMathMode: true, expectedTotal: 100,
+        items: [
+          { section:'第1問', label:'ア', correctAnswers:['4'], displayAnswer:'4', points:4, format:'block' },
+          { section:'第1問', label:'イウ', correctAnswers:['-2'], displayAnswer:'-2', points:5, format:'block' },
+          { section:'第1問', label:'エオ', correctAnswers:['15'], displayAnswer:'15', points:5, format:'block' },
+          { section:'第1問', label:'カキ', correctAnswers:['32'], displayAnswer:'3/2', points:5, format:'block' },
+          { section:'第1問', label:'クケコ', correctAnswers:['125'], displayAnswer:'125', points:6, format:'block' },
+          { section:'第2問', label:'サシ', correctAnswers:['-8'], displayAnswer:'-8', points:5, format:'block' },
+          { section:'第2問', label:'スセソ', correctAnswers:['243'], displayAnswer:'24/3', points:5, format:'block' },
+          { section:'第2問', label:'タ', correctAnswers:['3'], displayAnswer:'3', points:5, format:'single' },
+          { section:'第2問', label:'チツ', correctAnswers:['14'], displayAnswer:'14', points:5, format:'block' },
+          { section:'第2問', label:'テ', correctAnswers:['0'], displayAnswer:'0', points:5, format:'single' },
+          { section:'第3問', label:'トナ', correctAnswers:['16'], displayAnswer:'1/6', points:5, format:'block' },
+          { section:'第3問', label:'ニヌネ', correctAnswers:['512'], displayAnswer:'5/12', points:5, format:'block' },
+          { section:'第3問', label:'ノハヒ', correctAnswers:['718'], displayAnswer:'7/18', points:7, format:'block' },
+          { section:'第3問', label:'フヘホ', correctAnswers:['1136'], displayAnswer:'11/36', points:8, format:'block' },
+          { section:'第4問', label:'マミ', correctAnswers:['14'], displayAnswer:'14', points:6, format:'block' },
+          { section:'第4問', label:'ムメモ', correctAnswers:['215'], displayAnswer:'215', points:6, format:'block' },
+          { section:'第4問', label:'ヤユ', correctAnswers:['35'], displayAnswer:'3/5', points:6, format:'block' },
+          { section:'第4問', label:'ヨラ', correctAnswers:['27'], displayAnswer:'2/7', points:7, format:'block' }
+        ]
+      });
+    } else if (type === 'math2bc') {
+      applyExamData({
+        subjectName: '共通テスト 数学Ⅱ・B・C（選択7大問）', isMathMode: true, expectedTotal: 100,
+        items: [
+          { section:'第1問', label:'アイ', correctAnswers:['12'], displayAnswer:'1/2', points:7, format:'block' },
+          { section:'第1問', label:'ウエオ', correctAnswers:['-34'], displayAnswer:'-3/4', points:8, format:'block' },
+          { section:'第2問', label:'カキ', correctAnswers:['25'], displayAnswer:'25', points:7, format:'block' },
+          { section:'第2問', label:'クケコ', correctAnswers:['108'], displayAnswer:'108', points:8, format:'block' },
+          { section:'第3問', label:'サシ', correctAnswers:['32'], displayAnswer:'3/2', points:11, format:'block' },
+          { section:'第3問', label:'スセソタ', correctAnswers:['1627'], displayAnswer:'16/27', points:11, format:'block' },
+          { section:'第4問(選択)', label:'チツ', correctAnswers:['21'], displayAnswer:'21', points:8, format:'block' },
+          { section:'第4問(選択)', label:'テト', correctAnswers:['35'], displayAnswer:'35', points:8, format:'block' },
+          { section:'第5問(選択)', label:'ナニ', correctAnswers:['14'], displayAnswer:'1/4', points:8, format:'block' },
+          { section:'第5問(選択)', label:'ヌネ', correctAnswers:['58'], displayAnswer:'5/8', points:8, format:'block' },
+          { section:'第6問(選択)', label:'ノハ', correctAnswers:['-4'], displayAnswer:'-4', points:8, format:'block' },
+          { section:'第6問(選択)', label:'ヒフ', correctAnswers:['23'], displayAnswer:'2/3', points:8, format:'block' },
+          { section:'第7問(選択)', label:'ヘホ', correctAnswers:['13'], displayAnswer:'13', points:8, format:'block' },
+          { section:'第7問(選択)', label:'マミ', correctAnswers:['49'], displayAnswer:'4/9', points:8, format:'block' }
+        ]
+      });
+      state.selectedSections = ['第1問','第2問','第3問','第4問(選択)','第5問(選択)','第6問(選択)'];
+    } else if (type === 'geo') {
+      const items = [], ans = ['2','4','1','3','2','3','1','4','2','1','4','3','2','1','3','4','2','1','3','4','1','2','3','4','2'];
+      for (let i = 0; i < 25; i++) items.push({ section:'第' + (Math.floor(i / 5) + 1) + '問', label:String(i + 1), correctAnswers:[ans[i]], displayAnswer:ans[i], points:4, format:'single' });
+      applyExamData({ subjectName:'地理総合・地理探究', isMathMode:false, expectedTotal:100, items:items });
+    } else {
+      const items = [], ans = ['3','1','4','2','5','1','3','2','4','6','2','4','1','3','5','1','2','4','3','2'];
+      for (let i = 0; i < 20; i++) items.push({ section:'第' + (Math.floor(i / 5) + 1) + '問', label:String(i + 1), correctAnswers:[ans[i]], displayAnswer:ans[i], points:5, format:'single' });
+      applyExamData({ subjectName:'物理・化学マーク', isMathMode:false, expectedTotal:100, items:items });
+    }
+    if (goStep2) { state.tab = 'grade'; state.step = 2; }
+    persist(); render();
+  }
+
+  function getAllSections() {
+    const arr = [];
+    (state.exam.items || []).forEach(function (it) { const s = it.section || '第1問'; if (arr.indexOf(s) === -1) arr.push(s); });
+    return arr;
+  }
+  function getActiveSections() {
+    const all = getAllSections();
+    if (!Array.isArray(state.selectedSections) || state.selectedSections.length === 0) return all;
+    const valid = all.filter(function (s) { return state.selectedSections.indexOf(s) >= 0; });
+    return valid.length > 0 ? valid : all;
+  }
+  function getActiveItems() {
+    const act = getActiveSections();
+    return (state.exam.items || []).filter(function (it) { return act.indexOf(it.section || '第1問') >= 0; });
+  }
+  function getScopeLabel() {
+    const all = getAllSections(), act = getActiveSections();
+    return (all.length === 0 || act.length === all.length) ? '全大問' : act.join('・');
+  }
+  function getAns(id) { if (!state.answers[id]) state.answers[id] = { value: '', ox: null }; return state.answers[id]; }
+  function evaluateItem(it) {
+    const a = state.answers[it.id] || { value: '', ox: null };
+    if (a.ox === 'o') return { answered: true, isCorrect: true, display: '○' };
+    if (a.ox === 'x') return { answered: true, isCorrect: false, display: '×' };
+    const raw = String(a.value || '').trim();
+    if (!raw) return { answered: false, isCorrect: false, display: '未回答' };
+    const nu = normalizeAns(raw);
+    const ok = (it.correctAnswers || []).some(function (ca) { return normalizeAns(ca) === nu; });
+    return { answered: true, isCorrect: ok, display: raw };
+  }
+  function computeSummary() {
+    const act = getActiveSections();
+    let earned = 0, maxPoints = 0, correctCount = 0, answeredCount = 0, totalItems = 0;
+    const secMap = new Map();
+    (state.exam.items || []).forEach(function (it) {
+      const ev = evaluateItem(it), pts = Number(it.points) || 0, sec = it.section || '第1問', isAct = act.indexOf(sec) >= 0;
+      if (!secMap.has(sec)) secMap.set(sec, { section: sec, earned: 0, max: 0, correct: 0, total: 0, active: isAct });
+      const s = secMap.get(sec); s.max += pts; s.total += 1;
+      if (ev.isCorrect) { s.earned += pts; s.correct += 1; }
+      if (isAct) {
+        totalItems += 1; maxPoints += pts;
+        if (ev.answered) answeredCount += 1;
+        if (ev.isCorrect) { earned += pts; correctCount += 1; }
+      }
+    });
+    const rate = maxPoints > 0 ? Math.round((earned / maxPoints) * 1000) / 10 : 0;
+    return { earned: earned, maxPoints: maxPoints, rate: rate, correctCount: correctCount, totalItems: totalItems, answeredCount: answeredCount, sections: Array.from(secMap.values()) };
+  }
+  function syncHistory() {
+    if (!state.exam.items || state.exam.items.length === 0) return;
+    const sum = computeSummary(), d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    const dateStr = d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    const rec = {
+      id: state.currentHistoryId || uid(), date: dateStr, source: state.lastSessionSource,
+      subjectName: state.exam.subjectName || '名称未設定', gradedScope: getScopeLabel(), selectedSections: getActiveSections().slice(),
+      earned: sum.earned, maxPoints: sum.maxPoints, rate: sum.rate, timer: state.lastTimerSnapshot,
+      exam: JSON.parse(JSON.stringify(state.exam)), answers: JSON.parse(JSON.stringify(state.answers)),
+      refThumbs: state.keyImages.map(function (im) { return im.procUrl || im.origUrl; }).filter(Boolean)
+    };
+    state.currentHistoryId = rec.id;
+    const idx = state.history.findIndex(function (h) { return h.id === rec.id; });
+    if (idx >= 0) state.history[idx] = rec; else state.history.unshift(rec);
+    persist();
+  }
+  function finalizeGrading() {
+    if (state.timer.running) pauseTimer();
+    const snap = snapshotTimer(); if (snap) state.lastTimerSnapshot = snap;
+    state.step = 4; state.resultSectionFilter = 'all';
+    syncHistory(); render(); window.scrollTo(0, 0);
+  }
+
+  // =========================================================================
+  // 8. Practice Mode Helpers
+  // =========================================================================
+  function getAllPracticeRows() {
+    const arr = [];
+    if (!state.practice.sheet) return arr;
+    state.practice.sheet.sections.forEach(function (sec) {
+      sec.items.forEach(function (it) { arr.push({ id: it.id, label: it.label, choices: it.choices, section: sec.name }); });
+    });
+    return arr;
+  }
+  function loadPracticeTemplate(tpl) {
+    const mathC = ['-','±','0','1','2','3','4','5','6','7','8','9','a','b','c','d'];
+    state.practice.templateId = tpl; state.practice.marks = {}; state.practice.flags = {}; state.practice.undoStack = []; state.practice.sectionFilter = 'all';
+    if (tpl === 'math1a') {
+      state.practice.sheet = {
+        title:'共通テスト 数学Ⅰ・A（70分）', isMath:true,
+        sections:[
+          { id:uid(), name:'第1問', items:['ア','イ','ウ','エ','オ','カ','キ','ク','ケ','コ'].map(function(l){return{id:uid(),label:l,choices:mathC.slice()};}) },
+          { id:uid(), name:'第2問', items:['サ','シ','ス','セ','ソ','タ','チ','ツ','テ'].map(function(l){return{id:uid(),label:l,choices:mathC.slice()};}) },
+          { id:uid(), name:'第3問', items:['ト','ナ','ニ','ヌ','ネ','ノ','ハ','ヒ','フ','ヘ','ホ'].map(function(l){return{id:uid(),label:l,choices:mathC.slice()};}) },
+          { id:uid(), name:'第4問', items:['マ','ミ','ム','メ','モ','ヤ','ユ','ヨ','ラ'].map(function(l){return{id:uid(),label:l,choices:mathC.slice()};}) }
+        ]
+      };
+      setTimerPreset(70); state.practice.showKeypadDock = true;
+    } else if (tpl === 'math2bc') {
+      state.practice.sheet = {
+        title:'共通テスト 数学Ⅱ・B・C（70分）', isMath:true,
+        sections:[
+          { id:uid(), name:'第1問', items:['ア','イ','ウ','エ','オ'].map(function(l){return{id:uid(),label:l,choices:mathC.slice()};}) },
+          { id:uid(), name:'第2問', items:['カ','キ','ク','ケ','コ'].map(function(l){return{id:uid(),label:l,choices:mathC.slice()};}) },
+          { id:uid(), name:'第3問', items:['サ','シ','ス','セ','ソ','タ'].map(function(l){return{id:uid(),label:l,choices:mathC.slice()};}) },
+          { id:uid(), name:'第4問(選択)', items:['チ','ツ','テ','ト'].map(function(l){return{id:uid(),label:l,choices:mathC.slice()};}) },
+          { id:uid(), name:'第5問(選択)', items:['ナ','ニ','ヌ','ネ'].map(function(l){return{id:uid(),label:l,choices:mathC.slice()};}) },
+          { id:uid(), name:'第6問(選択)', items:['ノ','ハ','ヒ','フ'].map(function(l){return{id:uid(),label:l,choices:mathC.slice()};}) },
+          { id:uid(), name:'第7問(選択)', items:['ヘ','ホ','マ','ミ'].map(function(l){return{id:uid(),label:l,choices:mathC.slice()};}) }
+        ]
+      };
+      setTimerPreset(70); state.practice.showKeypadDock = true;
+    } else if (tpl === 'geo') {
+      const secs = []; let n = 1;
+      for (let s = 1; s <= 5; s++) {
+        const items = []; for (let k = 0; k < 5; k++) items.push({ id:uid(), label:String(n++), choices:['1','2','3','4'] });
+        secs.push({ id:uid(), name:'第' + s + '問', items:items });
+      }
+      state.practice.sheet = { title:'地理・理科・情報（60分）', isMath:false, sections:secs };
+      setTimerPreset(60); state.practice.showKeypadDock = false;
+    } else {
+      const secs = []; let n = 1;
+      for (let s = 1; s <= 6; s++) {
+        const items = []; for (let k = 0; k < 5; k++) items.push({ id:uid(), label:String(n++), choices:['1','2','3','4','5'] });
+        secs.push({ id:uid(), name:'第' + s + '問', items:items });
+      }
+      state.practice.sheet = { title:'英語リーディング（80分）', isMath:false, sections:secs };
+      setTimerPreset(80); state.practice.showKeypadDock = false;
+    }
+    const rows = getAllPracticeRows(); state.practice.activeRowId = rows.length > 0 ? rows[0].id : null;
+    state.practice.step = 'sheet'; persist(); render();
+  }
+
+  // =========================================================================
+  // 9. Modals (AI Settings, Timer)
+  // =========================================================================
+  let currentModalType = null;
+  function isModalOpen(type) {
+    const bd = document.getElementById('modalBackdrop');
+    return bd && bd.classList.contains('open') && (!type || currentModalType === type);
+  }
+  function openModal(html, type) {
+    currentModalType = type || 'generic';
+    document.getElementById('modalCard').innerHTML = html;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+  function closeModal() {
+    currentModalType = null;
+    document.getElementById('modalBackdrop').classList.remove('open');
+  }
+
+  function openAiSettingsModal() {
+    const s = state.aiSettings;
+    const builtIn = [
+      { id: 'gemini-3-flash-preview', name: 'Gemini 3 Flash Preview (標準・Canvas組込対応)' },
+      { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro (最上位・要APIキー)' },
+      { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash (高速・Thinking対応)' },
+      { id: 'gemini-2.5-flash-preview-09-2025', name: 'Gemini 2.5 Flash Preview' }
+    ];
+    const extra = (s.detectedModels || []).filter(function (dm) { return !builtIn.some(function (b) { return b.id === dm; }); })
+      .map(function (dm) { return { id: dm, name: dm + ' (自動検出)' }; });
+    const allModels = builtIn.concat(extra);
+
+    openModal(
+      '<div class="modal-head"><span>最上位AIエンジン設定</span><button class="icon-btn" onclick="closeModal()">' + ico('x', 15) + '</button></div>' +
+      '<div class="modal-body">' +
+      '<div class="mb-3"><label class="field-lbl">AI精度プリセット</label>' +
+      '<div class="segment">' +
+      '<button class="seg-btn ' + (s.preset === 'ultra' ? 'active' : '') + '" onclick="setAiPreset(\'ultra\')">ウルトラ高精度</button>' +
+      '<button class="seg-btn ' + (s.preset === 'balanced' ? 'active' : '') + '" onclick="setAiPreset(\'balanced\')">バランス高精度</button>' +
+      '<button class="seg-btn ' + (s.preset === 'fast' ? 'active' : '') + '" onclick="setAiPreset(\'fast\')">最高速</button>' +
+      '</div><div class="text-xs subtle mt-2">' + esc(getPresetMeta(s.preset).label) + '</div></div>' +
+
+      '<div class="mb-3"><label class="field-lbl">Gemini APIキー（Canvas環境では空欄のまま利用可能）</label>' +
+      '<div class="flex" style="flex-wrap:nowrap;"><input id="aiKeyInput" type="password" class="input input-sm" value="' + esc(state.apiKey) + '" placeholder="AIza...">' +
+      '<button class="btn btn-secondary btn-sm" onclick="fetchAvailableModels()">モデル自動取得</button></div></div>' +
+
+      '<div class="mb-3"><label class="field-lbl">使用モデル（Gemini）</label>' +
+      '<select id="aiModelSelect" class="select input-sm">' +
+      allModels.map(function (m) { return '<option value="' + esc(m.id) + '" ' + (s.model === m.id ? 'selected' : '') + '>' + esc(m.name) + '</option>'; }).join('') +
+      '</select></div>' +
+
+      '<div class="mb-3"><label class="field-lbl">カスタムモデルID直接指定（任意・優先使用）</label>' +
+      '<input id="aiCustomModelInput" class="input input-sm" value="' + esc(s.customModel || '') + '" placeholder="例: gemini-2.5-pro / 最新モデルID"></div>' +
+
+      '<div class="flex mb-3"><button class="btn btn-secondary btn-sm" onclick="testAiConnection()">' + ico('sparkles', 13) + ' 接続テスト</button><span id="aiTestResult" class="text-xs muted"></span></div>' +
+
+      '<div style="border-top:1px solid var(--border); padding-top:12px;" class="mb-3">' +
+      '<label class="flex text-sm mb-2"><input type="checkbox" ' + (s.autoFallback ? 'checked' : '') + ' onchange="state.aiSettings.autoFallback=this.checked; persist();"> スマート自動フォールバック（404/403/429時に次点モデルへ自動切替）</label>' +
+      '<label class="flex text-sm mb-2"><input type="checkbox" ' + (s.twoPassVerify ? 'checked' : '') + ' onchange="state.aiSettings.twoPassVerify=this.checked; persist();"> 2パス自己検算モードを有効にする</label>' +
+      '<label class="flex text-sm"><input type="checkbox" ' + (s.defaultEnhance ? 'checked' : '') + ' onchange="state.aiSettings.defaultEnhance=this.checked; persist();"> 画像アップロード時に高精細補正を自動適用</label>' +
+      '</div>' +
+
+      '<details class="minimal-acc" style="margin-bottom:0;"><summary><span>OpenAI互換API設定（任意）</span>' + ico('chevronDown', 13) + '</summary>' +
+      '<div class="acc-body">' +
+      '<div class="mb-2"><label class="field-lbl">プロバイダ</label><select id="aiProviderSelect" class="select input-sm"><option value="gemini" ' + (s.provider !== 'openai' ? 'selected' : '') + '>Gemini API (標準)</option><option value="openai" ' + (s.provider === 'openai' ? 'selected' : '') + '>OpenAI互換API</option></select></div>' +
+      '<div class="mb-2"><label class="field-lbl">エンドポイントURL</label><input id="oaiUrlInput" class="input input-sm" value="' + esc(s.openaiBaseUrl || 'https://api.openai.com/v1') + '"></div>' +
+      '<div class="mb-2"><label class="field-lbl">APIキー</label><input id="oaiKeyInput" type="password" class="input input-sm" value="' + esc(s.openaiApiKey || '') + '" placeholder="sk-..."></div>' +
+      '<div><label class="field-lbl">モデル名</label><input id="oaiModelInput" class="input input-sm" value="' + esc(s.openaiModel || 'gpt-4o') + '"></div>' +
+      '</div></details>' +
+      '</div>' +
+      '<div class="modal-foot"><button class="btn btn-primary btn-sm" onclick="saveAiSettings()">保存</button></div>',
+      'aiSettings'
+    );
+  }
+  window.setAiPreset = function (preset) {
+    state.aiSettings.preset = preset;
+    const meta = getPresetMeta(preset);
+    state.aiSettings.model = meta.defaultModel;
+    state.aiSettings.twoPassVerify = meta.twoPass;
+    persist(); openAiSettingsModal();
+  };
+  window.fetchAvailableModels = async function () {
+    const k = document.getElementById('aiKeyInput');
+    if (k) state.apiKey = k.value.trim();
+    const out = document.getElementById('aiTestResult');
+    if (!state.apiKey) {
+      if (out) { out.style.color = 'var(--emerald-text)'; out.textContent = '標準の組み込みAI（Gemini 3 Flash）を使用中です'; }
+      return;
+    }
+    if (out) { out.style.color = 'var(--accent-text)'; out.textContent = 'モデル一覧を取得中…'; }
+    try {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(state.apiKey || ''));
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const j = await res.json();
+      const list = (j.models || [])
+        .filter(function (m) { return Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.indexOf('generateContent') >= 0 && /gemini/i.test(m.name); })
+        .map(function (m) { return String(m.name).replace(/^models\//, ''); })
+        .sort(function (a, b) { return (/pro/i.test(b) ? 1 : 0) - (/pro/i.test(a) ? 1 : 0); });
+      state.aiSettings.detectedModels = list.slice(0, 20);
+      persist(); openAiSettingsModal();
+      showToast(list.length + '件のGeminiモデルを検出しました', 'ok');
+    } catch (e) {
+      if (out) { out.style.color = 'var(--rose-text)'; out.textContent = '取得失敗（APIキーを確認）'; }
+    }
+  };
+  window.saveAiSettings = function () {
+    const k = document.getElementById('aiKeyInput'), m = document.getElementById('aiModelSelect'), cm = document.getElementById('aiCustomModelInput');
+    const pv = document.getElementById('aiProviderSelect'), ou = document.getElementById('oaiUrlInput'), ok = document.getElementById('oaiKeyInput'), om = document.getElementById('oaiModelInput');
+    if (k) state.apiKey = k.value.trim();
+    if (m) state.aiSettings.model = m.value;
+    if (cm) state.aiSettings.customModel = cm.value.trim();
+    if (pv) state.aiSettings.provider = pv.value;
+    if (ou) state.aiSettings.openaiBaseUrl = ou.value.trim() || 'https://api.openai.com/v1';
+    if (ok) state.aiSettings.openaiApiKey = ok.value.trim();
+    if (om) state.aiSettings.openaiModel = om.value.trim() || 'gpt-4o';
+    persist(); closeModal(); showToast('AI設定を保存しました', 'ok'); render();
+  };
+  window.testAiConnection = async function () {
+    const k = document.getElementById('aiKeyInput'), m = document.getElementById('aiModelSelect'), cm = document.getElementById('aiCustomModelInput');
+    const pv = document.getElementById('aiProviderSelect'), ou = document.getElementById('oaiUrlInput'), ok = document.getElementById('oaiKeyInput'), om = document.getElementById('oaiModelInput');
+    if (k) state.apiKey = k.value.trim();
+    if (m) state.aiSettings.model = m.value;
+    if (cm) state.aiSettings.customModel = cm.value.trim();
+    if (pv) state.aiSettings.provider = pv.value;
+    if (ou) state.aiSettings.openaiBaseUrl = ou.value.trim() || 'https://api.openai.com/v1';
+    if (ok) state.aiSettings.openaiApiKey = ok.value.trim();
+    if (om) state.aiSettings.openaiModel = om.value.trim() || 'gpt-4o';
+    const out = document.getElementById('aiTestResult');
+    if (out) { out.style.color = 'var(--accent-text)'; out.textContent = 'テスト中…'; }
+    const t0 = Date.now();
+    try {
+      const res = await callGeminiStructured('Return {"ok":true}', [], { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' } }, required: ['ok'] });
+      const sec = ((Date.now() - t0) / 1000).toFixed(1);
+      if (out) { out.style.color = 'var(--emerald-text)'; out.textContent = '接続成功 (' + res.model + (res.fallbackUsed ? ' · FB' : '') + ' · ' + sec + 's)'; }
+    } catch (e) {
+      const diag = diagnoseError(e);
+      if (out) { out.style.color = 'var(--rose-text)'; out.textContent = diag.category; }
+    }
+  };
+
+  function openTimerModal() {
+    const t = state.timer;
+    const clock = t.mode === 'countdown'
+      ? (t.remainingSec >= 0 ? formatSec(t.remainingSec) : ('超過 +' + formatSec(-t.remainingSec)))
+      : formatSec(t.elapsedSec);
+    openModal(
+      '<div class="modal-head"><span>タイマー</span><button class="icon-btn" onclick="closeModal()">' + ico('x', 15) + '</button></div>' +
+      '<div class="modal-body">' +
+      '<div class="segment segment-2 mb-3">' +
+      '<button class="seg-btn ' + (t.mode === 'countdown' ? 'active' : '') + '" onclick="switchTimerMode(\'countdown\')">カウントダウン</button>' +
+      '<button class="seg-btn ' + (t.mode === 'stopwatch' ? 'active' : '') + '" onclick="switchTimerMode(\'stopwatch\')">ストップウォッチ</button>' +
+      '</div>' +
+      '<div style="text-align:center; padding:18px 0;"><div id="modalTimerClock" class="tabular" style="font-size:44px; font-weight:800; letter-spacing:0.02em; color:' + (t.mode === 'countdown' && t.remainingSec <= 300 ? 'var(--rose-text)' : 'var(--text)') + ';">' + clock + '</div></div>' +
+      '<div class="flex mb-3" style="justify-content:center;">' +
+      (t.running ? '<button class="btn btn-amber" onclick="pauseTimer()">' + ico('pause', 14) + ' 一時停止</button>' : '<button class="btn btn-primary" onclick="startTimer()">' + ico('play', 14) + ' スタート</button>') +
+      '<button class="btn btn-secondary" onclick="resetTimer()">' + ico('rotateCcw', 14) + ' リセット</button>' +
+      (t.mode === 'stopwatch' ? '<button class="btn btn-emerald" onclick="recordLap()">' + ico('flag', 14) + ' ラップ</button>' : '') +
+      '</div>' +
+      (t.mode === 'countdown'
+        ? '<div class="flex">' + [30,60,70,80,90].map(function (m) {
+            return '<button class="btn btn-sm ' + (t.presetMin === m ? 'btn-primary' : 'btn-secondary') + '" onclick="setTimerPreset(' + m + ')">' + m + '分</button>';
+          }).join('') + '<input type="number" class="input input-sm tabular" style="width:68px;" value="' + t.presetMin + '" onchange="setTimerPreset(this.value)"><span class="text-xs muted">分</span></div>' +
+          '<div class="flex-between mt-3" style="padding-top:12px; border-top:1px solid var(--border);"><span class="text-xs muted">10分・5分・終了時のビープ音</span><button class="btn btn-sm btn-secondary" onclick="toggleTimerSound()">' + (t.soundOn ? ico('volume', 13) + ' ON' : ico('volumeX', 13) + ' OFF') + '</button></div>'
+        : '<div class="mt-2"><div class="text-xs muted mb-2">大問ラップ (' + t.laps.length + ')</div>' +
+          (t.laps.length === 0 ? '<div class="text-xs subtle">ラップボタンで大問ごとの所要時間を記録できます。</div>' :
+            t.laps.map(function (l) { return '<div class="flex-between text-xs tabular" style="padding:6px 0; border-bottom:1px solid var(--border);"><span>' + esc(l.label) + '</span><span><strong>' + formatSec(l.lapSec) + '</strong> <span class="subtle">/ ' + formatSec(l.totalSec) + '</span></span></div>'; }).join('')) + '</div>') +
+      '</div>',
+      'timer'
+    );
+  }
+
+  // =========================================================================
+  // 10. UI Components
+  // =========================================================================
+  function buildDiagPanel(diag, isPractice) {
+    if (!diag) return '';
+    return (
+      '<div class="alert alert-err mt-3">' + ico('alert', 16) +
+      '<div style="flex:1;"><div class="font-bold">' + esc(diag.category) + '</div>' +
+      '<div class="text-xs mt-2" style="opacity:0.9;">' + esc(diag.hint) + '</div>' +
+      '<div class="flex mt-2">' +
+      '<button class="btn btn-rose btn-xs" onclick="' + (isPractice ? 'runPracticeSheetAI()' : 'runAnswerKeyAI(false)') + '">' + ico('refresh', 12) + ' 再試行</button>' +
+      '<button class="btn btn-secondary btn-xs" onclick="openAiSettingsModal()">AI設定</button>' +
+      (!isPractice ? '<button class="btn btn-secondary btn-xs" onclick="runAnswerKeyAI(true)">左右2分割で再試行</button>' : '') +
+      '</div></div></div>'
+    );
+  }
+
+  function buildStudioCards(list, targetName) {
+    if (!list || list.length === 0) return '';
+    return '<div class="studio-grid">' + list.map(function (im, i) {
+      return '<div class="studio-card">' +
+        '<div class="studio-thumb"><img src="' + (im.procUrl || im.origUrl) + '" alt="page"><span class="studio-tag tabular">P' + (i + 1) + ' · ' + (im.width || '-') + 'px</span></div>' +
+        '<div class="studio-body">' +
+        '<div class="flex" style="gap:5px;">' +
+        '<button class="btn btn-secondary btn-xs" onclick="openCropModal(\'' + targetName + '\',\'' + im.id + '\')">' + ico('crop', 12) + ' 切抜・回転</button>' +
+        '<button class="btn btn-xs ' + (im.enhance ? 'btn-emerald' : 'btn-secondary') + '" onclick="toggleImgEnhance(\'' + targetName + '\',\'' + im.id + '\')">' + ico('sparkles', 12) + ' ' + (im.enhance ? '補正ON' : '補正OFF') + '</button>' +
+        '<button class="btn btn-ghost btn-xs" onclick="removeStudioImg(\'' + targetName + '\',' + i + ')" title="削除">' + ico('trash', 12) + '</button>' +
+        '</div>' +
+        (targetName === 'key'
+          ? '<div class="mt-2"><select class="select input-sm" onchange="setImgSplit(\'' + im.id + '\',this.value)">' +
+            '<option value="none" ' + (im.split === 'none' ? 'selected' : '') + '>分割なし（標準）</option>' +
+            '<option value="lr" ' + (im.split === 'lr' ? 'selected' : '') + '>左右2分割（2段組み向け）</option>' +
+            '<option value="tb" ' + (im.split === 'tb' ? 'selected' : '') + '>上下2分割（縦長向け）</option>' +
+            '</select></div>' : '') +
+        '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  function buildSectionBar(ctx) {
+    const all = getAllSections(); if (all.length <= 1) return '';
+    const act = getActiveSections(), actItems = getActiveItems();
+    let actPts = 0; actItems.forEach(function (it) { actPts += (Number(it.points) || 0); });
+    const secPts = {}; state.exam.items.forEach(function (it) { secPts[it.section] = (secPts[it.section] || 0) + (Number(it.points) || 0); });
+    return (
+      '<div class="sec-bar">' +
+      '<div class="flex-between"><div class="flex"><span class="text-xs font-bold">' + ico('target', 13) + ' 採点対象</span>' +
+      '<span class="badge badge-accent tabular">' + act.length + '/' + all.length + '大問 · ' + actPts + '点</span></div>' +
+      '<div class="flex"><button class="btn btn-secondary btn-xs" onclick="selectAllSections()">全選択</button>' +
+      '<button class="btn btn-secondary btn-xs" onclick="selectAnsweredSections()">入力済みのみ</button></div></div>' +
+      '<div class="sec-chips">' + all.map(function (sec) {
+        const on = act.indexOf(sec) >= 0;
+        return '<div class="sec-chip' + (on ? ' on' : '') + '">' +
+          '<button type="button" onclick="toggleSection(\'' + esc(sec) + '\')">' + esc(sec) + ' <span class="tabular" style="opacity:0.7;">' + (secPts[sec] || 0) + '</span></button>' +
+          '<button type="button" class="sec-solo" onclick="soloSection(\'' + esc(sec) + '\')">のみ</button></div>';
+      }).join('') + '</div></div>'
+    );
+  }
+
+  function buildRefViewer() {
+    const urls = state.keyImages.map(function (im) { return im.procUrl || im.origUrl; }).filter(Boolean);
+    if (!state.refOpen || urls.length === 0) return '';
+    const idx = Math.min(state.refIndex, urls.length - 1);
+    return (
+      '<div class="ref-viewer">' +
+      '<div class="flex-between"><span class="text-xs font-bold tabular">' + ico('image', 13) + ' 元画像 (' + (idx + 1) + '/' + urls.length + ')</span>' +
+      '<div class="flex" style="gap:4px;">' +
+      (urls.length > 1 ? '<button class="icon-btn" style="width:26px;height:26px;" onclick="changeRefPage(-1)">' + ico('chevronLeft', 13) + '</button><button class="icon-btn" style="width:26px;height:26px;" onclick="changeRefPage(1)">' + ico('chevronRight', 13) + '</button>' : '') +
+      '<button class="icon-btn" style="width:26px;height:26px;" onclick="changeRefZoom(-30)">' + ico('minus', 12) + '</button>' +
+      '<span class="text-xs tabular muted">' + state.refZoom + '%</span>' +
+      '<button class="icon-btn" style="width:26px;height:26px;" onclick="changeRefZoom(30)">' + ico('plus', 12) + '</button>' +
+      '<button class="icon-btn" style="width:26px;height:26px;" onclick="toggleRefViewer()">' + ico('x', 13) + '</button>' +
+      '</div></div><div class="ref-img-wrap"><img src="' + urls[idx] + '" style="width:' + state.refZoom + '%;" alt="正解表"></div></div>'
+    );
+  }
+
+  // =========================================================================
+  // 11. Step & Tab Renderers
+  // =========================================================================
+  function renderStep1() {
+    return (
+      '<div class="card">' +
+      '<div class="card-head"><h2 class="card-title">' + ico('camera', 16) + ' 正解・配点表を読み込む</h2>' +
+      '<div class="flex">' +
+      '<select class="select input-sm" style="width:auto;" onchange="state.aiSettings.subjectMode=this.value; persist();">' +
+      '<option value="standard" ' + (state.aiSettings.subjectMode === 'standard' ? 'selected' : '') + '>標準マーク</option>' +
+      '<option value="math" ' + (state.aiSettings.subjectMode === 'math' ? 'selected' : '') + '>数学（完答ブロック）</option>' +
+      '<option value="scisoc" ' + (state.aiSettings.subjectMode === 'scisoc' ? 'selected' : '') + '>理科・社会・情報</option>' +
+      '<option value="eng" ' + (state.aiSettings.subjectMode === 'eng' ? 'selected' : '') + '>英語</option>' +
+      '</select>' +
+      '<select class="select input-sm tabular" style="width:auto;" onchange="state.aiSettings.expectedTotal=Number(this.value); persist();">' +
+      '<option value="100" ' + (state.aiSettings.expectedTotal === 100 ? 'selected' : '') + '>100点満点</option>' +
+      '<option value="200" ' + (state.aiSettings.expectedTotal === 200 ? 'selected' : '') + '>200点満点</option>' +
+      '<option value="50" ' + (state.aiSettings.expectedTotal === 50 ? 'selected' : '') + '>50点満点</option>' +
+      '<option value="0" ' + (state.aiSettings.expectedTotal === 0 ? 'selected' : '') + '>満点自動</option>' +
+      '</select></div></div>' +
+
+      '<div class="dropzone">' +
+      '<input id="keyFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="handleStudioFiles(\'key\', this.files)">' +
+      '<button class="btn btn-primary" onclick="document.getElementById(\'keyFileInput\').click()">' + ico('camera', 15) + ' 写真を撮影 / 選択</button>' +
+      '<div class="text-xs subtle mt-2">複数ページ対応 · 2400px高精細維持 · ' + esc(getPresetMeta(state.aiSettings.preset).label) + '</div>' +
+      '</div>' +
+
+      buildStudioCards(state.keyImages, 'key') +
+
+      (state.keyImages.length > 0
+        ? '<button class="btn btn-emerald btn-block mt-3" ' + (state.aiBusy ? 'disabled' : '') + ' onclick="runAnswerKeyAI(false)">' +
+          ico('sparkles', 15) + (state.aiBusy ? ' 解析中…' : ' 最上位AIで正解・配点表を抽出（' + state.keyImages.length + '枚）') + '</button>'
+        : '') +
+
+      (state.aiBusy
+        ? '<div class="ai-progress"><div class="flex-between"><div class="text-sm font-bold">' + esc(state.aiStage) + '</div>' + (state.aiActiveModel ? '<span class="badge badge-accent">' + esc(state.aiActiveModel) + '</span>' : '') + '</div><div class="ai-pills">' +
+          ['1. 画像高精細化', '2. 最上位AI解析', '3. 自己検算', '4. 完了'].map(function (lbl, idx) {
+            const st = state.aiStageIdx > idx + 1 ? 'done' : (state.aiStageIdx === idx + 1 ? 'active' : '');
+            return '<span class="ai-pill ' + st + '">' + lbl + '</span>';
+          }).join('') + '</div></div>'
+        : '') +
+      buildDiagPanel(state.aiDiag, false) +
+      '</div>' +
+
+      '<div class="card">' +
+      '<div class="card-head"><h2 class="card-title">クイックサンプル</h2><span class="text-xs subtle">オフライン即動作</span></div>' +
+      '<div class="grid-2">' +
+      '<button class="tpl-card" onclick="loadSample(\'math1a\', true)"><div><div class="tpl-title">共通テスト 数学Ⅰ・A</div><div class="tpl-sub">4大問 · 100点 · 完答ブロック</div></div>' + ico('chevronRight', 15) + '</button>' +
+      '<button class="tpl-card" onclick="loadSample(\'math2bc\', true)"><div><div class="tpl-title">共通テスト 数学Ⅱ・B・C</div><div class="tpl-sub">選択7大問 · 100点</div></div>' + ico('chevronRight', 15) + '</button>' +
+      '<button class="tpl-card" onclick="loadSample(\'geo\', true)"><div><div class="tpl-title">地理総合・地理探究</div><div class="tpl-sub">5大問 · 25問 · 100点</div></div>' + ico('chevronRight', 15) + '</button>' +
+      '<button class="tpl-card" onclick="loadSample(\'sci\', true)"><div><div class="tpl-title">物理・化学マーク</div><div class="tpl-sub">4大問 · 20問 · 100点</div></div>' + ico('chevronRight', 15) + '</button>' +
+      '</div></div>' +
+
+      '<details class="minimal-acc"><summary><span>' + ico('fileText', 14) + ' テキスト一括取込・手動作成</span>' + ico('chevronDown', 14) + '</summary>' +
+      '<div class="acc-body">' +
+      '<div class="text-xs muted mb-2">「番号 正解 配点」をスペース・タブ・カンマ区切りで貼り付けて取り込めます（JSON対応）。</div>' +
+      '<textarea class="textarea" placeholder="第1問\n1 3 4点\n2 1 4点" onchange="state.bulkText=this.value;">' + esc(state.bulkText) + '</textarea>' +
+      '<div class="flex mt-2">' +
+      '<button class="btn btn-primary btn-sm" onclick="parseBulkText()">テキストから生成</button>' +
+      '<button class="btn btn-secondary btn-sm" onclick="startManualExam()">' + ico('edit', 13) + ' 空の表から手動作成</button>' +
+      '</div></div></details>'
+    );
+  }
+
+  function renderStep2() {
+    const actItems = getActiveItems();
+    let totalPts = 0, zeroPts = 0, lowConf = 0; const secSub = {};
+    actItems.forEach(function (it) {
+      const p = Number(it.points) || 0; totalPts += p;
+      if (p <= 0) zeroPts++;
+      if (it.confidence === 'low' || it.confidence === 'medium') lowConf++;
+      secSub[it.section] = (secSub[it.section] || 0) + p;
+    });
+    const diff = totalPts - (Number(state.exam.expectedTotal) || 100);
+    const rows = state.step2LowOnly ? state.exam.items.filter(function (it) { return it.confidence !== 'high'; }) : state.exam.items;
+
+    const mainCol =
+      '<div>' +
+      (state.pass2Report ? '<div class="alert alert-ai flex-between"><div class="flex">' + ico('sparkles', 15) + '<span>' + esc(state.pass2Report.summary) + '</span></div>' + (state.aiUsedModel ? '<span class="badge badge-accent tabular">' + esc(state.aiUsedModel) + (state.aiFallbackUsed ? ' (FB)' : '') + (state.aiElapsedMs ? ' · ' + (state.aiElapsedMs / 1000).toFixed(1) + 's' : '') + '</span>' : '') + '</div>' : '') +
+      '<div class="alert ' + (diff === 0 && zeroPts === 0 ? 'alert-ok' : 'alert-warn') + '">' + ico(diff === 0 && zeroPts === 0 ? 'check' : 'alert', 15) +
+      '<div class="tabular">' + (diff === 0 && zeroPts === 0 ? '検算一致：選択中合計 ' + totalPts + '点 = 想定 ' + state.exam.expectedTotal + '点' : '検算アラート：合計 ' + totalPts + '点（想定 ' + state.exam.expectedTotal + '点との差 ' + (diff > 0 ? '+' : '') + diff + '点）' + (zeroPts > 0 ? ' · 配点0が' + zeroPts + '問' : '')) +
+      (lowConf > 0 ? ' · 要確認 ' + lowConf + '件' : '') + '</div></div>' +
+      buildSectionBar('verify') +
+
+      '<div class="card"><div class="grid-3">' +
+      '<div><label class="field-lbl">科目名</label><input class="input input-sm" value="' + esc(state.exam.subjectName) + '" onchange="state.exam.subjectName=this.value; persist();"></div>' +
+      '<div><label class="field-lbl">想定満点</label><input type="number" class="input input-sm tabular" value="' + state.exam.expectedTotal + '" onchange="state.exam.expectedTotal=Number(this.value)||100; persist(); render();"></div>' +
+      '<div class="flex" style="align-items:flex-end;">' +
+      (state.keyImages.some(function (im) { return im.procUrl || im.origUrl; }) ? '<button class="btn btn-secondary btn-sm btn-block" onclick="toggleRefViewer()">' + ico('image', 13) + ' ' + (state.refOpen ? '元画像を閉じる' : '元画像と照合') + '</button>' : '') +
+      '</div></div><div class="flex mt-3">' +
+      Object.keys(secSub).map(function (s) { return '<span class="badge tabular">' + esc(s) + ' ' + secSub[s] + '点</span>'; }).join('') +
+      '</div></div>' +
+
+      '<div class="card"><div class="card-head"><h2 class="card-title">正解・配点一覧 <span class="badge tabular">' + state.exam.items.length + '問</span></h2><div class="flex">' +
+      (lowConf > 0 ? '<button class="btn btn-xs ' + (state.step2LowOnly ? 'btn-amber' : 'btn-secondary') + '" onclick="state.step2LowOnly=!state.step2LowOnly; render();">要確認のみ (' + lowConf + ')</button>' : '') +
+      '<button class="btn btn-secondary btn-xs" onclick="addExamRow()">' + ico('plus', 12) + ' 行追加</button></div></div>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th>済</th><th>確信</th><th>大問</th><th>番号</th><th>正解</th><th>配点</th><th></th></tr></thead><tbody>' +
+      rows.map(function (it, idx) {
+        const cCls = it.confidence === 'low' ? 'badge-rose' : (it.confidence === 'medium' ? 'badge-amber' : 'badge-emerald');
+        const cTxt = it.confidence === 'low' ? '低' : (it.confidence === 'medium' ? '中' : '高');
+        return '<tr class="' + (idx > 0 && idx % 5 === 0 ? 'group-sep ' : '') + (it.confidence === 'low' ? 'row-low' : '') + '">' +
+          '<td><input type="checkbox" ' + (it.verified ? 'checked' : '') + ' onchange="updateExamRow(\'' + it.id + '\',\'verified\',this.checked)"></td>' +
+          '<td><span class="badge ' + cCls + '">' + cTxt + '</span></td>' +
+          '<td><input class="input input-sm" style="min-width:74px;" value="' + esc(it.section) + '" onchange="updateExamRow(\'' + it.id + '\',\'section\',this.value)"></td>' +
+          '<td><input class="input input-sm" style="width:62px;" value="' + esc(it.label) + '" onchange="updateExamRow(\'' + it.id + '\',\'label\',this.value)"></td>' +
+          '<td><input class="input input-sm tabular" style="width:74px;" value="' + esc((it.correctAnswers || []).join(',')) + '" onchange="updateExamRow(\'' + it.id + '\',\'ans\',this.value)"></td>' +
+          '<td><input type="number" class="input input-sm tabular" style="width:58px;" value="' + it.points + '" onchange="updateExamRow(\'' + it.id + '\',\'points\',this.value)"></td>' +
+          '<td><button class="btn btn-ghost btn-xs" onclick="deleteExamRow(\'' + it.id + '\')">' + ico('trash', 13) + '</button></td></tr>';
+      }).join('') +
+      '</tbody></table></div></div>' +
+      '<div class="bottom-bar"><div class="bottom-bar-inner">' +
+      '<button class="btn btn-secondary" onclick="goStep(1)">' + ico('chevronLeft', 14) + ' 戻る</button>' +
+      '<button class="btn btn-primary" onclick="goStep(3)">解答入力へ ' + ico('chevronRight', 14) + '</button>' +
+      '</div></div></div>';
+
+    return '<div class="split-pane' + (state.refOpen ? ' with-ref' : '') + '">' + buildRefViewer() + mainCol + '</div>';
+  }
+
+  function renderStep3() {
+    const items = getActiveItems();
+    if (items.length === 0) return '<div class="alert alert-warn">採点対象の問題がありません。</div>';
+    if (state.currentIndex >= items.length) state.currentIndex = 0;
+    const cur = items[state.currentIndex], sum = computeSummary(), scope = getScopeLabel();
+    const pct = Math.round((sum.answeredCount / items.length) * 100);
+    const minimap =
+      '<div class="card"><div class="text-xs muted font-bold mb-2">5問区切りミニマップ</div><div class="minimap tabular">' +
+      items.map(function (it, idx) {
+        const ev = evaluateItem(it);
+        return '<button class="mm-cell' + (ev.answered ? ' answered' : '') + (idx === state.currentIndex ? ' current' : '') + '" onclick="jumpToIdx(' + idx + ')">' +
+          '<span style="font-size:10px; opacity:0.65;">' + esc(it.label) + '</span>' +
+          '<span style="font-size:12px; font-weight:700;">' + (ev.answered ? esc(ev.display.slice(0, 4)) : '·') + '</span></button>';
+      }).join('') + '</div></div>';
+
+    let body = '';
+    if (state.inputMode === 'standard') {
+      const a = getAns(cur.id), keys = state.keypadAlpha ? ['a','b','c','d','e','f'] : ['1','2','3','4','5','6','7','8','9','0'];
+      body = '<div class="input-grid"><div class="card"><div class="flex-between mb-3"><div class="flex"><span class="badge badge-accent">' + esc(cur.section) + '</span><strong style="font-size:16px;">問 ' + esc(cur.label) + '</strong></div>' +
+        '<div class="flex"><button class="btn btn-secondary btn-xs" onclick="gradeSingleSec(\'' + esc(cur.section) + '\')">' + esc(cur.section) + 'だけ採点</button>' +
+        '<button class="btn btn-secondary btn-xs" onclick="state.keypadAlpha=!state.keypadAlpha; render();">' + (state.keypadAlpha ? '0-9' : 'a-f') + '</button>' +
+        '<button class="btn btn-xs ' + (state.multiInputMode ? 'btn-primary' : 'btn-secondary') + '" onclick="state.multiInputMode=!state.multiInputMode; render();">複数選択</button></div></div>' +
+        '<div class="display-box"><span class="text-xs subtle">INPUT</span><span class="display-val tabular">' + esc(a.value || '—') + '</span></div>' +
+        '<div class="' + (state.keypadAlpha ? 'keypad-6' : 'keypad-5') + ' tabular">' + keys.map(function (k) { return '<button class="key-btn" onclick="pressStdKey(\'' + k + '\')">' + k + '</button>'; }).join('') + '</div>' +
+        (state.multiInputMode ? '<button class="btn btn-primary btn-block mt-3" onclick="nextIdx()">確定して次へ</button>' : '') +
+        '<div class="flex-between mt-3"><button class="btn btn-secondary btn-sm" ' + (state.currentIndex === 0 ? 'disabled' : '') + ' onclick="jumpToIdx(' + (state.currentIndex - 1) + ')">' + ico('chevronLeft', 13) + ' 前へ</button><button class="btn btn-ghost btn-sm" onclick="clearCurAns()">無回答</button><button class="btn btn-secondary btn-sm" ' + (state.currentIndex === items.length - 1 ? 'disabled' : '') + ' onclick="jumpToIdx(' + (state.currentIndex + 1) + ')">次へ ' + ico('chevronRight', 13) + '</button></div>' +
+        '</div>' + minimap + '</div>';
+    } else if (state.inputMode === 'math_ox') {
+      const sub = '<div class="segment segment-2 mb-3"><button class="seg-btn ' + (state.mathOxSub === 'focus' ? 'active' : '') + '" onclick="state.mathOxSub=\'focus\'; persist(); render();">1問フォーカス</button><button class="seg-btn ' + (state.mathOxSub === 'bulk' ? 'active' : '') + '" onclick="state.mathOxSub=\'bulk\'; persist(); render();">一括減点（全問○→×のみタップ）</button></div>';
+      body = sub + (state.mathOxSub === 'bulk'
+        ? '<div class="card"><div class="flex-between mb-3"><span class="font-bold text-sm">一括減点ビュー</span><button class="btn btn-emerald btn-sm" onclick="setAllOX()">' + ico('check', 13) + ' 選択中を全問○にする</button></div><div class="bulk-grid">' +
+          items.map(function (it) {
+            const ox = state.answers[it.id] ? state.answers[it.id].ox : null;
+            return '<button class="bulk-card ' + (ox === 'o' ? 'is-o' : ox === 'x' ? 'is-x' : '') + '" onclick="toggleBulkOX(\'' + it.id + '\')"><div class="flex-between text-xs"><span class="subtle">' + esc(it.label) + '</span><strong>' + (ox === 'o' ? '○' : ox === 'x' ? '×' : '−') + '</strong></div><div class="tabular" style="font-size:17px; font-weight:800; margin-top:4px;">' + esc(it.displayAnswer) + '</div></button>';
+          }).join('') + '</div></div>'
+        : '<div class="input-grid"><div class="card"><div class="flex-between"><span class="badge badge-accent">' + esc(cur.section) + '</span><button class="btn btn-secondary btn-xs" onclick="gradeSingleSec(\'' + esc(cur.section) + '\')">' + esc(cur.section) + 'だけ採点</button></div>' +
+          '<div class="ox-box"><div class="text-xs subtle mb-2">[' + esc(cur.label) + '] 正解 · ' + cur.points + '点</div><div class="ox-ans tabular">' + esc(cur.displayAnswer) + '</div></div>' +
+          '<div class="ox-btns"><button class="ox-big is-x" onclick="pressOX(\'x\')">' + ico('x', 18) + ' 不正解</button><button class="ox-big is-o" onclick="pressOX(\'o\')">' + ico('check', 18) + ' 正解</button></div></div>' + minimap + '</div>');
+    } else {
+      const a = getAns(cur.id);
+      body = '<div class="input-grid"><div class="card"><div class="flex-between mb-3"><div class="flex"><span class="badge badge-accent">' + esc(cur.section) + '</span><strong style="font-size:16px;">[' + esc(cur.label) + ']</strong></div><button class="btn btn-secondary btn-xs" onclick="gradeSingleSec(\'' + esc(cur.section) + '\')">' + esc(cur.section) + 'だけ採点</button></div>' +
+        '<div class="display-box"><span class="text-xs subtle">MARK</span><span class="display-val tabular">' + esc(a.value || '—') + '</span></div>' +
+        '<div class="keypad-4 tabular">' + ['7','8','9','-','4','5','6','±','1','2','3','0','a','b','c','d'].map(function (k) { return '<button class="key-btn" onclick="pressTenkey(\'' + k + '\')">' + k + '</button>'; }).join('') + '</div>' +
+        '<div class="grid-3 mt-3"><button class="btn btn-secondary btn-sm" onclick="pressTenkey(\'BS\')">1文字消去</button><button class="btn btn-ghost btn-sm" onclick="clearCurAns()">無回答</button><button class="btn btn-primary btn-sm" onclick="nextIdx()">次へ ' + ico('chevronRight', 13) + '</button></div></div>' + minimap + '</div>';
+    }
+
+    return (
+      buildSectionBar('input') +
+      '<div class="card" style="padding:14px;"><div class="segment">' +
+      '<button class="seg-btn ' + (state.inputMode === 'standard' ? 'active' : '') + '" onclick="state.inputMode=\'standard\'; persist(); render();">通常マーク</button>' +
+      '<button class="seg-btn ' + (state.inputMode === 'math_ox' ? 'active' : '') + '" onclick="state.inputMode=\'math_ox\'; persist(); render();">数学 爆速○×</button>' +
+      '<button class="seg-btn ' + (state.inputMode === 'math_tenkey' ? 'active' : '') + '" onclick="state.inputMode=\'math_tenkey\'; persist(); render();">数学 テンキー</button>' +
+      '</div><div class="flex-between mt-3 text-xs muted tabular"><span>進捗（' + esc(scope) + '） <strong>' + sum.answeredCount + ' / ' + items.length + '</strong></span><span>' + pct + '%</span></div>' +
+      '<div class="prog-bg mt-2"><div class="prog-fill" style="width:' + pct + '%;"></div></div></div>' +
+      body +
+      '<div class="bottom-bar"><div class="bottom-bar-inner"><div class="tabular"><div class="font-bold text-sm">' + sum.answeredCount + ' / ' + items.length + '問入力済 <span class="muted">(' + sum.maxPoints + '点満点)</span></div><div class="text-xs subtle">対象: ' + esc(scope) + '</div></div>' +
+      '<button class="btn ' + (sum.answeredCount === items.length ? 'btn-emerald' : 'btn-primary') + '" onclick="handleGradeClick()">採点する ' + ico('chevronRight', 14) + '</button></div></div>'
+    );
+  }
+
+  function renderStep4() {
+    const sum = computeSummary(), allSecs = getAllSections(), actSecs = getActiveSections();
+    const remSecs = allSecs.filter(function (s) { return actSecs.indexOf(s) === -1; });
+    const scope = getScopeLabel(), r = 32, circ = 2 * Math.PI * r, offset = circ * (1 - Math.min(100, Math.max(0, sum.rate)) / 100);
+    const rateCol = sum.rate >= 80 ? 'var(--emerald)' : sum.rate >= 60 ? 'var(--amber)' : 'var(--rose)';
+    const filtered = getActiveItems().map(function (it) { return { it: it, ev: evaluateItem(it) }; }).filter(function (x) {
+      if (state.resultSectionFilter !== 'all' && x.it.section !== state.resultSectionFilter) return false;
+      if (state.resultWrongOnly && x.ev.isCorrect) return false;
+      return true;
+    });
+
+    const mainCol =
+      '<div>' + buildSectionBar('result') +
+      '<div class="hero"><div class="flex-between"><div><span class="badge badge-accent mb-2">' + esc(scope) + '</span><h2 style="margin:0; font-size:18px; font-weight:800;">' + esc(state.exam.subjectName) + '</h2></div>' +
+      (state.keyImages.some(function (im) { return im.procUrl || im.origUrl; }) ? '<button class="btn btn-secondary btn-sm" onclick="toggleRefViewer()">' + ico('image', 13) + ' ' + (state.refOpen ? '元画像を閉じる' : '元画像と照合') + '</button>' : '') + '</div>' +
+      '<div class="hero-grid tabular">' +
+      '<div class="hero-stat"><div class="text-xs subtle">TOTAL SCORE</div><div style="font-size:36px; font-weight:800; line-height:1.15; margin-top:4px;">' + sum.earned + '<span class="muted" style="font-size:15px; font-weight:600;"> / ' + sum.maxPoints + '</span></div></div>' +
+      '<div class="hero-stat" style="flex-direction:row; align-items:center; justify-content:flex-start; gap:14px;"><div style="position:relative; width:74px; height:74px; flex-shrink:0;"><svg width="74" height="74" viewBox="0 0 76 76" style="transform:rotate(-90deg);"><circle cx="38" cy="38" r="' + r + '" fill="none" stroke="var(--surface-3)" stroke-width="5"/><circle cx="38" cy="38" r="' + r + '" fill="none" stroke="' + rateCol + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + circ + '" stroke-dashoffset="' + offset + '"/></svg><div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800;">' + sum.rate.toFixed(0) + '%</div></div><div><div class="text-xs subtle">ACCURACY</div><div style="font-size:24px; font-weight:800;">' + sum.rate.toFixed(1) + '%</div></div></div>' +
+      '<div class="hero-stat"><div class="text-xs subtle">CORRECT</div><div style="font-size:30px; font-weight:800; line-height:1.2; margin-top:4px;">' + sum.correctCount + '<span class="muted" style="font-size:15px; font-weight:600;"> / ' + sum.totalItems + '問</span></div></div>' +
+      '</div></div>' +
+
+      (remSecs.length > 0 ? '<div class="alert alert-warn flex-between"><div><strong>部分採点中（' + esc(scope) + '）</strong><div class="text-xs">未選択: ' + esc(remSecs.join('・')) + '</div></div><button class="btn btn-primary btn-sm" onclick="proceedRemaining()">残りの大問を入力・採点 ' + ico('chevronRight', 13) + '</button></div>' : '') +
+      (state.lastTimerSnapshot ? '<div class="card"><div class="flex-between"><span class="card-title">' + ico('clock', 15) + ' 所要時間</span><strong class="tabular">' + formatSec(state.lastTimerSnapshot.elapsedSec) + '</strong></div>' + (state.lastTimerSnapshot.laps.length > 0 ? '<div class="flex mt-2">' + state.lastTimerSnapshot.laps.map(function (l) { return '<span class="badge tabular">' + esc(l.label) + ' ' + formatSec(l.lapSec) + '</span>'; }).join('') + '</div>' : '') + '</div>' : '') +
+
+      '<div class="card"><div class="card-head"><h2 class="card-title">大問別スコア</h2>' + (state.resultSectionFilter !== 'all' ? '<button class="btn btn-secondary btn-xs" onclick="state.resultSectionFilter=\'all\'; render();">すべて表示</button>' : '') + '</div>' +
+      '<div class="sec-result-grid tabular">' + sum.sections.map(function (s) {
+        const p = s.max > 0 ? Math.round((s.earned / s.max) * 1000) / 10 : 0, col = p >= 80 ? 'emerald' : p >= 60 ? 'amber' : 'rose';
+        if (!s.active) return '<div class="sec-res-card inactive"><div class="flex-between"><div><div class="font-bold text-sm">' + esc(s.section) + '</div><div class="text-xs subtle">対象外 · ' + s.max + '点</div></div><button class="btn btn-secondary btn-xs" onclick="toggleSection(\'' + esc(s.section) + '\')">' + ico('plus', 11) + ' 含める</button></div></div>';
+        return '<button class="sec-res-card ' + (state.resultSectionFilter === s.section ? 'selected' : '') + '" onclick="state.resultSectionFilter=(state.resultSectionFilter===\'' + esc(s.section) + '\'?\'all\':\'' + esc(s.section) + '\'); render();">' +
+          '<div class="flex-between"><div><div class="font-bold text-sm">' + esc(s.section) + '</div><div class="text-xs subtle">' + s.earned + ' / ' + s.max + '点 (' + s.correct + '/' + s.total + ')</div></div><div class="rate-' + col + '" style="font-size:20px; font-weight:800;">' + p.toFixed(1) + '%</div></div>' +
+          '<div class="prog-bg mt-2"><div class="prog-fill prog-' + col + '" style="width:' + p + '%;"></div></div></button>';
+      }).join('') + '</div></div>' +
+
+      '<div class="card"><div class="card-head"><h2 class="card-title">正誤一覧（5問区切り）</h2><button class="btn btn-xs ' + (state.resultWrongOnly ? 'btn-rose' : 'btn-secondary') + '" onclick="state.resultWrongOnly=!state.resultWrongOnly; render();">' + (state.resultWrongOnly ? '不正解のみ表示中' : '不正解のみ絞り込み') + '</button></div>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th>問題</th><th>自分</th><th>正解</th><th>判定</th><th>修正</th></tr></thead><tbody>' +
+      filtered.map(function (x, i) {
+        return '<tr class="' + (i > 0 && i % 5 === 0 ? 'group-sep' : '') + '"><td><span class="text-xs subtle">' + esc(x.it.section) + '</span> <strong>' + esc(x.it.label) + '</strong></td>' +
+          '<td class="font-bold tabular">' + esc(x.ev.display) + '</td><td class="tabular">' + esc(x.it.displayAnswer) + '</td>' +
+          '<td class="tabular"><strong class="' + (x.ev.isCorrect ? 'rate-emerald' : 'rate-rose') + '">' + (x.ev.isCorrect ? '○ +' + x.it.points : '× 0') + '</strong></td>' +
+          '<td><div class="flex" style="gap:4px;"><button class="btn btn-secondary btn-xs" onclick="openMarkEditModal(\'' + x.it.id + '\')">' + ico('edit', 11) + ' マーク</button><button class="btn btn-secondary btn-xs" onclick="openCorrectEditModal(\'' + x.it.id + '\')">' + ico('sliders', 11) + ' 正解</button></div></td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<div class="flex mt-4">' +
+      '<button class="btn btn-secondary btn-sm" onclick="copyMistakes()">' + ico('copy', 13) + ' 間違い一覧コピー</button>' +
+      '<button class="btn btn-secondary btn-sm" onclick="downloadCSV()">' + ico('download', 13) + ' CSV出力</button>' +
+      '<button class="btn btn-primary btn-sm" onclick="retryExam()">' + ico('refresh', 13) + ' 同じ正解表で解き直す</button>' +
+      '</div></div></div>';
+
+    return '<div class="split-pane' + (state.refOpen ? ' with-ref' : '') + '">' + buildRefViewer() + mainCol + '</div>';
+  }
+
+  function renderPracticeTab() {
+    if (state.practice.step === 'setup' || !state.practice.sheet) {
+      return (
+        '<div class="card"><div class="card-head"><h2 class="card-title">' + ico('camera', 16) + ' 白紙マークシートをAIで再現</h2></div>' +
+        '<div class="dropzone"><input id="pracFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="handleStudioFiles(\'practice\', this.files)">' +
+        '<button class="btn btn-primary" onclick="document.getElementById(\'pracFileInput\').click()">' + ico('camera', 15) + ' 白紙シートを撮影 / 選択</button>' +
+        '<div class="text-xs subtle mt-2">大問・解答欄・選択肢を自動解析してデジタルマークシートを生成します</div></div>' +
+        buildStudioCards(state.practice.images, 'practice') +
+        (state.practice.images.length > 0 ? '<button class="btn btn-emerald btn-block mt-3" ' + (state.practice.aiBusy ? 'disabled' : '') + ' onclick="runPracticeSheetAI()">' + ico('sparkles', 15) + (state.practice.aiBusy ? ' ' + esc(state.practice.aiStage) : ' AIで記入シートを生成') + '</button>' : '') +
+        buildDiagPanel(state.practice.aiDiag, true) + '</div>' +
+
+        '<div class="card"><div class="card-head"><h2 class="card-title">定番テンプレート</h2><span class="text-xs subtle">タイマー自動セット</span></div><div class="grid-2">' +
+        '<button class="tpl-card" onclick="loadPracticeTemplate(\'math1a\')"><div><div class="tpl-title">数学Ⅰ・A（70分）</div><div class="tpl-sub">第1〜4問 · ア〜ラ · 連続キー対応</div></div>' + ico('chevronRight', 15) + '</button>' +
+        '<button class="tpl-card" onclick="loadPracticeTemplate(\'math2bc\')"><div><div class="tpl-title">数学Ⅱ・B・C（70分）</div><div class="tpl-sub">第1〜7問 · 選択問題対応</div></div>' + ico('chevronRight', 15) + '</button>' +
+        '<button class="tpl-card" onclick="loadPracticeTemplate(\'geo\')"><div><div class="tpl-title">地理・理科・情報（60分）</div><div class="tpl-sub">第1〜5問 · 25問</div></div>' + ico('chevronRight', 15) + '</button>' +
+        '<button class="tpl-card" onclick="loadPracticeTemplate(\'eng\')"><div><div class="tpl-title">英語リーディング（80分）</div><div class="tpl-sub">第1〜6問 · 30問</div></div>' + ico('chevronRight', 15) + '</button>' +
+        '</div></div>' +
+
+        '<details class="minimal-acc"><summary><span>' + ico('sliders', 14) + ' カスタムシートを作成</span>' + ico('chevronDown', 14) + '</summary>' +
+        '<div class="acc-body"><div class="grid-3">' +
+        '<div><label class="field-lbl">大問数</label><input type="number" class="input input-sm tabular" value="' + state.practice.customSections + '" onchange="state.practice.customSections=this.value;"></div>' +
+        '<div><label class="field-lbl">各大問の問数</label><input type="number" class="input input-sm tabular" value="' + state.practice.customPerSec + '" onchange="state.practice.customPerSec=this.value;"></div>' +
+        '<div><label class="field-lbl">選択肢</label><select class="select input-sm" onchange="state.practice.customChoices=this.value;"><option value="1-4">1〜4</option><option value="1-5">1〜5</option><option value="0-9">0〜9</option><option value="math">数学 (-,±,0〜9)</option></select></div></div>' +
+        '<button class="btn btn-primary btn-sm mt-3" onclick="createCustomPractice()">作成して演習開始</button></div></details>'
+      );
+    }
+    const sh = state.practice.sheet, allRows = getAllPracticeRows();
+    const ansCnt = allRows.filter(function (r) { return (state.practice.marks[r.id] || []).length > 0; }).length;
+    const visSecs = state.practice.sectionFilter === 'all' ? sh.sections : sh.sections.filter(function (s) { return s.name === state.practice.sectionFilter; });
+    const activeRow = allRows.find(function (r) { return r.id === state.practice.activeRowId; }) || allRows[0];
+
+    return (
+      '<div class="flex mb-3"><button class="btn btn-secondary btn-sm" onclick="state.practice.step=\'setup\'; persist(); render();">' + ico('chevronLeft', 13) + ' シート変更</button>' +
+      '<button class="btn btn-secondary btn-sm" onclick="undoPractice()">' + ico('undo', 13) + ' 1手戻す</button>' +
+      '<button class="btn btn-sm ' + (state.practice.multiMode ? 'btn-primary' : 'btn-secondary') + '" onclick="state.practice.multiMode=!state.practice.multiMode; persist(); render();">複数マーク</button>' +
+      '<button class="btn btn-sm ' + (state.practice.showKeypadDock ? 'btn-primary' : 'btn-secondary') + '" onclick="state.practice.showKeypadDock=!state.practice.showKeypadDock; persist(); render();">' + ico('keyboard', 13) + ' 連続キー</button></div>' +
+      (sh.sections.length > 1 ? '<div class="flex mb-3"><button class="btn btn-xs ' + (state.practice.sectionFilter === 'all' ? 'btn-primary' : 'btn-secondary') + '" onclick="state.practice.sectionFilter=\'all\'; persist(); render();">全大問</button>' + sh.sections.map(function (s) { return '<button class="btn btn-xs ' + (state.practice.sectionFilter === s.name ? 'btn-primary' : 'btn-secondary') + '" onclick="state.practice.sectionFilter=\'' + esc(s.name) + '\'; persist(); render();">' + esc(s.name) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="ms-paper"><div class="ms-header"><div><div class="font-bold text-sm">' + esc(sh.title) + '</div><div class="text-xs subtle">タップでマーク／再タップで消去</div></div><span class="badge badge-accent tabular">' + ansCnt + ' / ' + allRows.length + '</span></div>' +
+      visSecs.map(function (sec) {
+        return '<div class="ms-sec-title">' + esc(sec.name) + '</div>' + sec.items.map(function (it, idx) {
+          const vals = state.practice.marks[it.id] || [], flg = !!state.practice.flags[it.id];
+          return '<div class="ms-row' + (state.practice.activeRowId === it.id ? ' active-row' : '') + (idx > 0 && idx % 5 === 0 ? ' sep' : '') + '" onclick="state.practice.activeRowId=\'' + it.id + '\';">' +
+            '<div class="ms-lbl">' + esc(it.label) + '</div><div class="ms-bubbles tabular">' + it.choices.map(function (c) {
+              return '<button type="button" class="ms-bubble' + (vals.indexOf(c) >= 0 ? ' filled' : '') + '" onclick="event.stopPropagation(); togglePracticeMark(\'' + it.id + '\',\'' + esc(c) + '\',false)">' + esc(c) + '</button>';
+            }).join('') + '</div><button type="button" class="ms-flag' + (flg ? ' on' : '') + '" onclick="event.stopPropagation(); togglePracFlag(\'' + it.id + '\')" title="見直しフラグ">' + ico('flag', 13) + '</button></div>';
+        }).join('');
+      }).join('') + '</div>' +
+      (state.practice.showKeypadDock && activeRow ? '<div class="keypad-dock"><div class="flex-between"><span class="text-xs font-bold">' + ico('keyboard', 13) + ' ' + esc(activeRow.section) + ' [' + esc(activeRow.label) + ']</span><button class="btn btn-ghost btn-xs" onclick="state.practice.showKeypadDock=false; persist(); render();">' + ico('x', 13) + '</button></div><div class="dock-keys tabular">' + activeRow.choices.map(function (c) { return '<button class="dock-key" onclick="togglePracticeMark(\'' + activeRow.id + '\',\'' + esc(c) + '\',true)">' + esc(c) + '</button>'; }).join('') + '</div></div>' : '') +
+      '<div class="bottom-bar"><div class="bottom-bar-inner"><span class="text-sm font-bold tabular">記入済 ' + ansCnt + ' / ' + allRows.length + '</span><button class="btn btn-emerald" onclick="proceedPracticeToGrade()">演習を終了して採点へ ' + ico('chevronRight', 14) + '</button></div></div>'
+    );
+  }
+
+  function renderHistoryTab() {
+    return (
+      '<div class="card"><div class="card-head"><h2 class="card-title">採点履歴 <span class="badge tabular">' + state.history.length + '</span></h2>' +
+      '<div class="flex"><button class="btn btn-secondary btn-xs" onclick="exportHistoryJSON()">' + ico('download', 12) + ' バックアップ</button>' +
+      '<input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" onchange="importHistoryJSON(this.files[0])">' +
+      '<button class="btn btn-secondary btn-xs" onclick="document.getElementById(\'importJsonInput\').click()">' + ico('upload', 12) + ' 復元</button></div></div>' +
+      (state.history.length === 0 ? '<div class="text-sm subtle" style="padding:28px 0; text-align:center;">まだ採点履歴がありません。</div>' :
+        state.history.map(function (h) {
+          const col = h.rate >= 80 ? 'emerald' : h.rate >= 60 ? 'amber' : 'rose';
+          return '<div class="card" style="background:var(--surface-2); margin-bottom:10px; padding:14px;"><div class="flex-between"><div><div class="flex" style="gap:6px;"><span class="badge badge-accent">' + (h.source === 'practice' ? '演習' : '採点') + '</span><span class="badge">' + esc(h.gradedScope || '全大問') + '</span><span class="text-xs subtle tabular">' + esc(h.date) + '</span>' + (h.timer ? '<span class="text-xs subtle tabular">' + ico('clock', 11) + ' ' + formatSec(h.timer.elapsedSec) + '</span>' : '') + '</div><div class="font-bold mt-2">' + esc(h.subjectName) + '</div></div>' +
+            '<div class="tabular" style="text-align:right;"><div class="rate-' + col + '" style="font-size:22px; font-weight:800;">' + h.earned + '<span class="subtle" style="font-size:13px;"> / ' + h.maxPoints + '</span></div><div class="text-xs subtle">' + h.rate.toFixed(1) + '%</div></div></div>' +
+            '<div class="flex mt-3"><button class="btn btn-primary btn-xs" onclick="openHistoryItem(\'' + h.id + '\')">詳細・修正</button><button class="btn btn-ghost btn-xs" onclick="deleteHistoryItem(\'' + h.id + '\')">' + ico('trash', 12) + ' 削除</button></div></div>';
+        }).join('')) + '</div>'
+    );
+  }
+
+  function render() {
+    applyTheme();
+    ['grade', 'practice', 'history'].forEach(function (t) {
+      const el = document.getElementById('tab-' + t);
+      if (el) el.classList.toggle('active', state.tab === t);
+    });
+    const main = document.getElementById('appMain'); if (!main) return;
+    if (state.tab === 'grade') {
+      const hasExam = state.exam.items && state.exam.items.length > 0;
+      const stepper = '<div class="stepper">' + [{n:1,t:'読込'},{n:2,t:'確認'},{n:3,t:'入力'},{n:4,t:'結果'}].map(function (s) {
+        return '<button class="step-item' + (state.step === s.n ? ' active' : (state.step > s.n && hasExam ? ' done' : '')) + '" ' + (s.n > 1 && !hasExam ? 'disabled' : '') + ' onclick="goStep(' + s.n + ')">' +
+          '<span class="step-num tabular">' + (state.step > s.n && hasExam ? ico('check', 11) : s.n) + '</span><span class="step-lbl">' + s.t + '</span></button>';
+      }).join('') + '</div>';
+      main.innerHTML = stepper + (state.step === 1 ? renderStep1() : state.step === 2 ? renderStep2() : state.step === 3 ? renderStep3() : renderStep4());
+    } else if (state.tab === 'practice') {
+      main.innerHTML = renderPracticeTab();
+    } else {
+      main.innerHTML = renderHistoryTab();
+    }
+    updateTimerHeader();
+  }
+
+  // =========================================================================
+  // 12. Global Event Handlers
+  // =========================================================================
+  window.toggleTheme = function () { state.theme = state.theme === 'dark' ? 'light' : 'dark'; persist(); applyTheme(); };
+  window.switchTab = function (t) { state.tab = t; persist(); render(); window.scrollTo(0, 0); };
+  window.goStep = function (n) { state.step = n; persist(); render(); window.scrollTo(0, 0); };
+  window.openAiSettingsModal = openAiSettingsModal;
+  window.openTimerModal = openTimerModal;
+  window.closeModal = closeModal;
+  window.startTimer = startTimer; window.pauseTimer = pauseTimer; window.resetTimer = resetTimer;
+  window.setTimerPreset = setTimerPreset; window.recordLap = recordLap;
+  window.switchTimerMode = function (m) { pauseTimer(); state.timer.mode = m; resetTimer(); openTimerModal(); };
+  window.toggleTimerSound = function () { state.timer.soundOn = !state.timer.soundOn; openTimerModal(); };
+
+  window.handleStudioFiles = async function (targetName, files) {
+    if (!files || files.length === 0) return;
+    const list = targetName === 'practice' ? state.practice.images : state.keyImages;
+    showToast('画像を最適化中…');
+    for (let i = 0; i < files.length; i++) {
+      try { list.push(await ingestFileToStudio(files[i], state.aiSettings.defaultEnhance)); }
+      catch (e) { showToast(e.message, 'err'); }
+    }
+    persist(); render();
+  };
+  window.openCropModal = openCropModal;
+  window.toggleImgEnhance = async function (targetName, imgId) {
+    const list = targetName === 'practice' ? state.practice.images : state.keyImages;
+    const im = list.find(function (x) { return x.id === imgId; });
+    if (!im || !im.origUrl) return;
+    im.enhance = !im.enhance;
+    const proc = await buildProcessedDataUrl(im.origUrl, im.enhance);
+    im.procUrl = proc.url; persist(); render();
+  };
+  window.setImgSplit = function (imgId, mode) { const im = state.keyImages.find(function (x) { return x.id === imgId; }); if (im) { im.split = mode; persist(); } };
+  window.removeStudioImg = function (targetName, idx) { (targetName === 'practice' ? state.practice.images : state.keyImages).splice(idx, 1); persist(); render(); };
+
+  window.runAnswerKeyAI = runAnswerKeyAI;
+  window.runPracticeSheetAI = runPracticeSheetAI;
+  window.parseBulkText = parseBulkText;
+  window.loadSample = loadSample;
+  window.startManualExam = function () {
+    applyExamData({ subjectName:'新規マークシート', isMathMode:false, expectedTotal:100, items:[{section:'第1問',label:'1',correctAnswers:['1'],displayAnswer:'1',points:5,format:'single'}] });
+    state.step = 2; persist(); render();
+  };
+
+  window.toggleRefViewer = function () { state.refOpen = !state.refOpen; render(); };
+  window.changeRefPage = function (d) { const len = state.keyImages.length; if (len <= 1) return; state.refIndex = (state.refIndex + d + len) % len; render(); };
+  window.changeRefZoom = function (d) { state.refZoom = Math.max(100, Math.min(350, state.refZoom + d)); render(); };
+
+  window.toggleSection = function (sec) {
+    const all = getAllSections(); let cur = getActiveSections().slice(); const idx = cur.indexOf(sec);
+    if (idx >= 0) { if (cur.length <= 1) { showToast('最低1つの大問を選択してください', 'warn'); return; } cur.splice(idx, 1); }
+    else { cur.push(sec); cur = all.filter(function (s) { return cur.indexOf(s) >= 0; }); }
+    state.selectedSections = cur; state.currentIndex = 0;
+    if (state.step === 4) syncHistory(); else persist();
+    render();
+  };
+  window.soloSection = function (sec) { state.selectedSections = [sec]; state.currentIndex = 0; if (state.step === 4) syncHistory(); else persist(); render(); };
+  window.selectAllSections = function () { state.selectedSections = getAllSections(); state.currentIndex = 0; if (state.step === 4) syncHistory(); else persist(); render(); };
+  window.selectAnsweredSections = function () {
+    const ansSecs = getAllSections().filter(function (sec) { return state.exam.items.some(function (it) { return it.section === sec && evaluateItem(it).answered; }); });
+    if (ansSecs.length === 0) { showToast('入力済みの大問がありません', 'warn'); return; }
+    state.selectedSections = ansSecs; state.currentIndex = 0; if (state.step === 4) syncHistory(); else persist(); render();
+  };
+
+  window.addExamRow = function () {
+    const last = state.exam.items[state.exam.items.length - 1];
+    state.exam.items.push({ id:uid(), section:last ? last.section : '第1問', label:String(state.exam.items.length + 1), correctAnswers:['1'], displayAnswer:'1', points:4, format:'single', confidence:'high', verified:false });
+    persist(); render();
+  };
+  window.deleteExamRow = function (id) { state.exam.items = state.exam.items.filter(function (x) { return x.id !== id; }); persist(); render(); };
+  window.updateExamRow = function (id, field, val) {
+    const it = state.exam.items.find(function (x) { return x.id === id; }); if (!it) return;
+    if (field === 'ans') {
+      const arr = String(val).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      it.correctAnswers = arr.length > 0 ? arr : ['']; it.displayAnswer = it.correctAnswers[0]; it.confidence = 'high';
+    } else if (field === 'points') { it.points = Number(val) || 0; }
+    else { it[field] = val; }
+    if (field === 'section') state.selectedSections = getAllSections();
+    persist(); render();
+  };
+
+  window.jumpToIdx = function (idx) { state.currentIndex = idx; persist(); render(); };
+  window.nextIdx = function () {
+    const items = getActiveItems();
+    if (state.currentIndex < items.length - 1) { state.currentIndex++; persist(); render(); }
+    else showToast('最後まで入力しました。「採点する」を押してください', 'ok');
+  };
+  window.pressStdKey = function (k) {
+    const it = getActiveItems()[state.currentIndex]; if (!it) return;
+    const a = getAns(it.id); a.ox = null;
+    if (state.multiInputMode) {
+      const parts = a.value ? a.value.split('・') : [], i = parts.indexOf(k);
+      if (i >= 0) parts.splice(i, 1); else parts.push(k);
+      a.value = parts.join('・'); persist(); render();
+    } else { a.value = k; window.nextIdx(); }
+  };
+  window.clearCurAns = function () { const it = getActiveItems()[state.currentIndex]; if (!it) return; state.answers[it.id] = { value:'', ox:null }; window.nextIdx(); };
+  window.pressOX = function (ox) { const it = getActiveItems()[state.currentIndex]; if (!it) return; getAns(it.id).ox = ox; window.nextIdx(); };
+  window.setAllOX = function () { getActiveItems().forEach(function (it) { getAns(it.id).ox = 'o'; }); persist(); render(); };
+  window.toggleBulkOX = function (id) { const a = getAns(id); a.ox = a.ox === 'o' ? 'x' : 'o'; persist(); render(); };
+  window.pressTenkey = function (k) {
+    const it = getActiveItems()[state.currentIndex]; if (!it) return;
+    const a = getAns(it.id); a.ox = null;
+    if (k === 'BS') { a.value = (a.value || '').slice(0, -1); persist(); render(); return; }
+    a.value = (a.value || '') + k;
+    const expLen = normalizeAns(it.correctAnswers[0] || '').length;
+    if (expLen > 0 && normalizeAns(a.value).length >= expLen) window.nextIdx(); else { persist(); render(); }
+  };
+  window.gradeSingleSec = function (sec) { state.selectedSections = [sec]; state.currentIndex = 0; finalizeGrading(); };
+  window.handleGradeClick = function () {
+    const items = getActiveItems(), unans = [];
+    items.forEach(function (it, idx) { if (!evaluateItem(it).answered) unans.push(idx); });
+    if (unans.length === 0) { finalizeGrading(); return; }
+    const first = items[unans[0]];
+    openModal('<div class="modal-head"><span>未入力の問題があります</span><button class="icon-btn" onclick="closeModal()">' + ico('x', 15) + '</button></div>' +
+      '<div class="modal-body"><p class="text-sm">未入力が <strong>' + unans.length + '問</strong> あります。そのまま採点しますか？</p></div>' +
+      '<div class="modal-foot"><button class="btn btn-secondary btn-sm" onclick="closeModal(); jumpToIdx(' + unans[0] + ');">未入力（' + esc(first.label) + '）へ</button><button class="btn btn-primary btn-sm" onclick="closeModal(); finalizeGrading();">そのまま採点</button></div>', 'confirm');
+  };
+  window.finalizeGrading = finalizeGrading;
+  window.proceedRemaining = function () {
+    const all = getAllSections(), act = getActiveSections(), rem = all.filter(function (s) { return act.indexOf(s) === -1; });
+    if (rem.length === 0) return;
+    state.selectedSections = rem; state.currentIndex = 0; state.step = 3; persist(); render(); window.scrollTo(0, 0);
+  };
+  window.openMarkEditModal = function (itemId) {
+    const it = state.exam.items.find(function (x) { return x.id === itemId; }); if (!it) return;
+    const a = getAns(itemId);
+    openModal('<div class="modal-head"><span>マーク修正 · ' + esc(it.section) + ' [' + esc(it.label) + ']</span><button class="icon-btn" onclick="closeModal()">' + ico('x', 15) + '</button></div>' +
+      '<div class="modal-body"><div class="text-xs subtle mb-2">正解: <strong>' + esc(it.displayAnswer) + '</strong></div><input id="editMarkInput" class="input tabular" value="' + esc(a.value || '') + '">' +
+      '<div class="flex mt-3"><button class="btn btn-emerald btn-sm" onclick="saveMarkEdit(\'' + itemId + '\',\'o\')">' + ico('check', 13) + ' 正解</button><button class="btn btn-rose btn-sm" onclick="saveMarkEdit(\'' + itemId + '\',\'x\')">' + ico('x', 13) + ' 不正解</button><button class="btn btn-secondary btn-sm" onclick="saveMarkEdit(\'' + itemId + '\',\'clear\')">未回答</button></div></div>' +
+      '<div class="modal-foot"><button class="btn btn-secondary btn-sm" onclick="closeModal()">閉じる</button><button class="btn btn-primary btn-sm" onclick="saveMarkEdit(\'' + itemId + '\',\'val\')">保存して再採点</button></div>', 'markEdit');
+  };
+  window.saveMarkEdit = function (itemId, mode) {
+    const a = getAns(itemId);
+    if (mode === 'o') a.ox = 'o'; else if (mode === 'x') a.ox = 'x'; else if (mode === 'clear') { a.ox = null; a.value = ''; }
+    else { a.ox = null; a.value = (document.getElementById('editMarkInput').value || '').trim(); }
+    closeModal(); syncHistory(); showToast('再採点しました', 'ok'); render();
+  };
+  window.openCorrectEditModal = function (itemId) {
+    const it = state.exam.items.find(function (x) { return x.id === itemId; }); if (!it) return;
+    openModal('<div class="modal-head"><span>正解・配点修正 · [' + esc(it.label) + ']</span><button class="icon-btn" onclick="closeModal()">' + ico('x', 15) + '</button></div>' +
+      '<div class="modal-body"><label class="field-lbl">正解</label><input id="editCorAns" class="input tabular mb-3" value="' + esc((it.correctAnswers || []).join(',')) + '"><label class="field-lbl">配点</label><input id="editCorPts" type="number" class="input tabular" value="' + it.points + '"></div>' +
+      '<div class="modal-foot"><button class="btn btn-secondary btn-sm" onclick="closeModal()">閉じる</button><button class="btn btn-primary btn-sm" onclick="saveCorrectEdit(\'' + itemId + '\')">保存して再採点</button></div>', 'corEdit');
+  };
+  window.saveCorrectEdit = function (itemId) {
+    const it = state.exam.items.find(function (x) { return x.id === itemId; }); if (!it) return;
+    const arr = (document.getElementById('editCorAns').value || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    it.correctAnswers = arr.length > 0 ? arr : ['']; it.displayAnswer = it.correctAnswers[0];
+    it.points = Number(document.getElementById('editCorPts').value) || 0; it.confidence = 'high';
+    closeModal(); syncHistory(); showToast('正解を修正し再採点しました', 'ok'); render();
+  };
+  window.copyMistakes = function () {
+    const sum = computeSummary(), wrongs = getActiveItems().map(function (it) { return { it:it, ev:evaluateItem(it) }; }).filter(function (x) { return !x.ev.isCorrect; });
+    const lines = ['【' + state.exam.subjectName + '（' + getScopeLabel() + '）】 ' + sum.earned + ' / ' + sum.maxPoints + '点 (' + sum.rate.toFixed(1) + '%)'];
+    wrongs.forEach(function (w) { lines.push('- ' + w.it.section + ' [' + w.it.label + '] 自分:' + w.ev.display + ' / 正解:' + w.it.displayAnswer); });
+    copyText(lines.join('\n'));
+  };
+  window.downloadCSV = function () {
+    const rows = [['大問','番号','自分','正解','判定','配点']];
+    getActiveItems().forEach(function (it) { const ev = evaluateItem(it); rows.push([it.section, it.label, ev.display, it.displayAnswer, ev.isCorrect ? '○' : '×', String(it.points)]); });
+    const csv = '\uFEFF' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8;' })); a.download = (state.exam.subjectName || 'result') + '.csv'; a.click();
+  };
+  window.retryExam = function () { state.answers = {}; state.currentIndex = 0; state.currentHistoryId = null; state.step = 3; persist(); render(); window.scrollTo(0, 0); };
+
+  // Practice handlers
+  window.loadPracticeTemplate = loadPracticeTemplate;
+  window.createCustomPractice = function () {
+    const sc = Math.max(1, Math.min(10, Number(state.practice.customSections) || 4));
+    const per = Math.max(1, Math.min(30, Number(state.practice.customPerSec) || 6));
+    let ch = ['1','2','3','4'];
+    if (state.practice.customChoices === '1-5') ch = ['1','2','3','4','5'];
+    else if (state.practice.customChoices === '0-9') ch = ['0','1','2','3','4','5','6','7','8','9'];
+    else if (state.practice.customChoices === 'math') ch = ['-','±','0','1','2','3','4','5','6','7','8','9'];
+    const secs = []; let n = 1;
+    for (let s = 1; s <= sc; s++) {
+      const items = []; for (let k = 0; k < per; k++) items.push({ id:uid(), label:String(n++), choices:ch.slice() });
+      secs.push({ id:uid(), name:'第' + s + '問', items:items });
+    }
+    state.practice.templateId = ''; state.practice.sheet = { title:'カスタムマークシート', isMath:state.practice.customChoices === 'math', sections:secs };
+    state.practice.marks = {}; state.practice.flags = {}; state.practice.undoStack = []; state.practice.sectionFilter = 'all';
+    const rows = getAllPracticeRows(); state.practice.activeRowId = rows.length > 0 ? rows[0].id : null;
+    state.practice.step = 'sheet'; persist(); render();
+  };
+  window.togglePracticeMark = function (rowId, choice, autoAdv) {
+    const prev = (state.practice.marks[rowId] || []).slice();
+    state.practice.undoStack.push({ rowId:rowId, prev:prev });
+    let next = prev.slice(); const idx = next.indexOf(choice);
+    if (state.practice.multiMode) { if (idx >= 0) next.splice(idx, 1); else next.push(choice); }
+    else { next = idx >= 0 ? [] : [choice]; }
+    state.practice.marks[rowId] = next; state.practice.activeRowId = rowId;
+    if (autoAdv && !state.practice.multiMode && next.length > 0) {
+      const all = getAllPracticeRows(), ci = all.findIndex(function (r) { return r.id === rowId; });
+      if (ci >= 0 && ci < all.length - 1) state.practice.activeRowId = all[ci + 1].id;
+    }
+    persist(); render();
+  };
+  window.undoPractice = function () {
+    const last = state.practice.undoStack.pop(); if (!last) return;
+    state.practice.marks[last.rowId] = last.prev; state.practice.activeRowId = last.rowId; persist(); render();
+  };
+  window.togglePracFlag = function (id) { state.practice.flags[id] = !state.practice.flags[id]; persist(); render(); };
+  window.proceedPracticeToGrade = function () {
+    if (state.timer.running) pauseTimer();
+    const snap = snapshotTimer(); if (snap) state.lastTimerSnapshot = snap;
+    state.lastSessionSource = 'practice';
+    if (state.exam.items.length === 0 && state.practice.templateId) {
+      if (['math1a','math2bc','geo'].indexOf(state.practice.templateId) >= 0) loadSample(state.practice.templateId, false);
+    }
+    if (state.exam.items.length > 0) {
+      const lblMap = {};
+      getAllPracticeRows().forEach(function (r) { const arr = state.practice.marks[r.id] || []; lblMap[r.label] = arr.join(arr.length > 1 ? '・' : ''); });
+      state.exam.items.forEach(function (it) {
+        const lbl = String(it.label || '').trim();
+        let val = Object.prototype.hasOwnProperty.call(lblMap, lbl) ? lblMap[lbl] : (/^[ァ-ヶー]{2,}$/.test(lbl) ? lbl.split('').map(function (c) { return lblMap[c] || ''; }).join('') : '');
+        state.answers[it.id] = { value:val, ox:null };
+      });
+      state.tab = 'grade'; state.step = 2; showToast('演習マークを引き継ぎました', 'ok');
+    } else {
+      state.tab = 'grade'; state.step = 1; showToast('正解・配点表を読み込むと自動照合します', 'ok');
+    }
+    persist(); render(); window.scrollTo(0, 0);
+  };
+
+  // History handlers
+  window.openHistoryItem = function (id) {
+    const rec = state.history.find(function (h) { return h.id === id; }); if (!rec) return;
+    state.exam = JSON.parse(JSON.stringify(rec.exam));
+    state.selectedSections = Array.isArray(rec.selectedSections) && rec.selectedSections.length > 0 ? rec.selectedSections.slice() : getAllSections();
+    state.answers = JSON.parse(JSON.stringify(rec.answers));
+    state.keyImages = Array.isArray(rec.refThumbs) ? rec.refThumbs.map(function (u) { return { id:uid(), origUrl:u, procUrl:u, enhance:false, split:'none' }; }) : [];
+    state.currentHistoryId = rec.id; state.lastSessionSource = rec.source || 'grade'; state.lastTimerSnapshot = rec.timer || null;
+    state.tab = 'grade'; state.step = 4; persist(); render(); window.scrollTo(0, 0);
+  };
+  window.deleteHistoryItem = function (id) { state.history = state.history.filter(function (h) { return h.id !== id; }); persist(); render(); };
+  window.exportHistoryJSON = function () {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state.history, null, 2)], { type:'application/json' })); a.download = 'markflow_history.json'; a.click();
+  };
+  window.importHistoryJSON = function (file) {
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = function (ev) {
+      try { const arr = JSON.parse(ev.target.result); if (Array.isArray(arr)) { state.history = arr; persist(); render(); showToast(arr.length + '件を復元しました', 'ok'); } }
+      catch (e) { showToast('JSON読込失敗', 'err'); }
+    };
+    r.readAsText(file);
+  };
+
+  // =========================================================================
+  // 13. Init
+  // =========================================================================
+  function hydrate(saved) {
+    if (!saved || typeof saved !== 'object') return;
+    if (saved.theme === 'light' || saved.theme === 'dark') state.theme = saved.theme;
+    if (saved.tab) state.tab = saved.tab;
+    if (saved.step) state.step = saved.step;
+    if (saved.apiKey) state.apiKey = saved.apiKey;
+    if (saved.aiSettings) Object.assign(state.aiSettings, saved.aiSettings);
+    if (saved.exam && Array.isArray(saved.exam.items)) state.exam = saved.exam;
+    if (Array.isArray(saved.selectedSections)) state.selectedSections = saved.selectedSections;
+    if (saved.answers) state.answers = saved.answers;
+    if (saved.inputMode) state.inputMode = saved.inputMode;
+    if (saved.mathOxSub) state.mathOxSub = saved.mathOxSub;
+    if (typeof saved.currentIndex === 'number') state.currentIndex = saved.currentIndex;
+    if (Array.isArray(saved.keyImages) && saved.keyImages.length > 0 && (saved.keyImages[0].procUrl || saved.keyImages[0].origUrl)) state.keyImages = saved.keyImages;
+    if (saved.pass2Report) state.pass2Report = saved.pass2Report;
+    if (saved.currentHistoryId) state.currentHistoryId = saved.currentHistoryId;
+    if (saved.lastSessionSource) state.lastSessionSource = saved.lastSessionSource;
+    if (saved.lastTimerSnapshot) state.lastTimerSnapshot = saved.lastTimerSnapshot;
+    if (saved.practice && typeof saved.practice === 'object') Object.assign(state.practice, saved.practice);
+    if (Array.isArray(saved.history)) state.history = saved.history;
+    if (state.step > 1 && (!state.exam.items || state.exam.items.length === 0)) state.step = 1;
+  }
+
+  hydrate(lsLoad());
+  render();
+  idbGet().then(function (idbData) { if (idbData) { hydrate(idbData); render(); } });
+})();
+</script>
+</body>
+</html>
