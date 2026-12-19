@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>地理演習 親機ダッシュボード v2</title>
+<title>地理演習 親機ダッシュボード v2.1</title>
 <style>
   :root {
     --bg: #f1f5f9;
@@ -431,6 +431,20 @@
   .c-warn { color: var(--warn); }
   .c-danger { color: var(--danger); }
   .c-accent { color: var(--accent); }
+
+  /* 除外生徒スタイル＆操作ボタン */
+  tr.row-excluded { opacity: 0.56; background: var(--surface-2); }
+  tr.row-excluded:hover { opacity: 0.85; }
+  .student-ops { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; }
+  .students-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px; padding: 10px 13px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border); font-size: 12px;
+  }
+  .btn-warn-soft {
+    background: var(--warn-soft); border-color: var(--warn-bd); color: var(--warn);
+  }
+  .btn-warn-soft:hover { filter: brightness(0.96); }
 </style>
 </head>
 <body>
@@ -439,7 +453,7 @@
   <div class="brand">
     <div class="brand-badge">GEO</div>
     <div>
-      <h1>地理演習 親機ダッシュボード v2</h1>
+      <h1>地理演習 親機ダッシュボード v2.1</h1>
       <div class="sub">全8分野292問 進捗可視化・誤答選択肢＆問題内容ビューア・AI質問ログ管理</div>
     </div>
   </div>
@@ -716,8 +730,15 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <div class="card-title">👥 生徒一覧・全体進捗比較</div>
-          <div class="card-desc">行をクリックするとその生徒に絞り込み、上の全体進捗ダッシュボードと下の指導メモへ反映します。</div>
+          <div class="card-title">👥 生徒一覧・全体進捗比較＆テストデータ除外・削除</div>
+          <div class="card-desc">行クリックで個別進捗を表示。テスト用IDは「🙈 除外」で全生徒集計から即座に外すか、「🗑️ 完全削除」でスプレッドシートから消去できます。</div>
+        </div>
+      </div>
+      <div class="students-toolbar">
+        <div id="studentsCountSummary" style="font-weight:700; color:var(--text-sub);">集計対象：0名 ／ 除外中：0名</div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span style="font-size:11px; color:var(--text-muted);">※「除外」はいつでも復活可／「完全削除」はGASのDBから消去</span>
+          <button class="btn btn-xs hidden" id="btnClearExclusions">👁️ 除外をすべて解除</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -731,6 +752,7 @@
               <th>AI質問数</th>
               <th>最終アクセス</th>
               <th>指導メモ要約</th>
+              <th>除外 / 削除</th>
             </tr>
           </thead>
           <tbody id="studentsTableBody"></tbody>
@@ -862,6 +884,23 @@
   </div>
 </div>
 
+<!-- 生徒データ完全削除確認モーダル -->
+<div class="modal-backdrop" id="deleteStudentModal" role="dialog" aria-modal="true" aria-labelledby="delStudentTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="delStudentTitle" style="font-size:16px; font-weight:800; color:var(--danger);">🗑️ 生徒データの完全削除</h2>
+      <button class="btn btn-sm" id="btnCloseDelStudent">閉じる</button>
+    </div>
+    <div id="delStudentBody" style="font-size:13px; line-height:1.65;"></div>
+    <div id="delStudentError" class="hidden" style="margin-top:12px; padding:10px 12px; border-radius:9px; background:var(--warn-soft); border:1px solid var(--warn-bd); color:var(--warn); font-size:12px; line-height:1.55;"></div>
+    <div class="modal-actions" style="justify-content:flex-end; gap:8px;">
+      <button class="btn btn-sm" id="btnCancelDelStudent">キャンセル</button>
+      <button class="btn btn-sm btn-warn-soft" id="btnExcludeInstead">🙈 集計から除外するだけにする</button>
+      <button class="btn btn-sm" id="btnConfirmDelStudent" style="background:var(--danger); border-color:var(--danger); color:#fff;">🗑️ DBから完全削除</button>
+    </div>
+  </div>
+</div>
+
 <!-- トースト通知 -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -876,6 +915,7 @@
   const STORAGE_PIN = 'geo_parent_admin_pin';
   const STORAGE_THEME = 'geo_parent_theme';
   const STORAGE_GOAL = 'geo_parent_target_score';
+  const STORAGE_EXCLUDED = 'geo_parent_excluded_students';
 
   const BANK_DB_NAME = 'geo_parent_question_bank_db_v1';
   const BANK_STORE_NAME = 'apps';
@@ -942,7 +982,9 @@
     clearConfirmTimer: null,
     bankClearArmed: false,
     bankClearTimer: null,
-    activePreviewIframe: null
+    activePreviewIframe: null,
+    excludedStudents: new Set(),
+    pendingDeleteSid: null
   };
 
   const $ = (id) => document.getElementById(id);
@@ -1035,6 +1077,15 @@
 
     const savedGoal = localStorage.getItem(STORAGE_GOAL) || '80';
     $('selTargetScore').value = savedGoal;
+
+    try {
+      const savedEx = JSON.parse(localStorage.getItem(STORAGE_EXCLUDED) || '[]');
+      if (Array.isArray(savedEx)) {
+        state.excludedStudents = new Set(savedEx.map((s) => String(s).trim()).filter(Boolean));
+      }
+    } catch (e) {
+      state.excludedStudents = new Set();
+    }
 
     const savedUrl = localStorage.getItem(STORAGE_URL) || '';
     const savedPin = localStorage.getItem(STORAGE_PIN) || '';
@@ -1155,8 +1206,28 @@
         closeChatDetailModal();
         closeBankModal();
         closeConfigModal();
+        closeDeleteStudentModal();
       }
     });
+
+    // 除外解除・完全削除モーダル
+    $('btnClearExclusions').addEventListener('click', () => {
+      state.excludedStudents.clear();
+      saveExcludedStudents();
+      populateStudentSelect();
+      renderAll();
+      showToast('すべての生徒の除外を解除しました');
+    });
+    $('btnCloseDelStudent').addEventListener('click', closeDeleteStudentModal);
+    $('btnCancelDelStudent').addEventListener('click', closeDeleteStudentModal);
+    $('deleteStudentModal').addEventListener('click', (e) => { if (e.target === $('deleteStudentModal')) closeDeleteStudentModal(); });
+    $('btnExcludeInstead').addEventListener('click', () => {
+      if (!state.pendingDeleteSid) return;
+      const sid = state.pendingDeleteSid;
+      closeDeleteStudentModal();
+      setStudentExcluded(sid, true);
+    });
+    $('btnConfirmDelStudent').addEventListener('click', executeDeleteStudent);
 
     // 図表プレビューiframeからの高さ通知
     window.addEventListener('message', (e) => {
@@ -1235,6 +1306,136 @@
     $('questionDetailModal').classList.remove('open');
   }
   function closeChatDetailModal() { $('chatDetailModal').classList.remove('open'); }
+  function closeDeleteStudentModal() {
+    state.pendingDeleteSid = null;
+    $('delStudentError').classList.add('hidden');
+    $('delStudentError').textContent = '';
+    $('deleteStudentModal').classList.remove('open');
+  }
+
+  function isExcludedStudent(sid) {
+    return state.excludedStudents.has(String(sid || '').trim());
+  }
+
+  function saveExcludedStudents() {
+    try {
+      localStorage.setItem(STORAGE_EXCLUDED, JSON.stringify(Array.from(state.excludedStudents)));
+    } catch (e) {}
+  }
+
+  function setStudentExcluded(sid, excluded) {
+    const id = String(sid || '').trim();
+    if (!id) return;
+    if (excluded) state.excludedStudents.add(id);
+    else state.excludedStudents.delete(id);
+    saveExcludedStudents();
+    if (excluded && state.selectedStudent === id) {
+      state.selectedStudent = '__ALL__';
+    }
+    populateStudentSelect();
+    renderAll();
+    showToast(excluded
+      ? `「${getStudentLabel(id)}」を全生徒集計から除外しました（いつでも戻せます）`
+      : `「${getStudentLabel(id)}」を全生徒集計に戻しました`);
+  }
+
+  function openDeleteStudentModal(sid) {
+    const id = String(sid || '').trim();
+    if (!id) return;
+    state.pendingDeleteSid = id;
+    const ansCnt = state.raw.answers.filter((a) => a.studentId === id).length;
+    const chatCnt = state.raw.chats.filter((c) => c.studentId === id).length;
+    const label = getStudentLabel(id);
+
+    $('delStudentBody').innerHTML = `
+      <div style="padding:11px 13px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:12px;">
+        <div style="font-weight:800; font-size:14px;">${escapeHtml(label)}</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">生徒ID：<code>${escapeHtml(id)}</code></div>
+        <div style="font-size:12px; margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="pill pill-accent">回答履歴：${ansCnt}件</span>
+          <span class="pill pill-warn">AI質問ログ：${chatCnt}件</span>
+        </div>
+      </div>
+      <p style="color:var(--text-sub);">
+        スプレッドシート（<code>Answers</code> / <code>ChatLogs</code> / <code>Students</code>）からこの生徒のデータを<strong>完全に削除</strong>します。この操作は元に戻せません。
+      </p>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">
+        ※ データを残したまま「全生徒まとめ」から隠したいだけの場合は、<strong>「🙈 集計から除外するだけにする」</strong>を選んでください。
+      </p>
+    `;
+    $('delStudentError').classList.add('hidden');
+    $('delStudentError').textContent = '';
+    $('btnConfirmDelStudent').disabled = false;
+    $('btnConfirmDelStudent').textContent = '🗑️ DBから完全削除';
+    $('deleteStudentModal').classList.add('open');
+  }
+
+  async function executeDeleteStudent() {
+    const sid = state.pendingDeleteSid;
+    if (!sid) return;
+    const label = getStudentLabel(sid);
+
+    const removeLocal = () => {
+      state.raw.answers = state.raw.answers.filter((a) => a.studentId !== sid);
+      state.raw.chats = state.raw.chats.filter((c) => c.studentId !== sid);
+      delete state.raw.students[sid];
+      state.excludedStudents.delete(sid);
+      saveExcludedStudents();
+      if (state.selectedStudent === sid) state.selectedStudent = '__ALL__';
+      populateStudentSelect();
+      populateCategoryFilters();
+      renderAll();
+    };
+
+    if (state.mode === 'demo') {
+      removeLocal();
+      closeDeleteStudentModal();
+      showToast(`デモ環境から「${label}」のデータを削除しました`);
+      return;
+    }
+
+    const url = localStorage.getItem(STORAGE_URL) || '';
+    const pin = localStorage.getItem(STORAGE_PIN) || '';
+    if (!url || !pin) {
+      closeDeleteStudentModal();
+      openConfigModal();
+      showToast('先にGAS接続設定を行ってください');
+      return;
+    }
+
+    $('btnConfirmDelStudent').disabled = true;
+    $('btnConfirmDelStudent').textContent = '削除中...';
+    $('delStudentError').classList.add('hidden');
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'deleteStudent', pin: pin, studentId: sid })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data.ok) {
+        const msg = String(data.error || '削除に失敗しました');
+        const isOldGas = msg.includes('不明なアクション') || msg.includes('deleteStudent');
+        $('delStudentError').innerHTML = isOldGas
+          ? '⚠️ GAS（Code.gs）がまだ <code>deleteStudent</code> 未対応のバージョンです。<br>今すぐ全生徒集計から外したい場合は下の<strong>「🙈 集計から除外するだけにする」</strong>を使うか、GASを最新版に更新して再デプロイしてください。'
+          : '⚠️ 削除エラー：' + escapeHtml(msg);
+        $('delStudentError').classList.remove('hidden');
+        return;
+      }
+
+      removeLocal();
+      closeDeleteStudentModal();
+      showToast(`「${label}」をDBから完全削除しました（回答${data.deletedAnswers || 0}件・質問${data.deletedChats || 0}件）`);
+    } catch (err) {
+      $('delStudentError').textContent = '⚠️ 通信エラー：' + err.message;
+      $('delStudentError').classList.remove('hidden');
+    } finally {
+      $('btnConfirmDelStudent').disabled = false;
+      $('btnConfirmDelStudent').textContent = '🗑️ DBから完全削除';
+    }
+  }
 
   function switchTab(tabName) {
     document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
@@ -1702,12 +1903,16 @@
   // 集計ロジック
   // ==========================================
   function getFilteredAnswers() {
-    if (state.selectedStudent === '__ALL__') return state.raw.answers;
+    if (state.selectedStudent === '__ALL__') {
+      return state.raw.answers.filter((a) => !isExcludedStudent(a.studentId));
+    }
     return state.raw.answers.filter((a) => a.studentId === state.selectedStudent);
   }
 
   function getFilteredChats() {
-    if (state.selectedStudent === '__ALL__') return state.raw.chats;
+    if (state.selectedStudent === '__ALL__') {
+      return state.raw.chats.filter((c) => !isExcludedStudent(c.studentId));
+    }
     return state.raw.chats.filter((c) => c.studentId === state.selectedStudent);
   }
 
@@ -2038,11 +2243,15 @@
 
     // ヒーローヘッダー更新
     const isAll = state.selectedStudent === '__ALL__';
-    const studentCount = collectAllStudentIds().length;
+    const allIds = collectAllStudentIds();
+    const activeIds = allIds.filter((id) => !isExcludedStudent(id));
+    const excludedCount = allIds.length - activeIds.length;
     $('heroStudentTitle').textContent = isAll
-      ? `全生徒サマリー（${studentCount}名）`
+      ? `全生徒サマリー（${activeIds.length}名）`
       : `${getStudentLabel(state.selectedStudent)}`;
-    $('heroModeTag').textContent = isAll ? '全体統合ビュー' : `ID: ${state.selectedStudent}`;
+    $('heroModeTag').textContent = isAll
+      ? (excludedCount > 0 ? `全体統合（テスト等 ${excludedCount}名除外中）` : '全体統合ビュー')
+      : (isExcludedStudent(state.selectedStudent) ? `除外中 / ID: ${state.selectedStudent}` : `ID: ${state.selectedStudent}`);
     const lastTs = getLatestTimestamp(answers, chats);
     $('heroLastActive').textContent = '最終活動：' + (lastTs ? formatDateTime(lastTs) : '-');
 
@@ -2203,7 +2412,7 @@
       .slice(0, 5);
     const recentEl = $('recentChatsContainer');
     if (!recentChats.length) {
-      const totalAllChats = state.raw.chats.length;
+      const totalAllChats = state.raw.chats.filter((c) => !isExcludedStudent(c.studentId)).length;
       if (state.selectedStudent !== '__ALL__' && totalAllChats > 0) {
         recentEl.innerHTML = `
           <div class="empty">
@@ -2423,14 +2632,24 @@
 
   function renderStudentsTab() {
     const ids = collectAllStudentIds();
+    const activeIds = ids.filter((id) => !isExcludedStudent(id));
+    const excludedIds = ids.filter((id) => isExcludedStudent(id));
+
+    $('studentsCountSummary').textContent = `集計対象：${activeIds.length}名 ／ 除外中：${excludedIds.length}名（合計 ${ids.length}名）`;
+    $('btnClearExclusions').classList.toggle('hidden', excludedIds.length === 0);
+
     const tbody = $('studentsTableBody');
     if (!ids.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="empty">生徒データがありません。</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="empty">生徒データがありません。</td></tr>';
       return;
     }
     const totalCurriculumQs = APPS_MASTER.reduce((s, a) => s + (state.bank[a.key] ? state.bank[a.key].questions.length : a.total), 0);
 
-    tbody.innerHTML = ids.map((sid) => {
+    // 集計対象を上に、除外中を下に並べる
+    const orderedIds = [...activeIds, ...excludedIds];
+
+    tbody.innerHTML = orderedIds.map((sid) => {
+      const excluded = isExcludedStudent(sid);
       const sAnswers = state.raw.answers.filter((a) => a.studentId === sid);
       const sChats = state.raw.chats.filter((c) => c.studentId === sid);
       const qStats = buildQuestionStats(sAnswers);
@@ -2446,9 +2665,12 @@
       const rateColor = rate === null ? 'inherit' : rate >= 80 ? 'var(--ok)' : rate >= 60 ? 'var(--warn)' : 'var(--danger)';
 
       return `
-        <tr class="clickable-row" data-sid="${escapeAttr(sid)}">
+        <tr class="clickable-row ${excluded ? 'row-excluded' : ''}" data-sid="${escapeAttr(sid)}">
           <td>
-            <div style="font-weight:800;">${escapeHtml(info.displayName || sid)}</div>
+            <div style="font-weight:800; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span>${escapeHtml(info.displayName || sid)}</span>
+              ${excluded ? '<span class="pill pill-muted">除外中</span>' : ''}
+            </div>
             <div style="font-size:11px; color:var(--text-muted);">ID: ${escapeHtml(sid)}</div>
           </td>
           <td style="min-width:150px;">
@@ -2459,10 +2681,35 @@
           <td>${helpCount > 0 ? '<span class="pill pill-danger">🙋 ' + helpCount + '問</span>' : '0'}</td>
           <td>${sChats.length}件</td>
           <td style="white-space:nowrap; font-size:12px; color:var(--text-muted);">${lastTs ? formatDateTime(lastTs) : '-'}</td>
-          <td style="font-size:12px; color:var(--text-sub); max-width:260px;">${info.memo ? escapeHtml(truncate(info.memo, 60)) : '<span style="color:var(--text-muted);">-</span>'}</td>
+          <td style="font-size:12px; color:var(--text-sub); max-width:220px;">${info.memo ? escapeHtml(truncate(info.memo, 52)) : '<span style="color:var(--text-muted);">-</span>'}</td>
+          <td style="white-space:nowrap;">
+            <div class="student-ops">
+              <button class="btn btn-xs ${excluded ? 'btn-primary' : 'btn-warn-soft'}" data-toggle-ex="${escapeAttr(sid)}" title="${excluded ? '全生徒集計に戻す' : '全生徒集計から除外する'}">
+                ${excluded ? '👁️ 戻す' : '🙈 除外'}
+              </button>
+              <button class="btn btn-xs btn-danger" data-del-student="${escapeAttr(sid)}" title="スプレッドシートから完全削除">
+                🗑️ 削除
+              </button>
+            </div>
+          </td>
         </tr>
       `;
     }).join('');
+
+    tbody.querySelectorAll('[data-toggle-ex]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sid = btn.dataset.toggleEx;
+        setStudentExcluded(sid, !isExcludedStudent(sid));
+      });
+    });
+
+    tbody.querySelectorAll('[data-del-student]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openDeleteStudentModal(btn.dataset.delStudent);
+      });
+    });
 
     tbody.querySelectorAll('tr[data-sid]').forEach((tr) => {
       tr.addEventListener('click', () => {
@@ -2794,12 +3041,23 @@
 
   function populateStudentSelect() {
     const ids = collectAllStudentIds();
+    const activeIds = ids.filter((id) => !isExcludedStudent(id));
+    const excludedIds = ids.filter((id) => isExcludedStudent(id));
     const sel = $('studentSelect');
     const prev = state.selectedStudent;
 
-    sel.innerHTML =
-      `<option value="__ALL__">全生徒まとめ（${ids.length}名）</option>` +
-      ids.map((id) => `<option value="${escapeAttr(id)}">${escapeHtml(getStudentLabel(id))} (${escapeHtml(id)})</option>`).join('');
+    const allLabel = excludedIds.length > 0
+      ? `全生徒まとめ（${activeIds.length}名・除外${excludedIds.length}名）`
+      : `全生徒まとめ（${activeIds.length}名）`;
+
+    let html = `<option value="__ALL__">${escapeHtml(allLabel)}</option>`;
+    html += activeIds.map((id) => `<option value="${escapeAttr(id)}">${escapeHtml(getStudentLabel(id))} (${escapeHtml(id)})</option>`).join('');
+    if (excludedIds.length > 0) {
+      html += `<optgroup label="── 集計から除外中（テスト用など） ──">` +
+        excludedIds.map((id) => `<option value="${escapeAttr(id)}">[除外中] ${escapeHtml(getStudentLabel(id))} (${escapeHtml(id)})</option>`).join('') +
+        `</optgroup>`;
+    }
+    sel.innerHTML = html;
 
     if (prev !== '__ALL__' && ids.includes(prev)) sel.value = prev;
     else { sel.value = '__ALL__'; state.selectedStudent = '__ALL__'; }
