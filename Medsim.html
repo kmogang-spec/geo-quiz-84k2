@@ -284,7 +284,10 @@
     }
     .ct-panel-head {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; margin-bottom: 10px;
+      gap: 8px; margin-bottom: 4px;
+    }
+    .ct-hint {
+      font-size: 11px; color: var(--text-3); margin-bottom: 10px; font-weight: 600;
     }
     .btn-close-ct {
       min-height: 36px; padding: 0 12px; border-radius: 8px;
@@ -341,14 +344,24 @@
       display: inline-flex; align-items: center; justify-content: center;
       flex-shrink: 0;
     }
+    .step-btn.sm {
+      width: 32px; height: 34px; font-size: 16px; border-radius: 8px;
+    }
     .step-btn:active { background: var(--hover); transform: scale(0.95); }
     .num-input {
       width: 64px; height: 38px; padding: 0 8px;
       border-radius: 8px; border: 1px solid var(--border-strong);
       background: var(--card-2); color: var(--text);
       font-weight: 800; text-align: right; outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .num-input:focus { border-color: var(--cyan); }
+    .num-input.sm {
+      width: 62px; height: 34px; padding: 0 7px;
+    }
+    .num-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
 
     .jpn-box {
       margin: 8px -6px; padding: 10px 10px 4px;
@@ -465,6 +478,19 @@
     .ct-break { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .ct-b-item { background: var(--card-2); border-radius: 6px; padding: 6px 8px; font-size: 11.5px; display: flex; justify-content: space-between; }
 
+    .int-ctrl-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+    }
+    .sec-input-row {
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 6px 0; border-bottom: 1px solid var(--border);
+    }
+    .sec-input-row:last-of-type { border-bottom: none; }
+    .sec-input-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
     details.sec-check {
       border: 1px solid var(--border-strong); border-radius: 10px;
       background: var(--card-2); padding: 11px 12px;
@@ -551,7 +577,9 @@
       .guide-grid { grid-template-columns: 1fr; }
       input[type="range"]::-webkit-slider-thumb { width: 26px; height: 26px; }
       .step-btn { width: 42px; height: 42px; }
+      .step-btn.sm { width: 36px; height: 36px; }
       .num-input { height: 42px; width: 66px; }
+      .num-input.sm { height: 36px; width: 64px; }
       .preset-btn { min-height: 42px; font-size: 12px; }
       .filter-bar > select, .filter-bar > button { flex: 1 1 46%; }
     }
@@ -609,6 +637,7 @@
       </div>
       <div class="help-row"><span>ビュー切替（一覧 / 2校比較 / 過去8年）</span><strong class="tabular">1 / 2 / 3</strong></div>
       <div class="help-row"><span>共通テスト入力パネルを開閉</span><strong class="tabular">c</strong></div>
+      <div class="help-row"><span>点数入力欄で次の科目へ移動 / ±1調整</span><strong class="tabular">Enter / ↑↓</strong></div>
       <div class="help-row"><span>並び替えの昇順・降順を反転</span><strong class="tabular">o</strong></div>
       <div class="help-row"><span>一覧テーブルの選択行移動</span><strong class="tabular">↑ / ↓</strong></div>
       <div class="help-row"><span>選択行を比較Aにセットして2校比較を開く</span><strong class="tabular">Enter</strong></div>
@@ -624,7 +653,8 @@
       // =========================================================================
       // 1. MASTER DATA (ALL 50 NATIONAL & PUBLIC MEDICAL SCHOOLS, 2027)
       // =========================================================================
-      const STORAGE_KEY = 'medsim_japan_v4';
+      const STORAGE_KEY = 'medsim_japan_v5';
+      const LEGACY_STORAGE_KEY = 'medsim_japan_v4';
       const YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
       const REGIONS = ['北海道・東北', '関東・甲信越', '北陸・東海', '近畿', '中国・四国', '九州・沖縄'];
 
@@ -742,7 +772,7 @@
       };
 
       // =========================================================================
-      // 2. STATE & SAFE DEEP-MERGE PERSISTENCE
+      // 2. STATE & SAFE DEEP-MERGE PERSISTENCE (WITH v4 MIGRATION)
       // =========================================================================
       const isMobileInit = () => window.innerWidth < 768;
 
@@ -766,14 +796,15 @@
           kbIndex: 0,
           ct: Object.assign({}, PRESETS.z_green.ct),
           customInt: {},
-          mySec: {}
+          mySec: {},
+          secDetailsOpen: { compareA: false, compareB: false }
         };
       }
 
       function loadState() {
         const def = createDefaultState();
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
           if (!raw) return def;
           const p = JSON.parse(raw);
           if (!p || typeof p !== 'object') return def;
@@ -781,6 +812,7 @@
           merged.ct = Object.assign({}, def.ct, (p.ct && typeof p.ct === 'object') ? p.ct : {});
           merged.customInt = (p.customInt && typeof p.customInt === 'object') ? p.customInt : {};
           merged.mySec = (p.mySec && typeof p.mySec === 'object') ? p.mySec : {};
+          merged.secDetailsOpen = Object.assign({}, def.secDetailsOpen, (p.secDetailsOpen && typeof p.secDetailsOpen === 'object') ? p.secDetailsOpen : {});
           if (!UNI_MAP[merged.compareA]) merged.compareA = 'hokudai';
           if (!UNI_MAP[merged.compareB]) merged.compareB = 'fukui';
           if (!UNI_MAP[merged.histUni]) merged.histUni = 'hokudai';
@@ -798,11 +830,50 @@
       }
 
       // =========================================================================
-      // 3. CALCULATION ENGINE
+      // 3. NUMERIC INPUT HELPERS & CALCULATION ENGINE
       // =========================================================================
       const r1 = (n) => Math.round(n * 10) / 10;
       const r2 = (n) => Math.round(n * 100) / 100;
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      // Convert full-width digits (０-９) to ASCII (0-9) and strip non-digits
+      function parseTypedDigits(raw, max) {
+        const half = String(raw || '').replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+        const digits = half.replace(/[^0-9]/g, '');
+        if (digits === '') return { isEmpty: true, num: 0, display: '' };
+        const clamped = clamp(parseInt(digits, 10), 0, max);
+        return { isEmpty: false, num: clamped, display: String(clamped) };
+      }
+
+      function selectAllOnFocus(el) {
+        el.addEventListener('focus', () => {
+          setTimeout(() => { try { el.select(); } catch (e) {} }, 0);
+        });
+        el.addEventListener('click', () => {
+          setTimeout(() => { try { el.select(); } catch (e) {} }, 0);
+        });
+      }
+
+      // Re-render main content while preserving focus, cursor, and empty draft text
+      function renderMainPreservingFocus(focusKey, draftDisplay) {
+        const active = document.activeElement;
+        const selStart = active && typeof active.selectionStart === 'number' ? active.selectionStart : null;
+        const selEnd = active && typeof active.selectionEnd === 'number' ? active.selectionEnd : null;
+
+        renderMain();
+
+        if (focusKey) {
+          const next = document.querySelector('[data-focus-key="' + focusKey + '"]');
+          if (next) {
+            if (typeof draftDisplay === 'string') next.value = draftDisplay;
+            next.focus();
+            if (selStart !== null && selEnd !== null && typeof next.setSelectionRange === 'function') {
+              const len = next.value.length;
+              next.setSelectionRange(Math.min(selStart, len), Math.min(selEnd, len));
+            }
+          }
+        }
+      }
 
       function calcRawTotal(ct) { return CT_SUBJECTS.reduce((s, x) => s + (Number(ct[x.key]) || 0), 0); }
       function calcJpnRaw(ct) { return (Number(ct.mod) || 0) + (Number(ct.anc) || 0) + (Number(ct.kan) || 0); }
@@ -1045,7 +1116,7 @@
               <label class="ct-label" for="ct_n_${s.key}">${s.label}<span style="font-size:11px;color:var(--text-3);margin-left:3px;">/${s.max}</span></label>
               <div class="ct-controls">
                 <button type="button" class="step-btn" data-step-k="${s.key}" data-step-d="-1" aria-label="${s.label}を1点減らす">−</button>
-                <input id="ct_n_${s.key}" type="number" inputmode="numeric" class="num-input tabular" min="0" max="${s.max}" value="${state.ct[s.key]}" data-ct-n="${s.key}" />
+                <input id="ct_n_${s.key}" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="num-input tabular" value="${state.ct[s.key]}" data-ct-n="${s.key}" />
                 <button type="button" class="step-btn" data-step-k="${s.key}" data-step-d="1" aria-label="${s.label}を1点増やす">+</button>
               </div>
             </div>
@@ -1061,6 +1132,7 @@
             </div>
             <button type="button" class="btn-close-ct" id="closeCtBtn">閉じる ▲</button>
           </div>
+          <div class="ct-hint">数値タップで直接入力 / Enterで次の科目へ / ↑↓で±1</div>
           <div class="ct-total-box">
             <div>
               <div style="font-size:11.5px;color:var(--text-2);font-weight:700;">素点合計</div>
@@ -1085,10 +1157,10 @@
           ${CT_SUBJECTS.slice(5).map(rowHtml).join('')}
         `;
 
-        const syncAfterEdit = (k) => {
+        const syncAfterEdit = (k, keepInputText) => {
           const num = document.getElementById('ct_n_' + k);
           const rng = el.querySelector('[data-ct-r="' + k + '"]');
-          if (num) num.value = state.ct[k];
+          if (num && !keepInputText) num.value = String(state.ct[k]);
           if (rng) rng.value = state.ct[k];
           const t = calcRawTotal(state.ct);
           const j = calcJpnRaw(state.ct);
@@ -1114,18 +1186,74 @@
           state.ct = Object.assign({}, PRESETS[b.dataset.preset].ct);
           saveState(); renderCTPanel(); renderMain(); if (!state.ctOpen) renderStickyBar();
         }));
+
         el.querySelectorAll('[data-ct-r]').forEach(r => r.addEventListener('input', () => {
-          const k = r.dataset.ctR; state.ct[k] = Number(r.value); syncAfterEdit(k);
+          const k = r.dataset.ctR; state.ct[k] = Number(r.value); syncAfterEdit(k, false);
         }));
-        el.querySelectorAll('[data-ct-n]').forEach(n => n.addEventListener('input', () => {
-          const k = n.dataset.ctN; const sub = CT_SUBJECTS.find(s => s.key === k);
-          state.ct[k] = clamp(Number(n.value) || 0, 0, sub ? sub.max : 100); syncAfterEdit(k);
-        }));
+
+        el.querySelectorAll('[data-ct-n]').forEach((n, idx) => {
+          const k = n.dataset.ctN;
+          const sub = CT_SUBJECTS.find(s => s.key === k);
+          const max = sub ? sub.max : 100;
+          selectAllOnFocus(n);
+
+          n.addEventListener('input', () => {
+            const parsed = parseTypedDigits(n.value, max);
+            state.ct[k] = parsed.num;
+            if (parsed.isEmpty) {
+              // Keep input box empty while computing with 0
+              n.value = '';
+              syncAfterEdit(k, true);
+            } else {
+              n.value = parsed.display;
+              syncAfterEdit(k, true);
+            }
+          });
+
+          n.addEventListener('blur', () => {
+            const parsed = parseTypedDigits(n.value, max);
+            state.ct[k] = parsed.num;
+            n.value = String(state.ct[k]);
+            syncAfterEdit(k, false);
+          });
+
+          n.addEventListener('keydown', (e) => {
+            if (e.isComposing || e.keyCode === 229) return;
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const parsed = parseTypedDigits(n.value, max);
+              state.ct[k] = parsed.num;
+              n.value = String(state.ct[k]);
+              syncAfterEdit(k, false);
+              const nextSub = CT_SUBJECTS[idx + 1];
+              if (nextSub) {
+                const nextEl = document.getElementById('ct_n_' + nextSub.key);
+                if (nextEl) {
+                  nextEl.focus();
+                  setTimeout(() => { try { nextEl.select(); } catch (err) {} }, 0);
+                }
+              } else {
+                n.blur();
+              }
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              state.ct[k] = clamp((Number(state.ct[k]) || 0) + 1, 0, max);
+              syncAfterEdit(k, false);
+              setTimeout(() => { try { n.select(); } catch (err) {} }, 0);
+            } else if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              state.ct[k] = clamp((Number(state.ct[k]) || 0) - 1, 0, max);
+              syncAfterEdit(k, false);
+              setTimeout(() => { try { n.select(); } catch (err) {} }, 0);
+            }
+          });
+        });
+
         el.querySelectorAll('[data-step-k]').forEach(b => b.addEventListener('click', () => {
           const k = b.dataset.stepK; const d = Number(b.dataset.stepD);
           const sub = CT_SUBJECTS.find(s => s.key === k);
           state.ct[k] = clamp((Number(state.ct[k]) || 0) + d, 0, sub ? sub.max : 100);
-          syncAfterEdit(k);
+          syncAfterEdit(k, false);
         }));
       }
 
@@ -1365,8 +1493,34 @@
       }
 
       // =========================================================================
-      // 6. VIEW 2: DUAL COMPARISON
+      // 6. VIEW 2: DUAL COMPARISON (WITH DIRECT TYPING + FOCUS PRESERVATION)
       // =========================================================================
+      function renderInterviewControlHtml(u, intScore, scopePrefix) {
+        if (u.sec.i <= 0) {
+          return `
+            <div class="hero-box" style="padding:10px 12px;font-size:12px;color:var(--text-2);">
+              <strong>面接：段階評価（非得点化）</strong>${u.tol === '×' ? ' — <span style="color:var(--ge);font-weight:700;">⚠多浪警戒</span>' : ''}
+            </div>
+          `;
+        }
+        const pct = Math.round((intScore / u.sec.i) * 100);
+        const fKey = scopePrefix + ':int:' + u.id;
+        return `
+          <div class="hero-box" style="padding:10px 12px;">
+            <div class="int-ctrl-head">
+              <span style="font-size:12px;font-weight:700;">個別面接想定（直接入力＆スライダー）</span>
+              <div class="ct-controls">
+                <button type="button" class="step-btn sm" data-int-step="${u.id}" data-step-d="-1" aria-label="面接点を1点減らす">−</button>
+                <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="num-input sm tabular" value="${intScore}" data-uni-int-n="${u.id}" data-focus-key="${fKey}" aria-label="面接点" />
+                <button type="button" class="step-btn sm" data-int-step="${u.id}" data-step-d="1" aria-label="面接点を1点増やす">+</button>
+                <span class="tabular" style="font-size:11.5px;color:var(--text-2);font-weight:700;white-space:nowrap;">/ ${u.sec.i}点 (${pct}%)</span>
+              </div>
+            </div>
+            <input type="range" min="0" max="${u.sec.i}" step="1" value="${intScore}" data-uni-int-r="${u.id}" />
+          </div>
+        `;
+      }
+
       function renderCompareCard(uniId, slotKey, accent) {
         const u = UNI_MAP[uniId] || UNIVERSITIES[0];
         const ev = evaluateUni(u);
@@ -1381,6 +1535,7 @@
         const myObj = state.mySec[u.id];
         const mySub = alloc.reduce((s, a) => s + (Number(myObj[a.key]) || 0), 0);
         const gap = r1(mySub - ev.reqSubPts);
+        const isDetailsOpen = Boolean(state.secDetailsOpen && state.secDetailsOpen[slotKey]);
 
         const lines = [
           { lbl: '合格最低', r: u.min },
@@ -1433,19 +1588,7 @@
               </div>
             </div>
 
-            ${u.sec.i > 0 ? `
-              <div class="hero-box" style="padding:10px 12px;">
-                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;">
-                  <span>個別面接想定スライダー</span>
-                  <strong class="tabular">${ev.intScore} / ${u.sec.i}点 (${Math.round((ev.intScore / u.sec.i) * 100)}%)</strong>
-                </div>
-                <input type="range" min="0" max="${u.sec.i}" step="1" value="${ev.intScore}" data-uni-int="${u.id}" />
-              </div>
-            ` : `
-              <div class="hero-box" style="padding:10px 12px;font-size:12px;color:var(--text-2);">
-                <strong>面接：段階評価（非得点化）</strong>${u.tol === '×' ? ' — <span style="color:var(--ge);font-weight:700;">⚠多浪警戒</span>' : ''}
-              </div>
-            `}
+            ${renderInterviewControlHtml(u, ev.intScore, slotKey)}
 
             <div class="hero-box">
               <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-2);margin-bottom:4px;">
@@ -1485,19 +1628,33 @@
               </div>
             </div>
 
-            <details class="sec-check">
+            <details class="sec-check" data-sec-details="${slotKey}" ${isDetailsOpen ? 'open' : ''}>
               <summary>
                 <span>想定2次スコアで合否マージン診断</span>
                 <span class="tabular" style="color:${gap >= 0 ? 'var(--ga)' : 'var(--ge)'};">${gap >= 0 ? '+' : ''}${gap.toFixed(1)}点</span>
               </summary>
               <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
-                ${alloc.map(a => `
-                  <div style="display:grid;grid-template-columns:64px 1fr 62px;align-items:center;gap:8px;font-size:12.5px;">
-                    <span>${a.label}</span>
-                    <input type="range" min="0" max="${a.max}" step="1" value="${myObj[a.key] || 0}" data-mysec-r="${u.id}:${a.key}" />
-                    <input type="number" inputmode="numeric" class="num-input tabular" min="0" max="${a.max}" value="${myObj[a.key] || 0}" data-mysec-n="${u.id}:${a.key}" />
-                  </div>
-                `).join('')}
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:11px;color:var(--text-3);font-weight:600;">直接入力可 / Enterで次科目へ</span>
+                  <button type="button" class="btn-outline" style="min-height:30px;padding:0 10px;font-size:11.5px;" data-fill-req="${u.id}">必要点モデルをセット</button>
+                </div>
+                ${alloc.map((a, idx) => {
+                  const fKey = slotKey + ':sec:' + u.id + ':' + a.key;
+                  const val = myObj[a.key] || 0;
+                  return `
+                    <div class="sec-input-row">
+                      <div class="sec-input-top">
+                        <span style="font-size:12.5px;font-weight:700;">${a.label}<span style="font-size:11px;color:var(--text-3);margin-left:3px;">/${a.max}</span></span>
+                        <div class="ct-controls">
+                          <button type="button" class="step-btn sm" data-mysec-step="${u.id}:${a.key}:${a.max}" data-step-d="-1" aria-label="${a.label}を1点減らす">−</button>
+                          <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="num-input sm tabular" value="${val}" data-mysec-n="${u.id}:${a.key}:${a.max}" data-sec-slot="${slotKey}" data-sec-idx="${idx}" data-focus-key="${fKey}" aria-label="${a.label}想定点" />
+                          <button type="button" class="step-btn sm" data-mysec-step="${u.id}:${a.key}:${a.max}" data-step-d="1" aria-label="${a.label}を1点増やす">+</button>
+                        </div>
+                      </div>
+                      <input type="range" min="0" max="${a.max}" step="1" value="${val}" data-mysec-r="${u.id}:${a.key}" />
+                    </div>
+                  `;
+                }).join('')}
                 <div class="tabular" style="padding:9px 10px;border-radius:8px;font-weight:700;font-size:12.5px;display:flex;justify-content:space-between;background:${gap >= 0 ? 'var(--ga-bg)' : 'var(--ge-bg)'};color:${gap >= 0 ? 'var(--ga)' : 'var(--ge)'};">
                   <span>想定学科 ${mySub} / ${ev.maxes.secSubMax}</span>
                   <span>${gap >= 0 ? '+' + gap.toFixed(1) + '点（合格圏）' : gap.toFixed(1) + '点（不足）'}</span>
@@ -1513,7 +1670,7 @@
       }
 
       // =========================================================================
-      // 7. VIEW 3: 3 PATTERNS & 8-YEAR SVG CHART
+      // 7. VIEW 3: 3 PATTERNS & 8-YEAR SVG CHART (WITH INTERVIEW DIRECT INPUT)
       // =========================================================================
       function renderHistoryView() {
         const u = UNI_MAP[state.histUni] || UNIVERSITIES[0];
@@ -1545,7 +1702,7 @@
         const avg8 = validHist.length ? r1(validHist.reduce((a, b) => a + b, 0) / validHist.length) : null;
 
         return `
-          <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
+          <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
             <select id="histUniSel" class="select-input" style="min-width:220px;flex:1;">
               ${REGIONS.map(reg => `
                 <optgroup label="${reg}">
@@ -1557,6 +1714,8 @@
             <button class="btn-outline" data-quick-hist="fukui">福井</button>
             <button class="btn-outline" data-quick-hist="${state.compareA}">比較A (${(UNI_MAP[state.compareA] || UNIVERSITIES[0]).name})</button>
           </div>
+
+          ${u.sec.i > 0 ? `<div style="margin-bottom:14px;">${renderInterviewControlHtml(u, intScore, 'hist')}</div>` : ''}
 
           <div class="pattern-grid">
             ${patterns.map(pt => {
@@ -1644,6 +1803,67 @@
         else { mc.innerHTML = renderHistoryView(); bindHistoryEvents(); }
       }
 
+      function bindInterviewControls() {
+        document.querySelectorAll('[data-uni-int-r]').forEach(el => el.addEventListener('input', () => {
+          state.customInt[el.dataset.uniIntR] = Number(el.value);
+          saveState(); renderMain(); if (!state.ctOpen) renderStickyBar();
+        }));
+
+        document.querySelectorAll('[data-int-step]').forEach(b => b.addEventListener('click', () => {
+          const uid = b.dataset.intStep;
+          const u = UNI_MAP[uid];
+          if (!u) return;
+          const cur = getInterviewScore(u);
+          state.customInt[uid] = clamp(cur + Number(b.dataset.stepD), 0, u.sec.i);
+          saveState(); renderMain(); if (!state.ctOpen) renderStickyBar();
+        }));
+
+        document.querySelectorAll('[data-uni-int-n]').forEach(el => {
+          const uid = el.dataset.uniIntN;
+          const u = UNI_MAP[uid];
+          if (!u) return;
+          const max = u.sec.i;
+          const fKey = el.dataset.focusKey;
+          selectAllOnFocus(el);
+
+          el.addEventListener('input', () => {
+            const parsed = parseTypedDigits(el.value, max);
+            state.customInt[uid] = parsed.num;
+            saveState();
+            renderMainPreservingFocus(fKey, parsed.isEmpty ? '' : parsed.display);
+            if (!state.ctOpen) renderStickyBar();
+          });
+
+          el.addEventListener('blur', () => {
+            const parsed = parseTypedDigits(el.value, max);
+            state.customInt[uid] = parsed.num;
+            saveState();
+            renderMain();
+            if (!state.ctOpen) renderStickyBar();
+          });
+
+          el.addEventListener('keydown', (e) => {
+            if (e.isComposing || e.keyCode === 229) return;
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              el.blur();
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              state.customInt[uid] = clamp(getInterviewScore(u) + 1, 0, max);
+              saveState();
+              renderMainPreservingFocus(fKey, String(state.customInt[uid]));
+              if (!state.ctOpen) renderStickyBar();
+            } else if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              state.customInt[uid] = clamp(getInterviewScore(u) - 1, 0, max);
+              saveState();
+              renderMainPreservingFocus(fKey, String(state.customInt[uid]));
+              if (!state.ctOpen) renderStickyBar();
+            }
+          });
+        });
+      }
+
       function bindListEvents() {
         document.querySelectorAll('[data-fg]').forEach(b => b.addEventListener('click', () => {
           state.filterGrade = b.dataset.fg; state.kbIndex = 0; saveState(); renderMain();
@@ -1694,19 +1914,98 @@
         document.querySelectorAll('[data-cmp-sel]').forEach(s => s.addEventListener('change', () => {
           state[s.dataset.cmpSel] = s.value; saveState(); renderMain();
         }));
-        document.querySelectorAll('[data-uni-int]').forEach(el => el.addEventListener('input', () => {
-          state.customInt[el.dataset.uniInt] = Number(el.value); saveState(); renderMain();
+
+        bindInterviewControls();
+
+        // Persist <details> open/closed state per slot
+        document.querySelectorAll('[data-sec-details]').forEach(det => {
+          det.addEventListener('toggle', () => {
+            if (!state.secDetailsOpen) state.secDetailsOpen = { compareA: false, compareB: false };
+            state.secDetailsOpen[det.dataset.secDetails] = det.open;
+            saveState();
+          });
+        });
+
+        // Quick fill required subject scores
+        document.querySelectorAll('[data-fill-req]').forEach(b => b.addEventListener('click', () => {
+          const uid = b.dataset.fillReq;
+          const u = UNI_MAP[uid];
+          if (!u) return;
+          const ev = evaluateUni(u);
+          const alloc = allocateSecondary(u, ev.reqSubPts);
+          const next = {};
+          alloc.forEach(a => { next[a.key] = a.pts; });
+          state.mySec[uid] = next;
+          saveState(); renderMain();
         }));
+
         document.querySelectorAll('[data-mysec-r]').forEach(el => el.addEventListener('input', () => {
           const [uid, k] = el.dataset.mysecR.split(':');
           if (!state.mySec[uid]) state.mySec[uid] = {};
           state.mySec[uid][k] = Number(el.value); saveState(); renderMain();
         }));
-        document.querySelectorAll('[data-mysec-n]').forEach(el => el.addEventListener('change', () => {
-          const [uid, k] = el.dataset.mysecN.split(':');
+
+        document.querySelectorAll('[data-mysec-step]').forEach(b => b.addEventListener('click', () => {
+          const [uid, k, maxStr] = b.dataset.mysecStep.split(':');
+          const max = Number(maxStr) || 1000;
           if (!state.mySec[uid]) state.mySec[uid] = {};
-          state.mySec[uid][k] = clamp(Number(el.value) || 0, 0, Number(el.max) || 1000); saveState(); renderMain();
+          state.mySec[uid][k] = clamp((Number(state.mySec[uid][k]) || 0) + Number(b.dataset.stepD), 0, max);
+          saveState(); renderMain();
         }));
+
+        document.querySelectorAll('[data-mysec-n]').forEach(el => {
+          const [uid, k, maxStr] = el.dataset.mysecN.split(':');
+          const max = Number(maxStr) || 1000;
+          const fKey = el.dataset.focusKey;
+          const slotKey = el.dataset.secSlot;
+          const secIdx = Number(el.dataset.secIdx);
+          selectAllOnFocus(el);
+
+          el.addEventListener('input', () => {
+            const parsed = parseTypedDigits(el.value, max);
+            if (!state.mySec[uid]) state.mySec[uid] = {};
+            state.mySec[uid][k] = parsed.num;
+            saveState();
+            renderMainPreservingFocus(fKey, parsed.isEmpty ? '' : parsed.display);
+          });
+
+          el.addEventListener('blur', () => {
+            const parsed = parseTypedDigits(el.value, max);
+            if (!state.mySec[uid]) state.mySec[uid] = {};
+            state.mySec[uid][k] = parsed.num;
+            saveState();
+            renderMain();
+          });
+
+          el.addEventListener('keydown', (e) => {
+            if (e.isComposing || e.keyCode === 229) return;
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const parsed = parseTypedDigits(el.value, max);
+              if (!state.mySec[uid]) state.mySec[uid] = {};
+              state.mySec[uid][k] = parsed.num;
+              saveState();
+              renderMain();
+              const nextEl = document.querySelector('[data-sec-slot="' + slotKey + '"][data-sec-idx="' + (secIdx + 1) + '"]');
+              if (nextEl) {
+                nextEl.focus();
+                setTimeout(() => { try { nextEl.select(); } catch (err) {} }, 0);
+              }
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              if (!state.mySec[uid]) state.mySec[uid] = {};
+              state.mySec[uid][k] = clamp((Number(state.mySec[uid][k]) || 0) + 1, 0, max);
+              saveState();
+              renderMainPreservingFocus(fKey, String(state.mySec[uid][k]));
+            } else if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              if (!state.mySec[uid]) state.mySec[uid] = {};
+              state.mySec[uid][k] = clamp((Number(state.mySec[uid][k]) || 0) - 1, 0, max);
+              saveState();
+              renderMainPreservingFocus(fKey, String(state.mySec[uid][k]));
+            }
+          });
+        });
       }
 
       function bindHistoryEvents() {
@@ -1715,6 +2014,7 @@
         document.querySelectorAll('[data-quick-hist]').forEach(b => b.addEventListener('click', () => {
           state.histUni = b.dataset.quickHist; saveState(); renderMain();
         }));
+        bindInterviewControls();
         const wrap = document.getElementById('chartWrap'), tip = document.getElementById('chartTip');
         const u = UNI_MAP[state.histUni] || UNIVERSITIES[0];
         if (wrap && tip) {
