@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MedSim Japan — 全国50校 国公立医学部 合否シミュレーター</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS (DARK DEFAULT / LIGHT MODE)
+       ========================================================================= */
+    :root {
+      --bg: #0b0f17;
+      --bg-glass: rgba(11, 15, 23, 0.9);
+      --card: #131a27;
+      --card-2: #192336;
+      --hover: #212e47;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.17);
+      --text: #f1f5f9;
+      --text-2: #94a3b8;
+      --text-3: #64748b;
+      --cyan: #38bdf8;
+      --indigo: #6366f1;
+      --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      --ga: #10b981; --ga-bg: rgba(16, 185, 129, 0.15);
+      --gb: #38bdf8; --gb-bg: rgba(56, 189, 248, 0.15);
+      --gc: #f59e0b; --gc-bg: rgba(245, 158, 11, 0.15);
+      --gd: #fb923c; --gd-bg: rgba(251, 146, 60, 0.16);
+      --ge: #f43f5e; --ge-bg: rgba(244, 63, 94, 0.15);
+      --track: rgba(255, 255, 255, 0.12);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.55);
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --bbar-h: 64px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f6fb;
+      --bg-glass: rgba(255, 255, 255, 0.92);
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --hover: #e5edf8;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-2: #475569;
+      --text-3: #94a3b8;
+      --cyan: #0284c7;
+      --indigo: #4f46e5;
+      --grad: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+      --ga: #059669; --ga-bg: rgba(5, 150, 105, 0.12);
+      --gb: #0284c7; --gb-bg: rgba(2, 132, 199, 0.12);
+      --gc: #d97706; --gc-bg: rgba(217, 119, 6, 0.12);
+      --gd: #ea580c; --gd-bg: rgba(234, 88, 12, 0.12);
+      --ge: #e11d48; --ge-bg: rgba(225, 29, 72, 0.12);
+      --track: rgba(15, 23, 42, 0.1);
+      --shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* =========================================================================
+       RESET & BASE (iOS SAFARI ERGONOMICS)
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { background: var(--bg); color: var(--text); -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    /* 16px minimum on inputs/selects to completely prevent iOS Safari auto-zoom */
+    input, select { font-size: 16px; }
+    button { cursor: pointer; border: none; background: transparent; padding: 0; touch-action: manipulation; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       TOP HEADER
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding-top: var(--sat);
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: var(--grad); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 14px;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+    .brand-sub { font-size: 11.5px; color: var(--text-3); font-weight: 600; }
+
+    .desktop-tabs {
+      display: flex; gap: 4px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 4px; border-radius: 10px;
+    }
+    .tab-btn {
+      padding: 7px 14px; border-radius: 7px;
+      font-size: 12.5px; font-weight: 700; color: var(--text-2);
+      white-space: nowrap; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: var(--grad); color: #fff; }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .btn-outline {
+      min-height: 36px; padding: 0 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--card);
+      color: var(--text-2); font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-outline:hover { color: var(--text); background: var(--hover); border-color: var(--cyan); }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--card);
+      color: var(--text-2); font-weight: 800; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:hover { color: var(--text); background: var(--hover); border-color: var(--cyan); }
+
+    /* =========================================================================
+       STICKY COLLAPSED SUMMARY BAR (SHOWN WHEN CT PANEL IS CLOSED)
+       ========================================================================= */
+    .sticky-ct-bar {
+      position: sticky;
+      top: calc(58px + var(--sat));
+      z-index: 35;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 8px 14px;
+    }
+    .sticky-ct-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sticky-ct-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .sticky-score { font-size: 17px; font-weight: 800; color: var(--cyan); }
+    .sticky-badges { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .mini-g {
+      padding: 2px 6px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    }
+    .btn-open-ct {
+      min-height: 36px; padding: 0 14px; border-radius: 999px;
+      background: var(--grad); color: #fff; font-size: 12.5px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       MAIN SHELL & CARDS
+       ========================================================================= */
+    .shell { max-width: 1440px; margin: 0 auto; padding: 14px 16px 72px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Grade Guide (Accordion-friendly on Mobile) */
+    .guide-card { margin-bottom: 12px; padding: 11px 14px; }
+    .guide-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; cursor: pointer; flex-wrap: wrap;
+    }
+    .guide-pills-inline { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .guide-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px; margin-top: 10px;
+    }
+    .guide-item {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .guide-desc { font-size: 11px; color: var(--text-2); margin-top: 4px; line-height: 1.45; }
+
+    /* Badges */
+    .grade-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+    }
+    .grade-pill.lg { padding: 5px 12px; font-size: 14px; border-radius: 9px; }
+    .gA { background: var(--ga-bg); color: var(--ga); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .gB { background: var(--gb-bg); color: var(--gb); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .gC { background: var(--gc-bg); color: var(--gc); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .gD { background: var(--gd-bg); color: var(--gd); border: 1px solid rgba(251, 146, 60, 0.35); }
+    .gE { background: var(--ge-bg); color: var(--ge); border: 1px solid rgba(244, 63, 94, 0.35); }
+
+    .tol-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 24px; height: 22px; padding: 0 6px; border-radius: 6px;
+      font-size: 12px; font-weight: 800;
+    }
+    .t-best { background: var(--ga-bg); color: var(--ga); }
+    .t-good { background: var(--gb-bg); color: var(--gb); }
+    .t-mid  { background: var(--gc-bg); color: var(--gc); }
+    .t-bad  { background: var(--ge-bg); color: var(--ge); }
+
+    .tag-mini {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      padding: 1px 6px; border-radius: 4px;
+      background: var(--card-2); border: 1px solid var(--border-strong);
+      color: var(--text-2); margin-left: 4px; vertical-align: middle;
+    }
+    .tag-new { color: var(--cyan); border-color: rgba(56, 189, 248, 0.4); background: var(--gb-bg); }
+    .tag-warn { color: var(--ge); border-color: rgba(244, 63, 94, 0.4); background: var(--ge-bg); }
+
+    /* Global Controls */
+    .global-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      margin-bottom: 12px; padding: 12px 14px;
+    }
+    .seg-title { font-size: 11.5px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+    .seg-group {
+      display: flex; gap: 4px; background: var(--card-2);
+      border: 1px solid var(--border); padding: 3px; border-radius: 10px;
+    }
+    .seg-btn {
+      flex: 1; min-height: 36px; padding: 4px 8px; border-radius: 7px;
+      font-size: 12px; font-weight: 700; color: var(--text-2); text-align: center;
+    }
+    .seg-btn.active { background: var(--indigo); color: #fff; }
+
+    /* =========================================================================
+       WORKSPACE & COLLAPSIBLE CT INPUT PANEL
+       ========================================================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .workspace.ct-collapsed { grid-template-columns: minmax(0, 1fr); }
+    .ct-panel {
+      position: sticky;
+      top: calc(70px + var(--sat));
+      max-height: calc(100vh - 86px - var(--sat));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .ct-panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .btn-close-ct {
+      min-height: 36px; padding: 0 12px; border-radius: 8px;
+      background: var(--card-2); border: 1px solid var(--border-strong);
+      color: var(--text); font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-close-ct:hover { border-color: var(--cyan); background: var(--hover); }
+
+    .ct-total-box {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    }
+    .ct-total-num { font-size: 26px; font-weight: 800; color: var(--cyan); letter-spacing: -0.02em; }
+
+    .preset-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px;
+    }
+    .preset-btn {
+      min-height: 38px; padding: 4px 8px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 700; color: var(--text-2);
+      background: var(--card-2); border: 1px solid var(--border);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .preset-btn:hover { color: var(--text); background: var(--hover); }
+    .preset-btn.active { background: var(--grad); color: #fff; border-color: transparent; }
+
+    /* Subject Input Row with Large Touch Slider + Stepper Buttons */
+    .ct-row {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ct-row:last-child { border-bottom: none; }
+    .ct-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ct-label { font-size: 13px; font-weight: 700; }
+    .ct-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-btn {
+      width: 38px; height: 38px; border-radius: 9px;
+      background: var(--card-2); border: 1px solid var(--border-strong);
+      color: var(--text); font-size: 18px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-btn:active { background: var(--hover); transform: scale(0.95); }
+    .num-input {
+      width: 64px; height: 38px; padding: 0 8px;
+      border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--card-2); color: var(--text);
+      font-weight: 800; text-align: right; outline: none;
+    }
+    .num-input:focus { border-color: var(--cyan); }
+
+    .jpn-box {
+      margin: 8px -6px; padding: 10px 10px 4px;
+      border-radius: 12px; background: var(--card-2);
+      border: 1px solid var(--border-strong);
+    }
+    .jpn-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; padding-bottom: 6px; margin-bottom: 2px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 6px; border-radius: 999px;
+      background: var(--track); outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--cyan); border: 2.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .text-input, .select-input {
+      min-height: 42px; padding: 6px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--card-2);
+      color: var(--text); font-weight: 600; outline: none;
+    }
+    .text-input:focus, .select-input:focus { border-color: var(--cyan); }
+
+    /* =========================================================================
+       VIEW 1: LIST (PC TABLE + MOBILE CARD LIST)
+       ========================================================================= */
+    .summary-chips {
+      display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto;
+      -webkit-overflow-scrolling: touch; padding-bottom: 4px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .summary-chips::-webkit-scrollbar { display: none; }
+    .sum-chip {
+      flex: 0 0 auto; min-height: 36px; padding: 0 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; background: var(--card);
+      border: 1px solid var(--border); color: var(--text-2); white-space: nowrap;
+    }
+    .sum-chip.active { border-color: var(--cyan); background: var(--hover); color: var(--text); }
+
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center;
+    }
+    .filter-bar .text-input { min-width: 160px; flex: 1 1 180px; }
+    .sort-dir-btn {
+      min-height: 42px; padding: 0 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--card-2);
+      color: var(--text); font-size: 13px; font-weight: 700; white-space: nowrap;
+    }
+    .sort-dir-btn:hover { border-color: var(--cyan); background: var(--hover); }
+
+    /* Desktop Table */
+    .table-wrap {
+      width: 100%; overflow-x: auto; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--card);
+    }
+    table.uni-table { width: 100%; border-collapse: collapse; min-width: 860px; font-size: 12.5px; }
+    table.uni-table th {
+      text-align: left; padding: 10px 9px; font-size: 11px; font-weight: 700;
+      color: var(--text-2); background: var(--card-2); border-bottom: 1px solid var(--border);
+      white-space: nowrap; user-select: none;
+    }
+    table.uni-table th.sortable { cursor: pointer; }
+    table.uni-table th.sortable:hover { color: var(--text); background: var(--hover); }
+    table.uni-table th.sort-active { color: var(--cyan); }
+    table.uni-table td { padding: 9px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    table.uni-table tr:last-child td { border-bottom: none; }
+    table.uni-table tbody tr { cursor: pointer; }
+    table.uni-table tbody tr:hover { background: var(--hover); }
+    table.uni-table tbody tr.kb-active { background: rgba(56, 189, 248, 0.12); outline: 1px solid var(--cyan); outline-offset: -1px; }
+
+    /* Mobile Card List (Shown < 768px) */
+    .mobile-card-list { display: none; flex-direction: column; gap: 10px; }
+    .m-uni-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 13px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .m-uni-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .m-uni-metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--card-2); border-radius: 10px; padding: 8px 10px;
+    }
+    .m-metric-lbl { font-size: 10.5px; color: var(--text-3); font-weight: 600; }
+    .m-metric-val { font-size: 14px; font-weight: 800; }
+    .m-uni-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .bar-track { width: 100%; height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    .act-btn {
+      min-height: 34px; padding: 0 10px; border-radius: 7px;
+      font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border-strong); background: var(--card-2); color: var(--text-2);
+    }
+    .act-btn.on-a { background: var(--gb-bg); color: var(--cyan); border-color: var(--cyan); }
+    .act-btn.on-b { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border-color: var(--indigo); }
+
+    /* =========================================================================
+       VIEW 2 & 3: COMPARE & HISTORY
+       ========================================================================= */
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+    .hero-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .subj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .subj-chip { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .ct-break { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .ct-b-item { background: var(--card-2); border-radius: 6px; padding: 6px 8px; font-size: 11.5px; display: flex; justify-content: space-between; }
+
+    details.sec-check {
+      border: 1px solid var(--border-strong); border-radius: 10px;
+      background: var(--card-2); padding: 11px 12px;
+    }
+    details.sec-check summary {
+      cursor: pointer; font-weight: 700; font-size: 13px; list-style: none;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    details.sec-check summary::-webkit-details-marker { display: none; }
+
+    .pattern-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .chart-wrap { position: relative; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .chart-svg { width: 100%; min-width: 500px; height: auto; display: block; }
+    .chart-tip {
+      position: absolute; pointer-events: none; background: var(--card);
+      border: 1px solid var(--border-strong); border-radius: 8px;
+      padding: 8px 10px; font-size: 12px; z-index: 20; opacity: 0; transition: opacity 0.1s ease;
+    }
+    .chart-tip.show { opacity: 1; }
+    table.mini-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.mini-table th, table.mini-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    table.mini-table th { color: var(--text-2); background: var(--card-2); font-size: 11px; }
+
+    /* =========================================================================
+       MOBILE FIXED BOTTOM BAR (< 768px)
+       ========================================================================= */
+    .mobile-bottom-bar {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 50;
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-strong);
+      padding-bottom: var(--sab);
+    }
+    .m-bbar-inner {
+      height: var(--bbar-h);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      padding: 0 6px;
+    }
+    .m-bbar-btn {
+      height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; color: var(--text-3); font-size: 10.5px; font-weight: 700;
+    }
+    .m-bbar-btn.active { color: var(--cyan); }
+    .m-bbar-btn.ct-open { color: var(--ga); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+      z-index: 100; padding: 16px;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); max-width: 460px; width: 100%; padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .help-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+    .help-row:last-child { border-bottom: none; }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 1120px) {
+      .workspace { grid-template-columns: 1fr; }
+      .ct-panel { position: static; max-height: none; }
+      .guide-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .dual-grid, .pattern-grid, .global-bar { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 767px) {
+      .desktop-tabs, .brand-sub { display: none; }
+      .table-wrap { display: none; }
+      .mobile-card-list { display: flex; }
+      .mobile-bottom-bar { display: block; }
+      .shell { padding: 12px 12px calc(var(--bbar-h) + var(--sab) + 28px); }
+      .guide-grid { grid-template-columns: 1fr; }
+      input[type="range"]::-webkit-slider-thumb { width: 26px; height: 26px; }
+      .step-btn { width: 42px; height: 42px; }
+      .num-input { height: 42px; width: 66px; }
+      .preset-btn { min-height: 42px; font-size: 12px; }
+      .filter-bar > select, .filter-bar > button { flex: 1 1 46%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">M</span>
+        <span>MedSim Japan</span>
+        <span class="brand-sub">全国50校 国公立医学部 2027</span>
+      </div>
+
+      <nav class="desktop-tabs" id="desktopTabs" aria-label="メインビュー切替">
+        <button class="tab-btn active" data-tab="list">全国50校 判定一覧</button>
+        <button class="tab-btn" data-tab="compare">2校詳細比較</button>
+        <button class="tab-btn" data-tab="history">3パターン＆過去8年</button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="btn-outline" id="resetBtn">初期化</button>
+        <button class="icon-btn" id="themeBtn" aria-label="テーマ切替" title="ライト／ダーク切替">☀</button>
+        <button class="icon-btn" id="helpBtn" aria-label="操作ガイド" title="ショートカットガイド">?</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Collapsed Summary Bar (Visible whenever CT input is closed) -->
+  <div id="stickyCtBar" class="sticky-ct-bar hidden"></div>
+
+  <main class="shell">
+    <!-- A-E Grade Guide (Accordion on Mobile) -->
+    <section class="card guide-card" id="gradeGuide"></section>
+
+    <!-- Global Controls -->
+    <section class="card global-bar" id="globalBar"></section>
+
+    <!-- Workspace -->
+    <div class="workspace" id="workspace">
+      <aside class="card ct-panel" id="ctPanel"></aside>
+      <section id="mainContent"></section>
+    </div>
+  </main>
+
+  <!-- Mobile Fixed Bottom Navigation Bar (< 768px) -->
+  <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="モバイルナビゲーション"></nav>
+
+  <!-- Keyboard Help Modal -->
+  <div id="helpModal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-label="キーボード操作ガイド">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:15px;font-weight:800;">キーボード操作ガイド</h2>
+        <button id="closeHelpBtn" class="icon-btn" aria-label="閉じる">✕</button>
+      </div>
+      <div class="help-row"><span>ビュー切替（一覧 / 2校比較 / 過去8年）</span><strong class="tabular">1 / 2 / 3</strong></div>
+      <div class="help-row"><span>共通テスト入力パネルを開閉</span><strong class="tabular">c</strong></div>
+      <div class="help-row"><span>並び替えの昇順・降順を反転</span><strong class="tabular">o</strong></div>
+      <div class="help-row"><span>一覧テーブルの選択行移動</span><strong class="tabular">↑ / ↓</strong></div>
+      <div class="help-row"><span>選択行を比較Aにセットして2校比較を開く</span><strong class="tabular">Enter</strong></div>
+      <div class="help-row"><span>大学名検索欄へフォーカス</span><strong class="tabular">/</strong></div>
+      <div class="help-row"><span>このヘルプを開閉 / 閉じる</span><strong class="tabular">? / Esc</strong></div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. MASTER DATA (ALL 50 NATIONAL & PUBLIC MEDICAL SCHOOLS, 2027)
+      // =========================================================================
+      const STORAGE_KEY = 'medsim_japan_v4';
+      const YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+      const REGIONS = ['北海道・東北', '関東・甲信越', '北陸・東海', '近畿', '中国・四国', '九州・沖縄'];
+
+      const CT_SUBJECTS = [
+        { key: 'engR',  label: '英語R',    max: 100 },
+        { key: 'engL',  label: '英語L',    max: 100 },
+        { key: 'mod',   label: '現代文',   max: 110, group: 'jpn' },
+        { key: 'anc',   label: '古文',     max: 45,  group: 'jpn' },
+        { key: 'kan',   label: '漢文',     max: 45,  group: 'jpn' },
+        { key: 'geo',   label: '地理',     max: 100 },
+        { key: 'math1', label: '数学ⅠA',  max: 100 },
+        { key: 'math2', label: '数学ⅡBC', max: 100 },
+        { key: 'phys',  label: '物理',     max: 100 },
+        { key: 'chem',  label: '化学',     max: 100 },
+        { key: 'info',  label: '情報Ⅰ',   max: 100 }
+      ];
+
+      const PRESETS = {
+        z_green:  { name: '緑パック目標 (835)', ct: { engR: 88, engL: 78, mod: 86, anc: 36, kan: 38, geo: 76, math1: 85, math2: 82, phys: 88, chem: 88, info: 90 } },
+        goal_898: { name: '本番目標 (898)',     ct: { engR: 94, engL: 84, mod: 92, anc: 40, kan: 42, geo: 84, math1: 94, math2: 90, phys: 94, chem: 94, info: 90 } },
+        h_rev:    { name: '北大・逆転 (850)',   ct: { engR: 90, engL: 78, mod: 86, anc: 40, kan: 40, geo: 80, math1: 90, math2: 86, phys: 92, chem: 84, info: 84 } },
+        h_std:    { name: '北大・順当 (885)',   ct: { engR: 94, engL: 82, mod: 88, anc: 40, kan: 42, geo: 83, math1: 94, math2: 92, phys: 94, chem: 88, info: 88 } },
+        h_run:    { name: '北大・逃げ切り(915)',ct: { engR: 97, engL: 87, mod: 93, anc: 40, kan: 45, geo: 86, math1: 96, math2: 95, phys: 96, chem: 90, info: 90 } },
+        f_rev:    { name: '福井・逆転 (794)',   ct: { engR: 86, engL: 74, mod: 78, anc: 32, kan: 36, geo: 72, math1: 84, math2: 80, phys: 86, chem: 80, info: 86 } },
+        f_std:    { name: '福井・順当 (828)',   ct: { engR: 90, engL: 76, mod: 82, anc: 34, kan: 38, geo: 75, math1: 88, math2: 84, phys: 90, chem: 83, info: 88 } },
+        f_run:    { name: '福井・逃げ切り(858)',ct: { engR: 94, engL: 80, mod: 84, anc: 36, kan: 40, geo: 78, math1: 90, math2: 88, phys: 92, chem: 86, info: 90 } }
+      };
+
+      const GRADE_META = {
+        A: { label: 'A', name: '逃げ切り圏', cls: 'gA', color: 'var(--ga)', rank: 5, desc: '傾斜共テ率が逃げ切り型以上。多浪面接減点込みでも2次に余裕あり（80%〜）' },
+        B: { label: 'B', name: '順当合格圏', cls: 'gB', color: 'var(--gb)', rank: 4, desc: '傾斜共テ率が順当型以上。現実的な2次得点で合格を狙える王道圏（65〜79%）' },
+        C: { label: 'C', name: 'ボーダー・勝負圏', cls: 'gC', color: 'var(--gc)', rank: 3, desc: '二次逆転型〜順当型未満。2次の上振れ・ケアレスミス回避が必須（45〜64%）' },
+        D: { label: 'D', name: '二次逆転・厳しい', cls: 'gD', color: 'var(--gd)', rank: 2, desc: '共テが逆転型未満、または必要2次学科率が88%超の超高難度（20〜44%）' },
+        E: { label: 'E', name: '再検討・警戒', cls: 'gE', color: 'var(--ge)', rank: 1, desc: '共テ大幅不足、または必要2次学科率95%超で物理的に挽回困難（要回避）' }
+      };
+
+      const TOL_META = {
+        '◎': { rank: 4, cls: 't-best' },
+        '○': { rank: 3, cls: 't-good' },
+        '△': { rank: 2, cls: 't-mid' },
+        '×': { rank: 1, cls: 't-bad' }
+      };
+
+      // [id, name, region, ct[国,地,数,理,英,情], rl[R,L], sec[国,数,理,英,小総,面], itype, tol, kb, ka, b27, ctAvg26, hist[8], baseMin, baseAvg, tarouIntRate, ctRev, ctStd, ctRun, note]
+      const RAW_UNIS = [
+        ['hokudai','北海道','北海道・東北',[80,40,60,60,60,15],[1,1],[0,150,150,150,0,75],'score','○',65.0,66.3,84,84.6,[77.0,77.0,80.0,75.9,73.0,79.4,80.1,81.5],81.0,84.5,0.40,85.0,88.5,91.5,'多浪面接開示実績より40%(30/75)想定'],
+        ['asahikawa','旭川医科','北海道・東北',[100,50,100,100,100,20],[1,1],[0,150,150,150,0,50],'score','○',62.5,64.6,78,76.7,[75.0,72.0,72.6,65.7,69.6,68.0,67.6,70.7],67.9,70.7,0.50,76.5,79.0,82.0,'2027新配点(2次理科150追加)補正'],
+        ['sapporomed','札幌医科','北海道・東北',[150,50,150,200,150,50],[1,1],[0,200,200,200,0,200],'score','△',62.5,64.7,79,80.7,[74.0,73.0,70.6,69.1,70.9,71.5,73.5,68.7],71.3,75.5,0.35,78.7,82.2,85.2,'面接200点・多浪△'],
+        ['hirosaki','弘前','北海道・東北',[200,100,200,300,200,50],[1,1],[0,300,0,300,0,0],'grade','×',62.5,61.3,78,76.2,[78.0,79.0,71.2,65.1,71.7,71.7,72.7,76.5],74.7,77.7,null,76.3,79.8,82.8,'2027面接非得点化も多浪警戒'],
+        ['tohoku','東北','北海道・東北',[100,100,100,100,100,50],[3,1],[0,600,600,600,0,400],'score','○',67.5,68.8,85,85.8,[78.0,null,null,71.8,77.5,73.8,74.3,75.2],75.2,78.7,0.50,83.3,87.8,90.8,'最低非公表(公表平均-3.5pt推定)'],
+        ['akita','秋田','北海道・東北',[100,50,100,200,100,50],[1,1],[0,100,0,100,0,200],'score','×',62.5,63.0,80,80.7,[82.0,82.0,81.1,77.1,75.8,75.2,79.1,78.7],77.7,81.1,0.20,79.3,82.8,85.8,'面接200点重く多浪挽回極めて困難'],
+        ['yamagata','山形','北海道・東北',[200,100,200,200,200,50],[1,1],[0,200,200,200,0,100],'score','○',62.5,64.1,81,81.2,[80.0,79.0,73.9,73.0,73.1,77.0,79.3,75.5],76.2,79.9,0.50,80.1,83.6,86.6,'22歳以上5.3%(全国9位)'],
+        ['fukushimamed','福島県立医科','北海道・東北',[150,50,150,150,150,50],[3,2],[0,200,200,200,0,60],'score','○',62.5,63.1,79,79.8,[70.0,64.0,64.6,63.6,68.3,67.4,64.4,69.4],67.1,70.6,0.50,78.3,80.8,83.8,'面接配点60点と軽め'],
+        ['tsukuba','筑波','関東・甲信越',[200,100,200,200,200,50],[4,1],[0,300,300,300,0,500],'apt','×',65.0,66.1,85,84.1,[79.0,79.0,75.3,74.3,77.8,80.4,75.7,77.4],77.7,81.2,0.35,82.6,87.1,90.1,'2026年21歳以上0名/適面500点/2027情報換算変更'],
+        ['gunma','群馬','関東・甲信越',[100,50,100,100,100,25],[4,1],[0,150,150,0,150,0],'grade','×',62.5,63.7,81,81.4,[70.0,null,66.5,60.1,66.1,67.2,72.2,70.4],68.5,72.0,null,80.2,83.7,86.7,'最低非公表(平均-3.5pt)/2次小論150・段階評価警戒'],
+        ['chiba','千葉','関東・甲信越',[100,50,100,100,100,25],[4,1],[0,300,300,300,0,100],'score','△',67.5,69.7,86,87.0,[73.0,68.0,71.3,68.4,67.8,67.9,67.1,70.4],68.6,72.9,0.35,84.4,88.9,91.9,'浪人率30.8%と低め'],
+        ['tokyo','東京(理三)','関東・甲信越',[22,11,22,22,22,11],[7,3],[80,120,120,120,0,0],'grade','◎',72.5,74.9,90,91.9,[70.0,70.0,68.3,63.2,65.0,69.2,67.0,62.9],66.3,71.5,null,88.8,92.3,94.0,'純粋学科勝負(2次国語80)'],
+        ['tokyosci','東京科学','関東・甲信越',[36,18,36,36,36,18],[3,1],[0,120,120,120,0,0],'grade','△',70.0,70.5,89,89.2,[68.0,66.0,68.4,68.3,68.5,71.2,72.8,69.5],70.1,75.0,null,87.1,91.6,94.0,'面接段階評価(再面接注意)'],
+        ['yokohamacity','横浜市立','関東・甲信越',[200,50,200,200,300,50],[4,1],[0,400,600,400,0,0],'grade','○',67.5,69.1,86,86.1,[75.0,72.0,75.3,71.8,70.2,74.7,74.5,74.0],73.3,76.8,null,84.0,87.5,90.5,'小論・面接段階評価'],
+        ['niigata','新潟','関東・甲信越',[100,50,200,200,200,50],[4,1],[0,400,400,400,0,0],'grade','◎',65.0,66.0,84,80.5,[null,null,null,null,71.2,71.0,71.4,73.2],71.7,75.2,null,80.6,84.1,87.1,'総合非公表(共テ+2次平均推定)/国語圧縮'],
+        ['yamanashi','山梨(後期)','関東・甲信越',[200,100,200,200,200,100],[1,1],[0,600,1000,600,0,100],'score','◎',67.5,68.6,85,85.3,[null,null,null,null,null,65.0,59.8,60.5],61.8,66.2,0.70,83.1,86.6,89.6,'後期のみ/総合非公表(科目別推定)'],
+        ['shinshu','信州','関東・甲信越',[100,50,100,100,100,50],[4,1],[0,150,150,150,0,150],'score','◎',62.5,65.9,83,83.1,[81.0,73.0,79.1,73.5,75.0,73.6,77.8,74.6],75.4,78.9,0.70,82.0,84.5,87.5,'21歳以上5.8%・多浪寛容◎'],
+        ['toyama','富山','北陸・東海',[200,100,200,200,200,100],[4,1],[0,200,200,200,0,100],'score','◎',62.5,63.4,79,80.5,[74.0,73.0,68.4,64.6,69.9,67.6,75.2,68.0],70.2,74.3,0.70,78.6,81.1,84.1,'22歳以上11.4%(全国1位)・◎'],
+        ['kanazawa','金沢','北陸・東海',[200,100,200,200,200,50],[1,1],[0,600,600,600,0,300],'score','△',65.0,66.6,82,80.7,[76.0,72.0,74.5,73.0,79.3,74.9,77.9,75.8],76.5,80.7,0.35,79.5,84.0,87.0,'面接300点・多浪△で重い'],
+        ['fukui','福井','北陸・東海',[200,100,200,200,200,100],[3,1],[0,200,200,200,0,100],'score','○',62.5,63.6,79,81.7,[74.0,75.0,68.5,68.1,69.2,68.3,70.0,71.8],71.8,75.3,0.50,80.0,83.5,86.5,'2023以降最低非公表(平均-3.4pt推定)'],
+        ['gifu','岐阜','北陸・東海',[200,100,200,200,200,50],[3,1],[0,400,400,400,0,0],'grade','○',65.0,64.9,82,81.0,[77.0,78.0,69.5,65.2,74.0,74.1,73.9,74.4],73.9,78.0,null,79.6,83.1,86.1,'面接非得点化'],
+        ['hamamatsu','浜松医科','北陸・東海',[100,50,100,100,100,25],[3,1],[0,200,200,200,0,100],'score','△',65.0,65.3,82,80.1,[69.0,72.0,67.3,63.9,68.7,66.4,69.4,70.9],68.8,72.9,0.35,79.2,83.7,86.7,'浪人率32.4%と低め'],
+        ['nagoya','名古屋','北陸・東海',[200,100,200,200,200,50],[3,1],[0,600,600,600,0,0],'grade','○',67.5,69.7,86,87.3,[74.0,71.0,75.9,70.9,73.8,72.0,78.5,74.8],74.5,79.9,null,84.5,88.0,91.0,'面接非得点化'],
+        ['nagoyacity','名古屋市立','北陸・東海',[125,75,125,100,125,50],[4,1],[0,300,400,300,0,200],'score','○',65.0,65.9,83,82.0,[75.0,74.0,67.7,66.4,67.2,68.1,70.8,68.2],68.9,72.6,0.50,80.6,85.1,88.1,'面接200点'],
+        ['mie','三重','北陸・東海',[100,100,100,200,100,50],[2,1],[0,200,200,200,0,100],'score','◎',65.0,65.7,82,82.8,[82.0,76.0,76.9,73.1,71.2,76.9,79.1,77.8],76.3,79.9,0.70,81.3,83.8,86.8,'22歳以上4.8%(全国10位)・◎'],
+        ['shigamed','滋賀医科','近畿',[200,100,100,100,100,50],[4,1],[0,200,200,200,0,0],'grade','◎',65.0,64.6,82,82.0,[65.0,68.0,65.2,66.3,64.3,67.2,69.1,70.8],67.6,71.5,null,81.0,83.5,86.5,'22歳以上7.4%(全国6位)・◎'],
+        ['kyoto','京都','近畿',[50,50,50,50,50,25],[3,1],[150,250,300,300,0,0],'grade','△',70.0,72.7,89,89.7,[73.0,63.0,69.7,73.3,74.9,67.5,73.9,68.8],71.1,76.1,null,87.3,91.8,94.0,'一般浪人率35.2%/2次国語150'],
+        ['kpu_med','京都府立医科','近畿',[100,50,100,100,100,50],[1,1],[0,200,200,200,0,0],'grade','○',65.0,67.6,83,84.0,[64.0,63.0,62.5,58.4,65.0,66.5,63.2,68.2],65.2,70.2,null,82.4,84.9,87.9,'2次難問型・段階評価'],
+        ['osaka','大阪','近畿',[100,75,100,100,100,25],[3,1],[0,500,500,500,0,0],'grade','◎',70.0,72.2,87,87.7,[79.0,78.0,72.7,75.2,75.4,70.2,73.8,76.6],74.3,79.1,null,85.3,88.8,91.8,'学科重視・◎'],
+        ['omu','大阪公立','近畿',[100,50,200,200,100,25],[3,1],[0,300,300,300,0,0],'grade','○',67.5,68.3,85,84.4,[80.0,77.0,79.3,75.5,74.5,74.3,72.5,76.4],74.9,78.7,null,82.8,86.3,89.3,'面接非得点化'],
+        ['kobe','神戸','近畿',[80,40,80,80,80,20],[4,1],[0,160,160,160,0,0],'grade','○',67.5,68.6,86,86.3,[82.0,76.0,75.7,76.5,80.3,80.2,79.9,76.3],79.0,82.9,null,84.1,87.6,90.6,'面接非得点化'],
+        ['naramed','奈良県立医科','近畿',[100,50,200,300,200,50],[3,1],[0,0,0,0,100,0],'grade','◎',null,69.7,86,86.2,[78.0,75.0,75.6,69.8,74.7,78.6,81.7,83.5],82.6,86.8,null,85.1,87.6,90.6,'2次は小論100のみ(前期ボーダー偏差値なし)'],
+        ['wakayama','和歌山県立医科','近畿',[100,50,100,150,150,50],[3,1],[0,250,250,200,0,0],'grade','◎',62.5,65.1,81,79.9,[67.0,58.0,61.4,57.4,62.3,64.2,70.3,64.1],64.6,70.8,null,79.6,82.1,85.1,'一般浪人率57.9%・◎'],
+        ['tottori','鳥取','中国・四国',[200,100,200,200,200,20],[4,1],[0,200,200,200,0,100],'score','◎',62.5,65.0,82,80.3,[81.0,75.0,74.9,74.0,78.2,76.7,80.1,77.1],77.7,81.0,0.70,80.3,82.8,85.8,'22歳以上6.7%(全国8位)・◎'],
+        ['shimane','島根','中国・四国',[250,100,100,350,100,30],[4,1],[0,300,0,300,0,120],'score','◎',62.5,61.0,79,77.6,[75.0,75.0,73.0,69.3,70.6,76.0,78.4,77.2],75.1,78.6,0.70,77.4,79.9,82.9,'22歳以上10.8%(全国2位)・2次理科なし'],
+        ['okayama','岡山','中国・四国',[100,100,100,100,100,50],[4,1],[0,400,300,400,0,0],'grade','◎',65.0,67.5,84,84.1,[79.0,77.0,79.6,70.9,75.8,76.8,78.7,78.3],77.3,81.9,null,82.0,85.5,88.5,'面接非得点化・◎'],
+        ['hiroshima','広島','中国・四国',[200,100,200,200,200,100],[1,1],[0,600,600,600,0,200],'score','○',65.0,66.5,83,81.9,[76.0,75.0,79.4,78.6,82.9,77.1,74.6,77.2],78.1,81.5,0.50,80.6,85.1,88.1,'2027面接200新設(B配点基準)'],
+        ['yamaguchi','山口','中国・四国',[200,100,200,200,200,50],[4,1],[0,200,200,200,0,0],'grade','△',62.5,65.6,81,82.5,[72.0,77.0,76.5,68.5,73.7,79.3,75.0,81.1],76.7,80.9,null,80.6,84.1,87.1,'面接段階評価(21歳以上4.6%)'],
+        ['tokushima','徳島','中国・四国',[150,50,200,300,200,50],[4,1],[0,200,0,200,0,0],'grade','△',62.5,65.2,82,82.2,[79.0,77.0,73.4,69.7,77.6,74.8,76.7,75.8],76.0,79.7,null,81.1,84.6,87.6,'2027情報50追加・2次理科なし'],
+        ['kagawa','香川','中国・四国',[200,100,100,200,100,20],[4,1],[0,200,200,200,0,100],'score','◎',62.5,64.3,82,79.5,[75.0,78.0,75.4,71.8,72.2,74.6,71.4,73.4],73.2,76.5,0.70,80.0,82.5,85.5,'浪人率58.5%(国公立2位)・2027情報20'],
+        ['ehime','愛媛','中国・四国',[100,50,100,100,100,50],[4,1],[0,200,200,0,200,100],'score','△',62.5,64.2,79,78.4,[76.0,76.0,74.0,75.0,69.2,72.1,77.1,75.5],73.8,76.7,0.35,76.8,81.3,84.3,'2次総合問題200・多浪△'],
+        ['kochi','高知','中国・四国',[200,100,200,200,200,50],[4,1],[0,300,300,300,0,100],'score','◎',62.5,64.3,80,78.3,[72.0,75.0,71.9,71.4,69.9,70.7,76.3,73.7],72.7,75.6,0.70,78.3,80.8,83.8,'22歳以上8.2%(全国4位)・浪人率国公立1位'],
+        ['kyushu','九州','九州・沖縄',[100,50,100,100,100,25],[1,1],[0,250,250,200,0,0],'grade','◎',67.5,69.1,85,86.9,[77.0,76.0,71.7,74.1,74.5,78.0,83.3,72.7],76.7,81.3,null,83.8,87.3,90.3,'純粋学科重視・◎'],
+        ['saga','佐賀','九州・沖縄',[140,70,140,140,140,10],[3,1],[0,80,80,80,0,60],'score','×',62.5,64.0,81,81.3,[80.0,80.0,81.5,77.3,78.3,76.7,77.6,78.8],78.1,81.4,0.20,80.1,83.6,86.6,'2026年21歳以上0名(多浪最警戒)'],
+        ['nagasaki','長崎','九州・沖縄',[100,50,100,100,100,15],[4,1],[0,250,250,200,0,190],'score','△',65.0,65.8,81,79.7,[82.0,76.0,74.5,73.9,70.3,77.5,76.7,77.4],75.6,79.4,0.35,78.5,83.0,86.0,'面接150+調査書40/21歳以上1.8%'],
+        ['kumamoto','熊本','九州・沖縄',[100,50,100,100,100,50],[4,1],[0,200,200,200,0,200],'score','△',65.0,66.0,82,82.6,[76.0,79.0,72.7,70.0,75.7,72.0,71.7,76.0],73.9,77.8,0.35,80.2,84.7,87.7,'面接200点・多浪△'],
+        ['oita','大分','九州・沖縄',[100,50,100,100,100,50],[1,1],[0,100,200,100,0,150],'score','◎',62.5,64.7,80,80.5,[68.0,69.0,68.1,67.1,72.3,72.0,74.6,76.2],72.9,76.5,0.70,79.2,81.7,84.7,'22歳以上7.0%(全国7位)・◎'],
+        ['miyazaki','宮崎','九州・沖縄',[200,100,200,200,200,100],[4,1],[0,200,200,200,0,0],'grade','◎',62.5,63.9,81,81.6,[77.0,69.0,null,null,70.2,71.1,74.9,66.6],70.9,74.3,null,80.2,82.7,85.7,'22歳以上8.7%(全国3位)・◎'],
+        ['kagoshima','鹿児島','九州・沖縄',[200,100,200,200,200,25],[3,1],[0,200,400,200,0,120],'score','○',62.5,66.0,81,82.3,[81.0,80.0,78.5,75.7,76.7,76.9,79.2,80.7],78.5,82.1,0.50,80.5,84.0,87.0,'21歳以上5.5%'],
+        ['ryukyu','琉球','九州・沖縄',[200,100,200,200,200,100],[1,1],[0,200,200,200,0,200],'score','◎',62.5,62.5,79,81.3,[81.0,79.0,77.9,73.9,77.4,77.8,79.3,75.6],77.6,80.9,0.70,78.9,82.4,85.4,'22歳以上8.2%(全国4位)/3浪以上9.1%']
+      ];
+
+      const UNIVERSITIES = RAW_UNIS.map((row, idx) => {
+        const [id, name, region, ct, rl, secArr, itype, tol, kb, ka, b27, ctAvg26, hist, min, avg, tInt, ctRev, ctStd, ctRun, note] = row;
+        const oName = id === 'ehime' ? '総合問題' : (secArr[4] > 0 ? '小論文' : '');
+        const pass = id === 'fukui' ? 72.6 : Math.round((min + 1.0) * 10) / 10;
+        return {
+          idx, id, name, region, ct, rl,
+          sec: { k: secArr[0], m: secArr[1], s: secArr[2], e: secArr[3], o: secArr[4], oName, i: secArr[5] },
+          itype, tol, kb, ka, b27, ctAvg26, hist, min, pass, avg, tInt, ctRev, ctStd, ctRun, note,
+          is2027New: note.indexOf('2027') !== -1
+        };
+      });
+      const UNI_MAP = {};
+      UNIVERSITIES.forEach(u => { UNI_MAP[u.id] = u; });
+
+      const SORT_DEFAULTS = {
+        grade: 'desc', kb: 'desc', ka: 'desc', reqSubRate: 'asc',
+        ctRate: 'desc', ctDiff: 'desc', secRatio: 'desc', tol: 'desc', region: 'asc'
+      };
+
+      // =========================================================================
+      // 2. STATE & SAFE DEEP-MERGE PERSISTENCE
+      // =========================================================================
+      const isMobileInit = () => window.innerWidth < 768;
+
+      function createDefaultState() {
+        return {
+          theme: 'dark',
+          tab: 'list',
+          ctOpen: !isMobileInit(),
+          guideOpen: !isMobileInit(),
+          intMode: 'strict',      // 'strict' | 'mild' | 'active'
+          targetMode: 'min',      // 'min' | 'pass' | 'avg'
+          compareA: 'hokudai',
+          compareB: 'fukui',
+          histUni: 'hokudai',
+          filterRegion: 'all',
+          filterTol: 'all',
+          filterGrade: 'all',     // 'all' | 'AB' | 'ABC' | 'A' | 'B' | 'C' | 'D' | 'E'
+          searchQuery: '',
+          sortBy: 'grade',
+          sortDir: 'desc',
+          kbIndex: 0,
+          ct: Object.assign({}, PRESETS.z_green.ct),
+          customInt: {},
+          mySec: {}
+        };
+      }
+
+      function loadState() {
+        const def = createDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return def;
+          const p = JSON.parse(raw);
+          if (!p || typeof p !== 'object') return def;
+          const merged = Object.assign({}, def, p);
+          merged.ct = Object.assign({}, def.ct, (p.ct && typeof p.ct === 'object') ? p.ct : {});
+          merged.customInt = (p.customInt && typeof p.customInt === 'object') ? p.customInt : {};
+          merged.mySec = (p.mySec && typeof p.mySec === 'object') ? p.mySec : {};
+          if (!UNI_MAP[merged.compareA]) merged.compareA = 'hokudai';
+          if (!UNI_MAP[merged.compareB]) merged.compareB = 'fukui';
+          if (!UNI_MAP[merged.histUni]) merged.histUni = 'hokudai';
+          return merged;
+        } catch (e) {
+          return def;
+        }
+      }
+
+      let state = loadState();
+      let currentFiltered = [];
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      // =========================================================================
+      // 3. CALCULATION ENGINE
+      // =========================================================================
+      const r1 = (n) => Math.round(n * 10) / 10;
+      const r2 = (n) => Math.round(n * 100) / 100;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      function calcRawTotal(ct) { return CT_SUBJECTS.reduce((s, x) => s + (Number(ct[x.key]) || 0), 0); }
+      function calcJpnRaw(ct) { return (Number(ct.mod) || 0) + (Number(ct.anc) || 0) + (Number(ct.kan) || 0); }
+
+      function getMaxes(u) {
+        const ctMax = u.ct[0] + u.ct[1] + u.ct[2] + u.ct[3] + u.ct[4] + u.ct[5];
+        const secSubMax = u.sec.k + u.sec.m + u.sec.s + u.sec.e + u.sec.o;
+        const secMax = secSubMax + u.sec.i;
+        return { ctMax, secSubMax, secMax, totalMax: ctMax + secMax };
+      }
+
+      function calcUniCT(u, ct) {
+        const [wJpn, wGeo, wMath, wSci, wEng, wInfo] = u.ct;
+        const rlSum = u.rl[0] + u.rl[1];
+        const wEngR = wEng * (u.rl[0] / rlSum);
+        const wEngL = wEng * (u.rl[1] / rlSum);
+
+        const mod = (Number(ct.mod) || 0) * (wJpn / 200);
+        const anc = (Number(ct.anc) || 0) * (wJpn / 200);
+        const kan = (Number(ct.kan) || 0) * (wJpn / 200);
+        const jpn = mod + anc + kan;
+        const geo = (Number(ct.geo) || 0) * (wGeo / 100);
+        const math1 = (Number(ct.math1) || 0) * (wMath / 200);
+        const math2 = (Number(ct.math2) || 0) * (wMath / 200);
+        const phys = (Number(ct.phys) || 0) * (wSci / 200);
+        const chem = (Number(ct.chem) || 0) * (wSci / 200);
+        const engR = (Number(ct.engR) || 0) * (wEngR / 100);
+        const engL = (Number(ct.engL) || 0) * (wEngL / 100);
+        let info = (Number(ct.info) || 0) * (wInfo / 100);
+        if (u.id === 'tsukuba') {
+          info = (25 + (Number(ct.info) || 0) * 0.75) * 0.5;
+        }
+
+        const total = jpn + geo + math1 + math2 + phys + chem + engR + engL + info;
+        const ctMax = wJpn + wGeo + wMath + wSci + wEng + wInfo;
+        return {
+          total: r2(total),
+          ctMax,
+          rate: r1((total / ctMax) * 100),
+          parts: {
+            engR: r1(engR), engL: r1(engL), mod: r1(mod), anc: r1(anc), kan: r1(kan),
+            jpn: r1(jpn), geo: r1(geo), math: r1(math1 + math2), sci: r1(phys + chem), info: r1(info)
+          }
+        };
+      }
+
+      function getInterviewScore(u) {
+        if (u.sec.i <= 0) return 0;
+        if (typeof state.customInt[u.id] === 'number') {
+          return clamp(state.customInt[u.id], 0, u.sec.i);
+        }
+        const activeRate = u.itype === 'apt' ? 0.70 : 0.80;
+        let rate = u.tInt != null ? u.tInt : 0;
+        if (state.intMode === 'active') rate = activeRate;
+        else if (state.intMode === 'mild') rate = Math.min(activeRate, rate + 0.10);
+        return Math.round(u.sec.i * rate);
+      }
+
+      function evaluateUni(u) {
+        const maxes = getMaxes(u);
+        const ctRes = calcUniCT(u, state.ct);
+        const intScore = getInterviewScore(u);
+
+        const targetRate = state.targetMode === 'avg' ? u.avg : (state.targetMode === 'pass' ? u.pass : u.min);
+        const targetTotal = r1(maxes.totalMax * (targetRate / 100));
+        const reqSecTotal = Math.max(0, r1(targetTotal - ctRes.total));
+        const reqSubPts = Math.max(0, r1(reqSecTotal - intScore));
+        const reqSubRate = maxes.secSubMax > 0 ? r1((reqSubPts / maxes.secSubMax) * 100) : 0;
+
+        let grade = 'E';
+        if (ctRes.rate >= u.ctRun) grade = 'A';
+        else if (ctRes.rate >= u.ctStd) grade = 'B';
+        else if (ctRes.rate >= u.ctRev) grade = 'C';
+        else if (ctRes.rate >= u.ctRev - 3.5) grade = 'D';
+        else grade = 'E';
+
+        let capNote = '';
+        if (maxes.secSubMax > 0) {
+          if (reqSubRate > 95) { grade = 'E'; capNote = '必要2次学科率95%超のため強制E'; }
+          else if (reqSubRate > 88 && (grade === 'A' || grade === 'B' || grade === 'C')) { grade = 'D'; capNote = '必要2次学科率88%超のため最大D'; }
+          else if (reqSubRate > 82 && (grade === 'A' || grade === 'B')) { grade = 'C'; capNote = '必要2次学科率82%超のため最大C'; }
+        }
+
+        return {
+          u, maxes, ctRes, intScore, targetRate, targetTotal,
+          reqSecTotal, reqSubPts, reqSubRate,
+          grade, gMeta: GRADE_META[grade], capNote,
+          ctDiff: r1(ctRes.rate - u.b27),
+          marginStd: r1(ctRes.rate - u.ctStd),
+          secRatio: r1((maxes.secMax / maxes.totalMax) * 100)
+        };
+      }
+
+      function allocateSecondary(u, reqPts) {
+        const list = [];
+        if (u.sec.e > 0) list.push({ key: 'e', label: '英語', max: u.sec.e });
+        if (u.sec.m > 0) list.push({ key: 'm', label: '数学', max: u.sec.m });
+        if (u.sec.s > 0) {
+          const half = u.sec.s / 2;
+          list.push({ key: 'phys', label: '物理', max: half });
+          list.push({ key: 'chem', label: '化学', max: half });
+        }
+        if (u.sec.k > 0) list.push({ key: 'k', label: '国語', max: u.sec.k });
+        if (u.sec.o > 0) list.push({ key: 'o', label: u.sec.oName || '小論/総合', max: u.sec.o });
+        const sumMax = list.reduce((s, x) => s + x.max, 0);
+        if (sumMax <= 0) return [];
+        const ratio = clamp(reqPts / sumMax, 0, 1);
+        return list.map(x => ({ key: x.key, label: x.label, max: x.max, pts: Math.round(x.max * ratio), pct: Math.round(ratio * 100) }));
+      }
+
+      function detectPreset() {
+        const keys = Object.keys(PRESETS);
+        for (let i = 0; i < keys.length; i++) {
+          if (CT_SUBJECTS.every(s => Number(state.ct[s.key]) === Number(PRESETS[keys[i]].ct[s.key]))) return keys[i];
+        }
+        return null;
+      }
+
+      // =========================================================================
+      // 4. RENDER: THEME, STICKY BAR, GRADE GUIDE, GLOBAL BAR, CT PANEL, BOTTOM BAR
+      // =========================================================================
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const tb = document.getElementById('themeBtn');
+        if (tb) tb.textContent = state.theme === 'dark' ? '☀' : '☾';
+      }
+
+      function toggleCTOpen(force) {
+        state.ctOpen = typeof force === 'boolean' ? force : !state.ctOpen;
+        saveState();
+        syncCTVisibility();
+        renderMobileBottomBar();
+        if (state.ctOpen && window.innerWidth < 1120) {
+          const p = document.getElementById('ctPanel');
+          if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      function syncCTVisibility() {
+        const ws = document.getElementById('workspace');
+        const panel = document.getElementById('ctPanel');
+        const bar = document.getElementById('stickyCtBar');
+        if (ws) ws.classList.toggle('ct-collapsed', !state.ctOpen);
+        if (panel) panel.classList.toggle('hidden', !state.ctOpen);
+        if (bar) bar.classList.toggle('hidden', state.ctOpen);
+        if (!state.ctOpen) renderStickyBar();
+      }
+
+      function renderStickyBar() {
+        const bar = document.getElementById('stickyCtBar');
+        if (!bar) return;
+        const tot = calcRawTotal(state.ct);
+        const ap = detectPreset();
+        const counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+        UNIVERSITIES.forEach(u => { counts[evaluateUni(u).grade]++; });
+
+        bar.innerHTML = `
+          <div class="sticky-ct-inner">
+            <div class="sticky-ct-left">
+              <span class="sticky-score tabular">${tot}<span style="font-size:12px;color:var(--text-2);font-weight:700;"> / 1000 (${(tot / 10).toFixed(1)}%)</span></span>
+              <span class="tag-mini" style="margin:0;">${ap ? PRESETS[ap].name : 'カスタム'}</span>
+              <div class="sticky-badges tabular">
+                ${['A', 'B', 'C', 'D', 'E'].map(g => `<span class="mini-g ${GRADE_META[g].cls}">${g}:${counts[g]}</span>`).join('')}
+              </div>
+            </div>
+            <button class="btn-open-ct" id="openCtFromBar">入力を開く ▼</button>
+          </div>
+        `;
+        const btn = document.getElementById('openCtFromBar');
+        if (btn) btn.addEventListener('click', () => toggleCTOpen(true));
+      }
+
+      function renderGradeGuide() {
+        const el = document.getElementById('gradeGuide');
+        if (!el) return;
+        el.innerHTML = `
+          <div class="guide-head" id="guideToggle">
+            <div class="guide-pills-inline">
+              <strong style="font-size:12.5px;margin-right:4px;">A〜E判定ガイド</strong>
+              ${['A', 'B', 'C', 'D', 'E'].map(g => `<span class="grade-pill ${GRADE_META[g].cls}">${g} ${GRADE_META[g].name}</span>`).join('')}
+            </div>
+            <span style="font-size:12px;color:var(--text-2);font-weight:700;">${state.guideOpen ? '閉じる ▲' : '詳細を見る ▼'}</span>
+          </div>
+          ${state.guideOpen ? `
+            <div class="guide-grid">
+              ${['A', 'B', 'C', 'D', 'E'].map(g => `
+                <div class="guide-item">
+                  <div><span class="grade-pill ${GRADE_META[g].cls}">${g} ${GRADE_META[g].name}</span></div>
+                  <div class="guide-desc">${GRADE_META[g].desc}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        `;
+        const tg = document.getElementById('guideToggle');
+        if (tg) tg.addEventListener('click', () => { state.guideOpen = !state.guideOpen; saveState(); renderGradeGuide(); });
+      }
+
+      function renderGlobalBar() {
+        const el = document.getElementById('globalBar');
+        if (!el) return;
+        el.innerHTML = `
+          <div>
+            <div class="seg-title">多浪面接モード（全国50校一括）</div>
+            <div class="seg-group">
+              <button class="seg-btn ${state.intMode === 'strict' ? 'active' : ''}" data-int-mode="strict">多浪厳しめ</button>
+              <button class="seg-btn ${state.intMode === 'mild' ? 'active' : ''}" data-int-mode="mild">やや甘め(+10pt)</button>
+              <button class="seg-btn ${state.intMode === 'active' ? 'active' : ''}" data-int-mode="active">現役標準</button>
+            </div>
+          </div>
+          <div>
+            <div class="seg-title">目標総合ライン（過去8年基準）</div>
+            <div class="seg-group">
+              <button class="seg-btn ${state.targetMode === 'min' ? 'active' : ''}" data-target-mode="min">合格最低</button>
+              <button class="seg-btn ${state.targetMode === 'pass' ? 'active' : ''}" data-target-mode="pass">確実合格</button>
+              <button class="seg-btn ${state.targetMode === 'avg' ? 'active' : ''}" data-target-mode="avg">合格者平均</button>
+            </div>
+          </div>
+        `;
+        el.querySelectorAll('[data-int-mode]').forEach(b => b.addEventListener('click', () => {
+          state.intMode = b.dataset.intMode; state.customInt = {}; saveState();
+          renderGlobalBar(); renderMain(); if (!state.ctOpen) renderStickyBar();
+        }));
+        el.querySelectorAll('[data-target-mode]').forEach(b => b.addEventListener('click', () => {
+          state.targetMode = b.dataset.targetMode; saveState();
+          renderGlobalBar(); renderMain(); if (!state.ctOpen) renderStickyBar();
+        }));
+      }
+
+      function renderCTPanel() {
+        const el = document.getElementById('ctPanel');
+        if (!el) return;
+        const tot = calcRawTotal(state.ct);
+        const jpn = calcJpnRaw(state.ct);
+        const ap = detectPreset();
+
+        const rowHtml = (s) => `
+          <div class="ct-row">
+            <div class="ct-row-top">
+              <label class="ct-label" for="ct_n_${s.key}">${s.label}<span style="font-size:11px;color:var(--text-3);margin-left:3px;">/${s.max}</span></label>
+              <div class="ct-controls">
+                <button type="button" class="step-btn" data-step-k="${s.key}" data-step-d="-1" aria-label="${s.label}を1点減らす">−</button>
+                <input id="ct_n_${s.key}" type="number" inputmode="numeric" class="num-input tabular" min="0" max="${s.max}" value="${state.ct[s.key]}" data-ct-n="${s.key}" />
+                <button type="button" class="step-btn" data-step-k="${s.key}" data-step-d="1" aria-label="${s.label}を1点増やす">+</button>
+              </div>
+            </div>
+            <input type="range" min="0" max="${s.max}" step="1" value="${state.ct[s.key]}" data-ct-r="${s.key}" />
+          </div>
+        `;
+
+        el.innerHTML = `
+          <div class="ct-panel-head">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <strong style="font-size:14.5px;">共通テスト 11科目</strong>
+              <span id="presetTag" class="tag-mini" style="margin:0;">${ap ? PRESETS[ap].name : 'カスタム'}</span>
+            </div>
+            <button type="button" class="btn-close-ct" id="closeCtBtn">閉じる ▲</button>
+          </div>
+          <div class="ct-total-box">
+            <div>
+              <div style="font-size:11.5px;color:var(--text-2);font-weight:700;">素点合計</div>
+              <div style="font-size:10.5px;color:var(--text-3);">現・古・漢 完全分割</div>
+            </div>
+            <div class="tabular">
+              <span id="ctTotNum" class="ct-total-num">${tot}</span>
+              <span style="font-size:12.5px;color:var(--text-2);font-weight:700;"> / 1000 (<span id="ctTotPct">${(tot / 10).toFixed(1)}</span>%)</span>
+            </div>
+          </div>
+          <div class="preset-grid">
+            ${Object.keys(PRESETS).map(k => `<button type="button" class="preset-btn ${ap === k ? 'active' : ''}" data-preset="${k}">${PRESETS[k].name}</button>`).join('')}
+          </div>
+          ${CT_SUBJECTS.slice(0, 2).map(rowHtml).join('')}
+          <div class="jpn-box">
+            <div class="jpn-head">
+              <span style="font-weight:700;color:var(--cyan);">国語（現110・古45・漢45）</span>
+              <span class="tabular" style="color:var(--text-2);">小計 <strong id="jpnTot" style="color:var(--text);">${jpn}</strong> / 200</span>
+            </div>
+            ${CT_SUBJECTS.slice(2, 5).map(rowHtml).join('')}
+          </div>
+          ${CT_SUBJECTS.slice(5).map(rowHtml).join('')}
+        `;
+
+        const syncAfterEdit = (k) => {
+          const num = document.getElementById('ct_n_' + k);
+          const rng = el.querySelector('[data-ct-r="' + k + '"]');
+          if (num) num.value = state.ct[k];
+          if (rng) rng.value = state.ct[k];
+          const t = calcRawTotal(state.ct);
+          const j = calcJpnRaw(state.ct);
+          const p = detectPreset();
+          const n1 = document.getElementById('ctTotNum');
+          const n2 = document.getElementById('ctTotPct');
+          const n3 = document.getElementById('jpnTot');
+          const tg = document.getElementById('presetTag');
+          if (n1) n1.textContent = String(t);
+          if (n2) n2.textContent = (t / 10).toFixed(1);
+          if (n3) n3.textContent = String(j);
+          if (tg) tg.textContent = p ? PRESETS[p].name : 'カスタム';
+          el.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === p));
+          saveState();
+          renderMain();
+          if (!state.ctOpen) renderStickyBar();
+        };
+
+        const cBtn = document.getElementById('closeCtBtn');
+        if (cBtn) cBtn.addEventListener('click', () => toggleCTOpen(false));
+
+        el.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+          state.ct = Object.assign({}, PRESETS[b.dataset.preset].ct);
+          saveState(); renderCTPanel(); renderMain(); if (!state.ctOpen) renderStickyBar();
+        }));
+        el.querySelectorAll('[data-ct-r]').forEach(r => r.addEventListener('input', () => {
+          const k = r.dataset.ctR; state.ct[k] = Number(r.value); syncAfterEdit(k);
+        }));
+        el.querySelectorAll('[data-ct-n]').forEach(n => n.addEventListener('input', () => {
+          const k = n.dataset.ctN; const sub = CT_SUBJECTS.find(s => s.key === k);
+          state.ct[k] = clamp(Number(n.value) || 0, 0, sub ? sub.max : 100); syncAfterEdit(k);
+        }));
+        el.querySelectorAll('[data-step-k]').forEach(b => b.addEventListener('click', () => {
+          const k = b.dataset.stepK; const d = Number(b.dataset.stepD);
+          const sub = CT_SUBJECTS.find(s => s.key === k);
+          state.ct[k] = clamp((Number(state.ct[k]) || 0) + d, 0, sub ? sub.max : 100);
+          syncAfterEdit(k);
+        }));
+      }
+
+      function renderMobileBottomBar() {
+        const el = document.getElementById('mobileBottomBar');
+        if (!el) return;
+        el.innerHTML = `
+          <div class="m-bbar-inner">
+            <button class="m-bbar-btn ${state.tab === 'list' ? 'active' : ''}" data-mtab="list">
+              <span style="font-size:17px;">☰</span><span>全国50校</span>
+            </button>
+            <button class="m-bbar-btn ${state.tab === 'compare' ? 'active' : ''}" data-mtab="compare">
+              <span style="font-size:17px;">⇄</span><span>2校比較</span>
+            </button>
+            <button class="m-bbar-btn ${state.tab === 'history' ? 'active' : ''}" data-mtab="history">
+              <span style="font-size:17px;">∿</span><span>過去8年</span>
+            </button>
+            <button class="m-bbar-btn ${state.ctOpen ? 'ct-open' : ''}" id="mCtToggle">
+              <span style="font-size:17px;">${state.ctOpen ? '▲' : '✎'}</span><span>${state.ctOpen ? '入力を閉じる' : '共テ入力'}</span>
+            </button>
+          </div>
+        `;
+        el.querySelectorAll('[data-mtab]').forEach(b => b.addEventListener('click', () => {
+          state.tab = b.dataset.mtab; saveState(); renderMain(); renderMobileBottomBar();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }));
+        const mct = document.getElementById('mCtToggle');
+        if (mct) mct.addEventListener('click', () => toggleCTOpen());
+      }
+
+      // =========================================================================
+      // 5. VIEW 1: 50 UNIVERSITIES LIST (DESKTOP TABLE + MOBILE CARD LIST)
+      // =========================================================================
+      function getFilteredEvals() {
+        const all = UNIVERSITIES.map(evaluateUni);
+        const q = (state.searchQuery || '').trim().toLowerCase();
+        const filtered = all.filter(ev => {
+          if (state.filterRegion !== 'all' && ev.u.region !== state.filterRegion) return false;
+          if (state.filterGrade === 'AB' && ev.grade !== 'A' && ev.grade !== 'B') return false;
+          else if (state.filterGrade === 'ABC' && ev.grade !== 'A' && ev.grade !== 'B' && ev.grade !== 'C') return false;
+          else if (['A', 'B', 'C', 'D', 'E'].indexOf(state.filterGrade) !== -1 && ev.grade !== state.filterGrade) return false;
+          if (state.filterTol === 'best' && ev.u.tol !== '◎') return false;
+          if (state.filterTol === 'good' && ev.u.tol !== '◎' && ev.u.tol !== '○') return false;
+          if (state.filterTol === 'noX' && ev.u.tol === '×') return false;
+          if (q && ev.u.name.toLowerCase().indexOf(q) === -1 && ev.u.region.toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+        filtered.sort((a, b) => {
+          const s = state.sortBy;
+          if (s === 'kb') {
+            if (a.u.kb == null && b.u.kb == null) return 0;
+            if (a.u.kb == null) return 1;
+            if (b.u.kb == null) return -1;
+            if (a.u.kb !== b.u.kb) return (a.u.kb - b.u.kb) * dir;
+            return (a.u.ka - b.u.ka) * dir;
+          }
+          if (s === 'ka') return (a.u.ka - b.u.ka) * dir;
+          if (s === 'grade') {
+            if (a.gMeta.rank !== b.gMeta.rank) return (a.gMeta.rank - b.gMeta.rank) * dir;
+            return (a.marginStd - b.marginStd) * dir;
+          }
+          if (s === 'ctRate') return (a.ctRes.rate - b.ctRes.rate) * dir;
+          if (s === 'ctDiff') return (a.ctDiff - b.ctDiff) * dir;
+          if (s === 'reqSubRate') return (a.reqSubRate - b.reqSubRate) * dir;
+          if (s === 'secRatio') return (a.secRatio - b.secRatio) * dir;
+          if (s === 'tol') {
+            const ta = TOL_META[a.u.tol].rank, tb = TOL_META[b.u.tol].rank;
+            return ta !== tb ? (ta - tb) * dir : (a.gMeta.rank - b.gMeta.rank) * dir;
+          }
+          return (a.u.idx - b.u.idx) * dir;
+        });
+        return { all, filtered };
+      }
+
+      function renderListView() {
+        const { all, filtered } = getFilteredEvals();
+        currentFiltered = filtered;
+        if (state.kbIndex >= filtered.length) state.kbIndex = Math.max(0, filtered.length - 1);
+
+        const counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+        all.forEach(ev => { counts[ev.grade]++; });
+
+        const thSort = (key, label) => {
+          const active = state.sortBy === key;
+          const arrow = active ? (state.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+          return `<th class="sortable ${active ? 'sort-active' : ''}" data-th-sort="${key}">${label}${arrow}</th>`;
+        };
+
+        return `
+          <div class="summary-chips">
+            <button class="sum-chip ${state.filterGrade === 'all' ? 'active' : ''}" data-fg="all">全50校</button>
+            <button class="sum-chip ${state.filterGrade === 'AB' ? 'active' : ''}" data-fg="AB">A〜B (${counts.A + counts.B})</button>
+            <button class="sum-chip ${state.filterGrade === 'ABC' ? 'active' : ''}" data-fg="ABC">A〜C (${counts.A + counts.B + counts.C})</button>
+            ${['A', 'B', 'C', 'D', 'E'].map(g => `
+              <button class="sum-chip ${state.filterGrade === g ? 'active' : ''}" data-fg="${g}">
+                <span style="color:${GRADE_META[g].color};">${g}</span> ${counts[g]}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="filter-bar">
+            <input id="searchInput" type="text" class="text-input" placeholder="大学名・地域で検索..." value="${state.searchQuery}" />
+            <select id="regionSel" class="select-input">
+              <option value="all">全地域</option>
+              ${REGIONS.map(r => `<option value="${r}" ${state.filterRegion === r ? 'selected' : ''}>${r}</option>`).join('')}
+            </select>
+            <select id="tolSel" class="select-input">
+              <option value="all" ${state.filterTol === 'all' ? 'selected' : ''}>寛容度：全て</option>
+              <option value="best" ${state.filterTol === 'best' ? 'selected' : ''}>◎のみ</option>
+              <option value="good" ${state.filterTol === 'good' ? 'selected' : ''}>◎・○のみ</option>
+              <option value="noX" ${state.filterTol === 'noX' ? 'selected' : ''}>×を除外</option>
+            </select>
+            <select id="sortSel" class="select-input">
+              <option value="grade" ${state.sortBy === 'grade' ? 'selected' : ''}>判定順</option>
+              <option value="kb" ${state.sortBy === 'kb' ? 'selected' : ''}>河合ボーダー偏差値</option>
+              <option value="ka" ${state.sortBy === 'ka' ? 'selected' : ''}>河合 合格者平均偏差値</option>
+              <option value="reqSubRate" ${state.sortBy === 'reqSubRate' ? 'selected' : ''}>必要2次学科率</option>
+              <option value="ctRate" ${state.sortBy === 'ctRate' ? 'selected' : ''}>傾斜共テ率</option>
+              <option value="ctDiff" ${state.sortBy === 'ctDiff' ? 'selected' : ''}>共テボーダー差</option>
+              <option value="secRatio" ${state.sortBy === 'secRatio' ? 'selected' : ''}>2次比率</option>
+              <option value="tol" ${state.sortBy === 'tol' ? 'selected' : ''}>多浪寛容度</option>
+              <option value="region" ${state.sortBy === 'region' ? 'selected' : ''}>地域・大学順</option>
+            </select>
+            <button id="sortDirBtn" class="sort-dir-btn">${state.sortDir === 'asc' ? '↑ 昇順' : '↓ 降順'}</button>
+          </div>
+
+          <!-- PC / iPad Table -->
+          <div class="table-wrap">
+            <table class="uni-table">
+              <thead>
+                <tr>
+                  ${thSort('region', '大学名')}
+                  ${thSort('grade', '判定')}
+                  ${thSort('kb', '河合偏差値')}
+                  ${thSort('tol', '寛容')}
+                  ${thSort('ctRate', '傾斜共テ / B差')}
+                  <th>面接想定</th>
+                  ${thSort('reqSubRate', '必要2次学科')}
+                  ${thSort('secRatio', '2次比')}
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.length === 0 ? `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-3);">該当する大学がありません</td></tr>` : filtered.map((ev, i) => {
+                  const u = ev.u;
+                  const bColor = ev.reqSubRate > 88 ? 'var(--ge)' : ev.reqSubRate > 78 ? 'var(--gc)' : ev.reqSubRate > 65 ? 'var(--gb)' : 'var(--ga)';
+                  const diffStr = (ev.ctDiff >= 0 ? '+' : '') + ev.ctDiff.toFixed(1) + '%';
+                  return `
+                    <tr class="${i === state.kbIndex ? 'kb-active' : ''}" data-row-id="${u.id}" data-row-idx="${i}">
+                      <td>
+                        <div style="font-weight:700;">
+                          ${u.name}
+                          ${u.is2027New ? '<span class="tag-mini tag-new">2027変更</span>' : ''}
+                          ${u.tol === '×' ? '<span class="tag-mini tag-warn">⚠多浪警戒</span>' : ''}
+                        </div>
+                        <div style="font-size:10.5px;color:var(--text-3);">${u.region}</div>
+                      </td>
+                      <td><span class="grade-pill ${ev.gMeta.cls}">${ev.gMeta.label} ${ev.gMeta.name}</span></td>
+                      <td class="tabular">
+                        <div style="font-weight:800;">${u.kb != null ? u.kb.toFixed(1) : '—'}</div>
+                        <div style="font-size:10.5px;color:var(--text-3);">平均 ${u.ka.toFixed(1)}</div>
+                      </td>
+                      <td><span class="tol-badge ${TOL_META[u.tol].cls}">${u.tol}</span></td>
+                      <td class="tabular">
+                        <div><strong>${ev.ctRes.rate.toFixed(1)}%</strong> <span style="font-size:11px;font-weight:700;color:${ev.ctDiff >= 0 ? 'var(--ga)' : 'var(--ge)'};">(${diffStr})</span></div>
+                        <div style="font-size:10.5px;color:var(--text-3);">${ev.ctRes.total.toFixed(1)}/${ev.ctRes.ctMax} (B:${u.b27}%)</div>
+                      </td>
+                      <td class="tabular">${u.sec.i > 0 ? `<strong>${ev.intScore}</strong><span style="font-size:11px;color:var(--text-3);">/${u.sec.i}</span>` : '<span style="font-size:11px;color:var(--text-2);">段階</span>'}</td>
+                      <td class="tabular" style="min-width:120px;">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+                          <strong style="color:${bColor};">${ev.reqSubRate.toFixed(1)}%</strong>
+                          <span style="font-size:10.5px;color:var(--text-3);">${ev.reqSubPts.toFixed(0)}/${ev.maxes.secSubMax}</span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill" style="width:${clamp(ev.reqSubRate, 0, 100)}%;background:${bColor};"></div></div>
+                      </td>
+                      <td class="tabular" style="color:var(--text-2);font-weight:600;">${ev.secRatio.toFixed(0)}%</td>
+                      <td style="white-space:nowrap;">
+                        <button class="act-btn ${state.compareA === u.id ? 'on-a' : ''}" data-set-a="${u.id}">A</button>
+                        <button class="act-btn ${state.compareB === u.id ? 'on-b' : ''}" data-set-b="${u.id}">B</button>
+                        <button class="act-btn" data-go-hist="${u.id}">8年</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Card List (< 768px) -->
+          <div class="mobile-card-list">
+            ${filtered.length === 0 ? `<div class="card" style="text-align:center;color:var(--text-3);">該当する大学がありません</div>` : filtered.map(ev => {
+              const u = ev.u;
+              const bColor = ev.reqSubRate > 88 ? 'var(--ge)' : ev.reqSubRate > 78 ? 'var(--gc)' : ev.reqSubRate > 65 ? 'var(--gb)' : 'var(--ga)';
+              const diffStr = (ev.ctDiff >= 0 ? '+' : '') + ev.ctDiff.toFixed(1) + '%';
+              return `
+                <article class="m-uni-card" data-row-id="${u.id}">
+                  <div class="m-uni-top">
+                    <div>
+                      <div style="font-size:15.5px;font-weight:800;">
+                        ${u.name}
+                        ${u.is2027New ? '<span class="tag-mini tag-new">2027</span>' : ''}
+                        ${u.tol === '×' ? '<span class="tag-mini tag-warn">⚠警戒</span>' : ''}
+                      </div>
+                      <div style="font-size:11.5px;color:var(--text-3);margin-top:2px;">${u.region} ・ 多浪 <span class="tol-badge ${TOL_META[u.tol].cls}" style="height:19px;font-size:11px;">${u.tol}</span></div>
+                    </div>
+                    <span class="grade-pill lg ${ev.gMeta.cls}">${ev.gMeta.label} ${ev.gMeta.name}</span>
+                  </div>
+                  <div class="m-uni-metrics tabular">
+                    <div>
+                      <div class="m-metric-lbl">河合偏差値</div>
+                      <div class="m-metric-val">${u.kb != null ? u.kb.toFixed(1) : '—'}<span style="font-size:10.5px;color:var(--text-3);font-weight:600;"> / ${u.ka.toFixed(1)}</span></div>
+                    </div>
+                    <div>
+                      <div class="m-metric-lbl">傾斜共テ (B差)</div>
+                      <div class="m-metric-val">${ev.ctRes.rate.toFixed(1)}% <span style="font-size:11px;color:${ev.ctDiff >= 0 ? 'var(--ga)' : 'var(--ge)'};">${diffStr}</span></div>
+                    </div>
+                    <div>
+                      <div class="m-metric-lbl">必要2次学科</div>
+                      <div class="m-metric-val" style="color:${bColor};">${ev.reqSubRate.toFixed(1)}%</div>
+                    </div>
+                  </div>
+                  <div class="m-uni-foot">
+                    <span style="font-size:11px;color:var(--text-2);">面接: ${u.sec.i > 0 ? ev.intScore + '/' + u.sec.i : '段階評価'} ・ 2次比${ev.secRatio.toFixed(0)}%</span>
+                    <div style="display:flex;gap:5px;">
+                      <button class="act-btn ${state.compareA === u.id ? 'on-a' : ''}" data-set-a="${u.id}">比較A</button>
+                      <button class="act-btn ${state.compareB === u.id ? 'on-b' : ''}" data-set-b="${u.id}">比較B</button>
+                      <button class="act-btn" data-go-hist="${u.id}">8年</button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 6. VIEW 2: DUAL COMPARISON
+      // =========================================================================
+      function renderCompareCard(uniId, slotKey, accent) {
+        const u = UNI_MAP[uniId] || UNIVERSITIES[0];
+        const ev = evaluateUni(u);
+        const alloc = allocateSecondary(u, ev.reqSubPts);
+        const p = ev.ctRes.parts;
+
+        if (!state.mySec[u.id]) {
+          const def = {};
+          alloc.forEach(a => { def[a.key] = Math.round(a.max * 0.65); });
+          state.mySec[u.id] = def;
+        }
+        const myObj = state.mySec[u.id];
+        const mySub = alloc.reduce((s, a) => s + (Number(myObj[a.key]) || 0), 0);
+        const gap = r1(mySub - ev.reqSubPts);
+
+        const lines = [
+          { lbl: '合格最低', r: u.min },
+          { lbl: '確実合格', r: u.pass },
+          { lbl: '合格者平均', r: u.avg }
+        ];
+
+        return `
+          <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:7px;background:${accent}22;color:${accent};white-space:nowrap;">${slotKey === 'compareA' ? '比較A' : '比較B'}</span>
+              <select class="select-input" style="flex:1;min-width:0;" data-cmp-sel="${slotKey}">
+                ${REGIONS.map(reg => `
+                  <optgroup label="${reg}">
+                    ${UNIVERSITIES.filter(x => x.region === reg).map(x => `<option value="${x.id}" ${x.id === u.id ? 'selected' : ''}>${x.name}（${x.tol} / 河合${x.kb != null ? x.kb.toFixed(1) : '—'}）</option>`).join('')}
+                  </optgroup>
+                `).join('')}
+              </select>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;border-radius:10px;background:var(--card-2);border:1px solid var(--border);">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="grade-pill lg ${ev.gMeta.cls}">${ev.gMeta.label} ${ev.gMeta.name}</span>
+                <span class="tol-badge ${TOL_META[u.tol].cls}">多浪 ${u.tol}</span>
+              </div>
+              <div class="tabular" style="font-size:12px;color:var(--text-2);">
+                河合 <strong style="color:var(--text);">${u.kb != null ? u.kb.toFixed(1) : '—'}</strong> / 平均 <strong style="color:var(--cyan);">${u.ka.toFixed(1)}</strong>
+              </div>
+            </div>
+
+            <div style="font-size:11.5px;color:var(--text-2);">
+              ${u.note}${ev.capNote ? ` <strong style="color:var(--ge);">（${ev.capNote}）</strong>` : ''}
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);margin-bottom:6px;">
+                <span>共テ傾斜換算（英R:L=${u.rl[0]}:${u.rl[1]}）</span>
+                <strong class="tabular" style="color:var(--text);">${ev.ctRes.total.toFixed(1)} / ${ev.ctRes.ctMax} (${ev.ctRes.rate.toFixed(1)}%)</strong>
+              </div>
+              <div class="ct-break tabular">
+                <div class="ct-b-item"><span>英R</span><strong>${p.engR}</strong></div>
+                <div class="ct-b-item"><span>英L</span><strong>${p.engL}</strong></div>
+                <div class="ct-b-item"><span>地理</span><strong>${p.geo}</strong></div>
+                <div class="ct-b-item"><span>現代文</span><strong>${p.mod}</strong></div>
+                <div class="ct-b-item"><span>古文</span><strong>${p.anc}</strong></div>
+                <div class="ct-b-item"><span>漢文</span><strong>${p.kan}</strong></div>
+                <div class="ct-b-item"><span>数学</span><strong>${p.math}</strong></div>
+                <div class="ct-b-item"><span>理科</span><strong>${p.sci}</strong></div>
+                <div class="ct-b-item"><span>情報Ⅰ</span><strong>${p.info}</strong></div>
+              </div>
+            </div>
+
+            ${u.sec.i > 0 ? `
+              <div class="hero-box" style="padding:10px 12px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;">
+                  <span>個別面接想定スライダー</span>
+                  <strong class="tabular">${ev.intScore} / ${u.sec.i}点 (${Math.round((ev.intScore / u.sec.i) * 100)}%)</strong>
+                </div>
+                <input type="range" min="0" max="${u.sec.i}" step="1" value="${ev.intScore}" data-uni-int="${u.id}" />
+              </div>
+            ` : `
+              <div class="hero-box" style="padding:10px 12px;font-size:12px;color:var(--text-2);">
+                <strong>面接：段階評価（非得点化）</strong>${u.tol === '×' ? ' — <span style="color:var(--ge);font-weight:700;">⚠多浪警戒</span>' : ''}
+              </div>
+            `}
+
+            <div class="hero-box">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-2);margin-bottom:4px;">
+                <span>必要2次学科点（目標 ${ev.targetTotal.toFixed(0)}/${ev.maxes.totalMax}）</span>
+                <span class="tabular">2次計 ${ev.reqSecTotal.toFixed(0)}/${ev.maxes.secMax}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+                <span class="tabular" style="font-size:24px;font-weight:800;">${ev.reqSubPts.toFixed(0)}<span style="font-size:12px;color:var(--text-2);margin-left:3px;">/ ${ev.maxes.secSubMax}点</span></span>
+                <span class="tabular" style="font-size:19px;font-weight:800;color:${ev.gMeta.color};">${ev.reqSubRate.toFixed(1)}%</span>
+              </div>
+              <div class="bar-track" style="height:8px;"><div class="bar-fill" style="width:${clamp(ev.reqSubRate, 0, 100)}%;background:${ev.gMeta.color};"></div></div>
+            </div>
+
+            <!-- 3 Lines Summary -->
+            <table class="mini-table tabular">
+              <thead><tr><th>ライン</th><th>必要2次計</th><th>必要学科</th><th>学科率</th></tr></thead>
+              <tbody>
+                ${lines.map(ln => {
+                  const tot = ev.maxes.totalMax * (ln.r / 100);
+                  const rSec = Math.max(0, r1(tot - ev.ctRes.total));
+                  const rSub = Math.max(0, r1(rSec - ev.intScore));
+                  const rRate = ev.maxes.secSubMax > 0 ? r1((rSub / ev.maxes.secSubMax) * 100) : 0;
+                  return `<tr><td>${ln.lbl} (${ln.r}%)</td><td>${rSec.toFixed(0)}</td><td>${rSub.toFixed(0)}</td><td><strong>${rRate.toFixed(1)}%</strong></td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+
+            <div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--text-2);margin-bottom:6px;">2次科目別 必要点モデル</div>
+              <div class="subj-grid tabular">
+                ${alloc.map(a => `
+                  <div class="subj-chip">
+                    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-2);"><span>${a.label}</span><span>/ ${a.max}</span></div>
+                    <div style="font-size:15px;font-weight:800;">${a.pts} <span style="font-size:11px;color:var(--text-2);">(${a.pct}%)</span></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <details class="sec-check">
+              <summary>
+                <span>想定2次スコアで合否マージン診断</span>
+                <span class="tabular" style="color:${gap >= 0 ? 'var(--ga)' : 'var(--ge)'};">${gap >= 0 ? '+' : ''}${gap.toFixed(1)}点</span>
+              </summary>
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+                ${alloc.map(a => `
+                  <div style="display:grid;grid-template-columns:64px 1fr 62px;align-items:center;gap:8px;font-size:12.5px;">
+                    <span>${a.label}</span>
+                    <input type="range" min="0" max="${a.max}" step="1" value="${myObj[a.key] || 0}" data-mysec-r="${u.id}:${a.key}" />
+                    <input type="number" inputmode="numeric" class="num-input tabular" min="0" max="${a.max}" value="${myObj[a.key] || 0}" data-mysec-n="${u.id}:${a.key}" />
+                  </div>
+                `).join('')}
+                <div class="tabular" style="padding:9px 10px;border-radius:8px;font-weight:700;font-size:12.5px;display:flex;justify-content:space-between;background:${gap >= 0 ? 'var(--ga-bg)' : 'var(--ge-bg)'};color:${gap >= 0 ? 'var(--ga)' : 'var(--ge)'};">
+                  <span>想定学科 ${mySub} / ${ev.maxes.secSubMax}</span>
+                  <span>${gap >= 0 ? '+' + gap.toFixed(1) + '点（合格圏）' : gap.toFixed(1) + '点（不足）'}</span>
+                </div>
+              </div>
+            </details>
+          </div>
+        `;
+      }
+
+      function renderCompareView() {
+        return `<div class="dual-grid">${renderCompareCard(state.compareA, 'compareA', '#38bdf8')}${renderCompareCard(state.compareB, 'compareB', '#6366f1')}</div>`;
+      }
+
+      // =========================================================================
+      // 7. VIEW 3: 3 PATTERNS & 8-YEAR SVG CHART
+      // =========================================================================
+      function renderHistoryView() {
+        const u = UNI_MAP[state.histUni] || UNIVERSITIES[0];
+        const maxes = getMaxes(u);
+        const intScore = getInterviewScore(u);
+        const targetRate = state.targetMode === 'avg' ? u.avg : (state.targetMode === 'pass' ? u.pass : u.min);
+        const targetTotal = maxes.totalMax * (targetRate / 100);
+        const ev = evaluateUni(u);
+
+        const patterns = [
+          { title: '① 二次逆転型', ctPct: u.ctRev, g: 'C' },
+          { title: '② 順当型',     ctPct: u.ctStd, g: 'B' },
+          { title: '③ 逃げ切り型', ctPct: u.ctRun, g: 'A' }
+        ];
+
+        const W = 760, H = 250, pL = 44, pR = 20, pT = 20, pB = 34;
+        const plotW = W - pL - pR, plotH = H - pT - pB;
+        const minY = 55, maxY = 92;
+        const xAt = (i) => pL + (i / (YEARS.length - 1)) * plotW;
+        const yAt = (v) => pT + ((maxY - clamp(v, minY, maxY)) / (maxY - minY)) * plotH;
+
+        let pathD = '';
+        u.hist.forEach((v, i) => {
+          if (v == null) return;
+          pathD += (pathD === '' || u.hist[i - 1] == null ? 'M' : 'L') + xAt(i) + ',' + yAt(v) + ' ';
+        });
+
+        const validHist = u.hist.filter(v => v != null);
+        const avg8 = validHist.length ? r1(validHist.reduce((a, b) => a + b, 0) / validHist.length) : null;
+
+        return `
+          <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
+            <select id="histUniSel" class="select-input" style="min-width:220px;flex:1;">
+              ${REGIONS.map(reg => `
+                <optgroup label="${reg}">
+                  ${UNIVERSITIES.filter(x => x.region === reg).map(x => `<option value="${x.id}" ${x.id === u.id ? 'selected' : ''}>${x.name}（${x.tol} / 河合${x.kb != null ? x.kb.toFixed(1) : '—'}）</option>`).join('')}
+                </optgroup>
+              `).join('')}
+            </select>
+            <button class="btn-outline" data-quick-hist="hokudai">北海道</button>
+            <button class="btn-outline" data-quick-hist="fukui">福井</button>
+            <button class="btn-outline" data-quick-hist="${state.compareA}">比較A (${(UNI_MAP[state.compareA] || UNIVERSITIES[0]).name})</button>
+          </div>
+
+          <div class="pattern-grid">
+            ${patterns.map(pt => {
+              const ctPts = maxes.ctMax * (pt.ctPct / 100);
+              const reqSub = Math.max(0, r1(targetTotal - ctPts - intScore));
+              const reqRate = maxes.secSubMax > 0 ? r1((reqSub / maxes.secSubMax) * 100) : 0;
+              const alloc = allocateSecondary(u, reqSub);
+              const gm = GRADE_META[pt.g];
+              return `
+                <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>${pt.title}</strong>
+                    <span class="grade-pill ${gm.cls}">${gm.label}</span>
+                  </div>
+                  <div class="tabular" style="font-size:12px;color:var(--text-2);">
+                    共テ目安：<strong style="color:var(--text);font-size:14px;">${pt.ctPct.toFixed(1)}%</strong> (${ctPts.toFixed(0)}/${maxes.ctMax})
+                  </div>
+                  <div class="hero-box" style="padding:10px;">
+                    <div style="font-size:11px;color:var(--text-2);">必要2次学科（面接${u.sec.i > 0 ? intScore : '段階'}）</div>
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                      <strong class="tabular" style="font-size:18px;">${reqSub.toFixed(0)}/${maxes.secSubMax}</strong>
+                      <strong class="tabular" style="font-size:16px;color:${gm.color};">${reqRate.toFixed(1)}%</strong>
+                    </div>
+                  </div>
+                  <div style="font-size:11px;color:var(--text-2);line-height:1.45;">
+                    ${alloc.map(a => `${a.label}:${a.pts}`).join(' / ')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <section class="card" style="margin-bottom:14px;">
+            <div style="margin-bottom:10px;">
+              <strong style="font-size:14.5px;">${u.name} — 過去8年 総合最低得点率の推移（2019–2026）</strong>
+              <div style="font-size:11.5px;color:var(--text-2);">河合ボーダー ${u.kb != null ? u.kb.toFixed(1) : '—'} / 合格平均 ${u.ka.toFixed(1)} ・ ${u.note}</div>
+            </div>
+            <div class="chart-wrap" id="chartWrap">
+              <div id="chartTip" class="chart-tip"></div>
+              <svg class="chart-svg" viewBox="0 0 ${W} ${H}">
+                ${[60, 70, 80, 90].map(t => `
+                  <line x1="${pL}" y1="${yAt(t)}" x2="${W - pR}" y2="${yAt(t)}" stroke="var(--border)" stroke-dasharray="4 4" />
+                  <text x="${pL - 6}" y="${yAt(t) + 4}" text-anchor="end" fill="var(--text-3)" font-size="11" class="tabular">${t}%</text>
+                `).join('')}
+                <line x1="${pL}" y1="${yAt(targetRate)}" x2="${W - pR}" y2="${yAt(targetRate)}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4" />
+                <text x="${pL + 4}" y="${yAt(targetRate) - 4}" fill="#f59e0b" font-size="10.5" font-weight="700" class="tabular">目標総合ライン ${targetRate}%</text>
+                <line x1="${pL}" y1="${yAt(ev.ctRes.rate)}" x2="${W - pR}" y2="${yAt(ev.ctRes.rate)}" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3 3" />
+                <text x="${W - pR}" y="${yAt(ev.ctRes.rate) - 4}" text-anchor="end" fill="#10b981" font-size="10.5" font-weight="700" class="tabular">現在入力 共テ換算 ${ev.ctRes.rate.toFixed(1)}%</text>
+                <path fill="none" stroke="var(--cyan)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="${pathD}" />
+                ${YEARS.map((yr, i) => `
+                  <text x="${xAt(i)}" y="${H - 10}" text-anchor="middle" fill="var(--text-2)" font-size="11.5" class="tabular">${yr}</text>
+                  ${u.hist[i] != null ? `<circle cx="${xAt(i)}" cy="${yAt(u.hist[i])}" r="5" fill="var(--card)" stroke="var(--cyan)" stroke-width="3" />` : ''}
+                  <rect x="${xAt(i) - 24}" y="${pT}" width="48" height="${plotH}" fill="transparent" data-yr-i="${i}" style="cursor:pointer;" />
+                `).join('')}
+              </svg>
+            </div>
+          </section>
+
+          <section class="card">
+            <div style="overflow-x:auto;">
+              <table class="mini-table tabular">
+                <thead><tr>${YEARS.map(y => `<th>${y}</th>`).join('')}<th>8年平均</th><th>基準(低/確/平)</th></tr></thead>
+                <tbody>
+                  <tr>
+                    ${u.hist.map(v => `<td>${v != null ? v.toFixed(1) + '%' : '—'}</td>`).join('')}
+                    <td><strong>${avg8 != null ? avg8 + '%' : '—'}</strong></td>
+                    <td><strong>${u.min} / ${u.pass} / ${u.avg}%</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      // =========================================================================
+      // 8. MAIN RENDER & EVENT BINDING
+      // =========================================================================
+      function renderMain() {
+        document.querySelectorAll('#desktopTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+        const mc = document.getElementById('mainContent');
+        if (!mc) return;
+        if (state.tab === 'list') { mc.innerHTML = renderListView(); bindListEvents(); }
+        else if (state.tab === 'compare') { mc.innerHTML = renderCompareView(); bindCompareEvents(); }
+        else { mc.innerHTML = renderHistoryView(); bindHistoryEvents(); }
+      }
+
+      function bindListEvents() {
+        document.querySelectorAll('[data-fg]').forEach(b => b.addEventListener('click', () => {
+          state.filterGrade = b.dataset.fg; state.kbIndex = 0; saveState(); renderMain();
+        }));
+        const sInp = document.getElementById('searchInput');
+        if (sInp) {
+          sInp.addEventListener('input', () => {
+            state.searchQuery = sInp.value; state.kbIndex = 0; saveState();
+            const pos = sInp.selectionStart; renderMain();
+            const next = document.getElementById('searchInput');
+            if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+          });
+        }
+        const regSel = document.getElementById('regionSel');
+        if (regSel) regSel.addEventListener('change', () => { state.filterRegion = regSel.value; state.kbIndex = 0; saveState(); renderMain(); });
+        const tolSel = document.getElementById('tolSel');
+        if (tolSel) tolSel.addEventListener('change', () => { state.filterTol = tolSel.value; state.kbIndex = 0; saveState(); renderMain(); });
+        const sortSel = document.getElementById('sortSel');
+        if (sortSel) sortSel.addEventListener('change', () => {
+          state.sortBy = sortSel.value; state.sortDir = SORT_DEFAULTS[state.sortBy] || 'desc'; saveState(); renderMain();
+        });
+        const dirBtn = document.getElementById('sortDirBtn');
+        if (dirBtn) dirBtn.addEventListener('click', () => {
+          state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc'; saveState(); renderMain();
+        });
+        document.querySelectorAll('[data-th-sort]').forEach(th => th.addEventListener('click', () => {
+          const k = th.dataset.thSort;
+          if (state.sortBy === k) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          else { state.sortBy = k; state.sortDir = SORT_DEFAULTS[k] || 'desc'; }
+          saveState(); renderMain();
+        }));
+        document.querySelectorAll('[data-set-a]').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation(); state.compareA = b.dataset.setA; saveState(); renderMain();
+        }));
+        document.querySelectorAll('[data-set-b]').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation(); state.compareB = b.dataset.setB; saveState(); renderMain();
+        }));
+        document.querySelectorAll('[data-go-hist]').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation(); state.histUni = b.dataset.goHist; state.tab = 'history'; saveState(); renderMain(); renderMobileBottomBar();
+        }));
+        document.querySelectorAll('[data-row-id]').forEach(el => el.addEventListener('click', () => {
+          state.compareA = el.dataset.rowId; state.tab = 'compare'; saveState(); renderMain(); renderMobileBottomBar();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }));
+      }
+
+      function bindCompareEvents() {
+        document.querySelectorAll('[data-cmp-sel]').forEach(s => s.addEventListener('change', () => {
+          state[s.dataset.cmpSel] = s.value; saveState(); renderMain();
+        }));
+        document.querySelectorAll('[data-uni-int]').forEach(el => el.addEventListener('input', () => {
+          state.customInt[el.dataset.uniInt] = Number(el.value); saveState(); renderMain();
+        }));
+        document.querySelectorAll('[data-mysec-r]').forEach(el => el.addEventListener('input', () => {
+          const [uid, k] = el.dataset.mysecR.split(':');
+          if (!state.mySec[uid]) state.mySec[uid] = {};
+          state.mySec[uid][k] = Number(el.value); saveState(); renderMain();
+        }));
+        document.querySelectorAll('[data-mysec-n]').forEach(el => el.addEventListener('change', () => {
+          const [uid, k] = el.dataset.mysecN.split(':');
+          if (!state.mySec[uid]) state.mySec[uid] = {};
+          state.mySec[uid][k] = clamp(Number(el.value) || 0, 0, Number(el.max) || 1000); saveState(); renderMain();
+        }));
+      }
+
+      function bindHistoryEvents() {
+        const sel = document.getElementById('histUniSel');
+        if (sel) sel.addEventListener('change', () => { state.histUni = sel.value; saveState(); renderMain(); });
+        document.querySelectorAll('[data-quick-hist]').forEach(b => b.addEventListener('click', () => {
+          state.histUni = b.dataset.quickHist; saveState(); renderMain();
+        }));
+        const wrap = document.getElementById('chartWrap'), tip = document.getElementById('chartTip');
+        const u = UNI_MAP[state.histUni] || UNIVERSITIES[0];
+        if (wrap && tip) {
+          const show = (i, cx, cy) => {
+            const v = u.hist[i];
+            tip.innerHTML = `<div style="font-weight:700;">${YEARS[i]}年度</div><div class="tabular" style="color:var(--cyan);">最低率：${v != null ? v.toFixed(1) + '%' : '非公表'}</div>`;
+            const rect = wrap.getBoundingClientRect();
+            tip.style.left = clamp(cx - rect.left + 10, 6, rect.width - 140) + 'px';
+            tip.style.top = clamp(cy - rect.top - 10, 6, rect.height - 56) + 'px';
+            tip.classList.add('show');
+          };
+          wrap.querySelectorAll('[data-yr-i]').forEach(r => {
+            const i = Number(r.dataset.yrI);
+            r.addEventListener('mousemove', (e) => show(i, e.clientX, e.clientY));
+            r.addEventListener('click', (e) => show(i, e.clientX, e.clientY));
+            r.addEventListener('mouseleave', () => tip.classList.remove('show'));
+          });
+        }
+      }
+
+      // =========================================================================
+      // 9. TOPBAR & KEYBOARD SHORTCUTS
+      // =========================================================================
+      document.querySelectorAll('#desktopTabs .tab-btn').forEach(b => b.addEventListener('click', () => {
+        state.tab = b.dataset.tab; saveState(); renderMain(); renderMobileBottomBar();
+      }));
+
+      const themeBtn = document.getElementById('themeBtn');
+      if (themeBtn) themeBtn.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme();
+      });
+
+      const resetBtn = document.getElementById('resetBtn');
+      if (resetBtn) resetBtn.addEventListener('click', () => {
+        state = createDefaultState(); saveState();
+        applyTheme(); renderGradeGuide(); renderGlobalBar(); renderCTPanel(); syncCTVisibility(); renderMain(); renderMobileBottomBar();
+      });
+
+      const helpModal = document.getElementById('helpModal');
+      const toggleHelp = (force) => {
+        if (!helpModal) return;
+        const show = typeof force === 'boolean' ? force : helpModal.classList.contains('hidden');
+        helpModal.classList.toggle('hidden', !show);
+      };
+      const helpBtn = document.getElementById('helpBtn');
+      const closeHelpBtn = document.getElementById('closeHelpBtn');
+      if (helpBtn) helpBtn.addEventListener('click', () => toggleHelp(true));
+      if (closeHelpBtn) closeHelpBtn.addEventListener('click', () => toggleHelp(false));
+      if (helpModal) helpModal.addEventListener('click', (e) => { if (e.target === helpModal) toggleHelp(false); });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
+        const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+        const isInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+        if (e.key === 'Escape') {
+          if (helpModal && !helpModal.classList.contains('hidden')) { toggleHelp(false); return; }
+          if (isInput && document.activeElement) { document.activeElement.blur(); return; }
+        }
+        if (isInput) return;
+
+        if (e.key === '?') { e.preventDefault(); toggleHelp(); return; }
+        if (e.key === 'c') { e.preventDefault(); toggleCTOpen(); return; }
+        if (e.key === '1') { state.tab = 'list'; saveState(); renderMain(); renderMobileBottomBar(); return; }
+        if (e.key === '2') { state.tab = 'compare'; saveState(); renderMain(); renderMobileBottomBar(); return; }
+        if (e.key === '3') { state.tab = 'history'; saveState(); renderMain(); renderMobileBottomBar(); return; }
+        if (e.key === '/' && state.tab === 'list') {
+          e.preventDefault(); const s = document.getElementById('searchInput'); if (s) s.focus(); return;
+        }
+        if (e.key === 'o' && state.tab === 'list') {
+          e.preventDefault(); state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc'; saveState(); renderMain(); return;
+        }
+        if (state.tab === 'list' && currentFiltered.length > 0) {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault(); state.kbIndex = Math.min(currentFiltered.length - 1, state.kbIndex + 1); renderMain();
+            const row = document.querySelector('tr[data-row-idx="' + state.kbIndex + '"]'); if (row) row.scrollIntoView({ block: 'nearest' });
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault(); state.kbIndex = Math.max(0, state.kbIndex - 1); renderMain();
+            const row = document.querySelector('tr[data-row-idx="' + state.kbIndex + '"]'); if (row) row.scrollIntoView({ block: 'nearest' });
+          } else if (e.key === 'Enter') {
+            e.preventDefault(); const target = currentFiltered[state.kbIndex];
+            if (target) { state.compareA = target.u.id; state.tab = 'compare'; saveState(); renderMain(); renderMobileBottomBar(); }
+          }
+        }
+      });
+
+      // Initial render
+      applyTheme();
+      renderGradeGuide();
+      renderGlobalBar();
+      renderCTPanel();
+      syncCTVisibility();
+      renderMain();
+      renderMobileBottomBar();
+    });
+  </script>
+</body>
+</html>

@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FocusPlan" />
+  <meta name="theme-color" content="#0b0f17" id="metaThemeColor" />
   <title>FocusPlan</title>
   <style>
     /* =========================================================================
-       DESIGN TOKENS — Deep Modern Dark & Crisp Light Theme
+       DESIGN TOKENS — FocusPlan2 Exact Dark & Light Theme
        ========================================================================= */
     :root {
       --bg: #0b0f17;
@@ -24,8 +28,11 @@
       --accent-soft: rgba(99, 102, 241, 0.14);
       --accent-grad: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
       --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.15);
       --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.15);
       --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
       --track: rgba(255, 255, 255, 0.08);
       --shadow-card: 0 8px 24px -6px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
       --shadow-modal: 0 28px 64px -12px rgba(0, 0, 0, 0.78);
@@ -51,6 +58,12 @@
       --accent-2: #2563eb;
       --accent-soft: rgba(79, 70, 229, 0.1);
       --accent-grad: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
       --track: rgba(15, 23, 42, 0.08);
       --shadow-card: 0 6px 20px -6px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
       --shadow-modal: 0 24px 56px -12px rgba(15, 23, 42, 0.22);
@@ -65,6 +78,12 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
@@ -75,6 +94,7 @@
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       overflow-x: hidden;
+      touch-action: manipulation;
       transition: background-color 180ms ease, color 180ms ease;
     }
 
@@ -89,6 +109,7 @@
       border: none;
       background: transparent;
       padding: 0;
+      touch-action: manipulation;
     }
 
     .tabular { font-variant-numeric: tabular-nums; }
@@ -99,7 +120,7 @@
     ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
 
     /* =========================================================================
-       APP SHELL — SIDEBAR (PC/iPad) + BOTTOM NAV (Mobile)
+       APP SHELL — FIXED SIDEBAR (PC/iPad > 820px) + BOTTOM NAV (Mobile <= 820px)
        ========================================================================= */
     .shell {
       display: flex;
@@ -162,6 +183,7 @@
       color: var(--text-2);
       transition: background-color 150ms ease, color 150ms ease;
       text-align: left;
+      position: relative;
     }
     .nav-item:hover {
       background-color: var(--surface-2);
@@ -174,6 +196,15 @@
     }
     .nav-item.active svg {
       color: var(--accent-2);
+    }
+
+    .nav-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent-2);
+      margin-left: auto;
+      flex-shrink: 0;
     }
 
     .sidebar-footer {
@@ -204,8 +235,8 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      height: 56px;
-      padding: 0 16px;
+      height: calc(56px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 16px 0;
       background-color: rgba(11, 15, 23, 0.86);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -226,8 +257,8 @@
       z-index: 30;
       background-color: var(--bg-elevated);
       border-top: 1px solid var(--border);
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      grid-template-columns: repeat(5, 1fr);
       gap: 4px;
     }
 
@@ -242,10 +273,20 @@
       font-size: 10.5px;
       font-weight: 500;
       color: var(--text-3);
+      position: relative;
     }
     .bnav-item.active {
       color: var(--accent-2);
       font-weight: 600;
+    }
+    .bnav-dot {
+      position: absolute;
+      top: 5px;
+      right: calc(50% - 14px);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent-2);
     }
 
     /* =========================================================================
@@ -287,6 +328,7 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
     .section-title {
@@ -307,6 +349,7 @@
       font-size: 13px;
       font-weight: 600;
       transition: transform 120ms ease, opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+      white-space: nowrap;
     }
     .btn:active { transform: scale(0.98); }
 
@@ -338,6 +381,27 @@
       background-color: var(--surface-2);
     }
 
+    .btn-danger {
+      background-color: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.28);
+    }
+    .btn-danger:hover { opacity: 0.92; }
+
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14) 0%, var(--surface) 70%);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      box-shadow: var(--shadow-card);
+    }
+
     .icon-btn {
       width: 32px;
       height: 32px;
@@ -347,6 +411,7 @@
       justify-content: center;
       color: var(--text-2);
       transition: background-color 140ms ease, color 140ms ease;
+      flex-shrink: 0;
     }
     .icon-btn:hover {
       background-color: var(--surface-2);
@@ -354,7 +419,11 @@
     }
     .icon-btn.danger:hover {
       color: var(--danger);
-      background-color: rgba(239, 68, 68, 0.12);
+      background-color: var(--danger-soft);
+    }
+    .icon-btn.sun-active {
+      color: var(--warning);
+      background-color: var(--warning-soft);
     }
 
     .bar-track {
@@ -370,6 +439,7 @@
       background: var(--accent-grad);
       transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .bar-fill.success { background: var(--success); }
 
     .dot {
       width: 7px;
@@ -377,6 +447,19 @@
       border-radius: 50%;
       flex-shrink: 0;
     }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-success { background-color: var(--success-soft); color: var(--success); }
+    .badge-accent  { background-color: var(--accent-soft);  color: var(--accent-2); }
+    .badge-warning { background-color: var(--warning-soft); color: var(--warning); }
 
     /* =========================================================================
        HOME DASHBOARD
@@ -516,9 +599,7 @@
       box-shadow: var(--shadow-card);
       transition: border-color 150ms ease;
     }
-    .quick-memo-form:focus-within {
-      border-color: var(--accent);
-    }
+    .quick-memo-form:focus-within { border-color: var(--accent); }
     .quick-memo-form input {
       flex: 1;
       background: transparent;
@@ -531,7 +612,89 @@
     .quick-memo-form input::placeholder { color: var(--text-3); }
 
     /* =========================================================================
-       TASK LIST & FOCUS STYLING
+       TODAY & HISTORY
+       ========================================================================= */
+    .reset-clock {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .reset-clock-time {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .seg-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+    }
+    .seg-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      transition: all 140ms ease;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--accent-grad);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
+    .history-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .history-head {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      flex-wrap: wrap;
+    }
+    .history-head:hover { background-color: var(--surface-2); }
+    .history-body {
+      padding: 8px 14px 14px;
+      border-top: 1px solid var(--border);
+      background-color: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .history-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .history-item-row.missed { opacity: 0.6; }
+
+    /* =========================================================================
+       TASK LIST, FOCUS STYLING & REORDERING
        ========================================================================= */
     .task-list {
       display: flex;
@@ -542,12 +705,16 @@
     .task-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       padding: 13px 14px;
       background-color: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+      position: relative;
+      transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
     .task-row:hover {
       background-color: var(--surface-hover);
@@ -560,13 +727,28 @@
       box-shadow: inset 3px 0 0 0 var(--accent);
     }
 
-    .task-row.done {
-      opacity: 0.62;
-    }
+    .task-row.done { opacity: 0.62; }
     .task-row.done .task-title {
       text-decoration: line-through;
       color: var(--text-2);
     }
+
+    .drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 24px;
+      color: var(--text-3);
+      opacity: 0.28;
+      cursor: grab;
+      flex-shrink: 0;
+      transition: opacity 140ms ease;
+    }
+    .task-row:hover .drag-handle,
+    .mind-card:hover .drag-handle,
+    .kb-focused .drag-handle { opacity: 0.85; }
+    .drag-handle:active { cursor: grabbing; }
 
     .chk {
       width: 20px;
@@ -586,15 +768,8 @@
       color: #ffffff;
     }
 
-    .task-body {
-      flex: 1;
-      min-width: 0;
-    }
-    .task-title-line {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .task-body { flex: 1; min-width: 0; }
+    .task-title-line { display: flex; align-items: center; gap: 8px; }
     .task-title {
       font-size: 14px;
       font-weight: 500;
@@ -604,7 +779,7 @@
     .task-meta {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       margin-top: 5px;
       flex-wrap: wrap;
       font-size: 11.5px;
@@ -623,17 +798,19 @@
       font-weight: 500;
       color: var(--text-2);
     }
-
-    .prio-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
+    .tag-phase {
+      background-color: var(--accent-soft);
+      border-color: rgba(99, 102, 241, 0.28);
+      color: var(--accent-2);
+      font-weight: 600;
     }
+
+    .prio-dot { width: 6px; height: 6px; border-radius: 50%; }
 
     .task-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
@@ -669,22 +846,35 @@
       font-size: 13px;
       transition: background-color 120ms ease, color 120ms ease;
     }
-    .step-btn:hover {
-      background-color: var(--surface-hover);
-      color: var(--text);
-    }
-    .step-val {
-      font-size: 12px;
-      font-weight: 600;
-      min-width: 46px;
-      text-align: center;
-    }
+    .step-btn:hover { background-color: var(--surface-hover); color: var(--text); }
+    .step-val { font-size: 12px; font-weight: 600; min-width: 46px; text-align: center; }
 
-    .row-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
+    .row-actions { display: inline-flex; align-items: center; gap: 2px; }
+
+    /* Drag & 3D Touch Reorder Visual States */
+    .is-dragging { opacity: 0.35; }
+    .touch-lifted {
+      transform: scale(1.025) !important;
+      z-index: 30;
+      border-color: var(--accent) !important;
+      box-shadow: 0 16px 36px -6px rgba(99, 102, 241, 0.48), 0 0 0 1.5px rgba(99, 102, 241, 0.65) !important;
+      background-color: var(--surface-hover) !important;
     }
+    .drop-before::before,
+    .drop-after::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      box-shadow: 0 0 8px rgba(99, 102, 241, 0.7);
+      pointer-events: none;
+      z-index: 20;
+    }
+    .drop-before::before { top: -5px; }
+    .drop-after::after { bottom: -5px; }
 
     /* =========================================================================
        PHASES & FILTERS
@@ -706,18 +896,24 @@
       font-weight: 500;
       color: var(--text-2);
       white-space: nowrap;
+      position: relative;
       transition: all 140ms ease;
+      -webkit-user-select: none;
+      user-select: none;
     }
-    .phase-tab:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
+    .phase-tab:hover { color: var(--text); border-color: var(--border-strong); }
     .phase-tab.active {
       background: var(--accent-grad);
       border-color: transparent;
       color: #ffffff;
       font-weight: 600;
     }
+    .phase-tab.drop-before::before,
+    .phase-tab.drop-after::after {
+      top: 4px; bottom: 4px; height: auto; width: 2.5px; left: auto; right: auto;
+    }
+    .phase-tab.drop-before::before { left: -5px; }
+    .phase-tab.drop-after::after { right: -5px; }
 
     .filter-bar {
       display: flex;
@@ -767,14 +963,14 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
+      position: relative;
       transition: border-color 150ms ease, transform 150ms ease;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
-    .mind-card:hover {
-      border-color: var(--border-strong);
-    }
-    .mind-card.pinned {
-      border-color: rgba(99, 102, 241, 0.4);
-    }
+    .mind-card:hover { border-color: var(--border-strong); }
+    .mind-card.pinned { border-color: rgba(99, 102, 241, 0.4); }
 
     .mind-text {
       font-size: 13.5px;
@@ -788,9 +984,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
+      flex-wrap: wrap;
     }
 
     /* =========================================================================
@@ -835,7 +1032,6 @@
       border-color: var(--border-strong);
     }
 
-    /* Discreet Collapsible Keyboard Guide in Settings */
     details.kb-guide {
       margin-top: 24px;
       border-radius: var(--radius-md);
@@ -877,7 +1073,7 @@
     }
 
     /* =========================================================================
-       MODAL & INLINE CHIP SELECTOR (CLEAN, ZERO SHORTCUT LABELS)
+       MODAL & INLINE CHIP SELECTOR
        ========================================================================= */
     .overlay {
       position: fixed;
@@ -935,9 +1131,7 @@
       border-radius: var(--radius-sm);
       transition: background-color 140ms ease;
     }
-    .field-group:focus-within {
-      background-color: var(--focus-bg);
-    }
+    .field-group:focus-within { background-color: var(--focus-bg); }
 
     .field-label {
       font-size: 12px;
@@ -983,16 +1177,41 @@
       border: 1px solid var(--border);
       transition: all 130ms ease;
     }
-    .chip:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
     .chip.selected {
       background: var(--accent-grad);
       border-color: transparent;
       color: #ffffff;
       font-weight: 600;
       box-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
+    }
+
+    .preview-card {
+      background-color: var(--surface-2);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .picker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .picker-row.picked {
+      border-color: rgba(99, 102, 241, 0.5);
+      background-color: var(--accent-soft);
+    }
+    .picker-row.picker-focus {
+      box-shadow: inset 3px 0 0 0 var(--accent);
     }
 
     .modal-footer {
@@ -1044,7 +1263,7 @@
     }
 
     /* =========================================================================
-       RESPONSIVE
+       RESPONSIVE (<= 820px)
        ========================================================================= */
     @media (max-width: 820px) {
       .sidebar { display: none; }
@@ -1055,12 +1274,15 @@
       .home-top-grid { grid-template-columns: 1fr; }
       .progress-grid { grid-template-columns: 1fr; }
       .toast-wrap { bottom: 76px; }
+      input, textarea { font-size: 16px; }
+      .task-row { flex-wrap: wrap; }
+      .task-right { width: 100%; justify-content: flex-end; }
     }
   </style>
 </head>
 <body>
   <div class="shell">
-    <!-- Sidebar (PC / iPad) -->
+    <!-- Fixed Left Sidebar (PC / iPad > 820px) -->
     <aside class="sidebar">
       <button class="brand" id="brandBtn" aria-label="FocusPlan">
         <span class="brand-icon">
@@ -1072,8 +1294,13 @@
       <nav class="nav-list" id="sidebarNav" aria-label="メインナビゲーション"></nav>
 
       <div class="sidebar-footer">
-        <span style="font-size:11.5px;color:var(--text-3);">外観テーマ</span>
-        <button class="icon-btn" id="themeBtnDesktop" aria-label="テーマ切替"></button>
+        <span style="font-size:11.5px;color:var(--text-3);">共有・外観</span>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button class="icon-btn" id="shareBtnDesktop" aria-label="共有・引き継ぎ" title="共有・引き継ぎ">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+          </button>
+          <button class="icon-btn" id="themeBtnDesktop" aria-label="テーマ切替"></button>
+        </div>
       </div>
     </aside>
 
@@ -1086,13 +1313,18 @@
           </span>
           <span>FocusPlan</span>
         </div>
-        <button class="icon-btn" id="themeBtnMobile" aria-label="テーマ切替"></button>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button class="icon-btn" id="shareBtnMobile" aria-label="共有・引き継ぎ">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+          </button>
+          <button class="icon-btn" id="themeBtnMobile" aria-label="テーマ切替"></button>
+        </div>
       </header>
 
       <main id="app" class="main"></main>
     </div>
 
-    <!-- Bottom Nav (Mobile) -->
+    <!-- Bottom Nav (Mobile <= 820px) -->
     <nav class="bottom-nav" id="bottomNav" aria-label="モバイルナビゲーション"></nav>
   </div>
 
@@ -1103,7 +1335,7 @@
 
   <!-- Toast -->
   <div id="toastWrap" class="toast-wrap"></div>
-  <input type="file" id="jsonFileInput" accept="application/json" class="hidden" />
+  <input type="file" id="jsonFileInput" accept="application/json,.json" class="hidden" />
 
   <script>
     (function () {
@@ -1112,7 +1344,8 @@
       // =========================================================================
       // CONSTANTS & ICONS
       // =========================================================================
-      const STORAGE_KEY = 'focusplan_modern_v1';
+      const STORAGE_KEY = 'focusplan_unified_v3';
+      const SHARE_PREFIX = 'FOCUSPLAN-V1:';
 
       const SUBJECTS = [
         { name: '英語',   color: '#60a5fa' },
@@ -1125,7 +1358,6 @@
         { name: 'その他', color: '#64748b' }
       ];
       const SUBJECT_MAP = Object.fromEntries(SUBJECTS.map(s => [s.name, s.color]));
-
       const UNITS = ['問', '年分', '周', '回', 'ページ'];
 
       const MIND_CATS = [
@@ -1141,34 +1373,121 @@
 
       const NAV_ITEMS = [
         {
-          id: 'home', label: 'Home',
+          id: 'home', label: 'Home', short: 'Home',
           icon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>'
         },
         {
-          id: 'phases', label: 'Phases & To-Do',
+          id: 'today', label: 'Today', short: 'Today',
+          icon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line></svg>'
+        },
+        {
+          id: 'phases', label: 'Phases & To-Do', short: 'Phases',
           icon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>'
         },
         {
-          id: 'mind', label: 'Mind',
+          id: 'mind', label: 'Mind', short: 'Mind',
           icon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"></path><line x1="9" y1="21" x2="15" y2="21"></line></svg>'
         },
         {
-          id: 'progress', label: 'Progress',
+          id: 'progress', label: 'Progress', short: 'Progress',
           icon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>'
         }
       ];
 
-      function isIME(e) {
-        return Boolean(e.isComposing || e.keyCode === 229);
+      const GRIP_SVG = '<svg width="10" height="14" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="3" r="1.2"/><circle cx="8.5" cy="3" r="1.2"/><circle cx="3.5" cy="8" r="1.2"/><circle cx="8.5" cy="8" r="1.2"/><circle cx="3.5" cy="13" r="1.2"/><circle cx="8.5" cy="13" r="1.2"/></svg>';
+      const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      const SHARE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>';
+
+      const isIME = (e) => Boolean(e.isComposing || e.keyCode === 229);
+      const uid = (p) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+
+      function esc(s) {
+        return String(s ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function toDateStr(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function todayStr() { return toDateStr(new Date()); }
+      function offsetDateStr(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return toDateStr(d);
+      }
+      function formatJpDate(str) {
+        const p = String(str || '').split('-').map(Number);
+        if (p.length !== 3) return str || '';
+        const d = new Date(p[0], p[1] - 1, p[2]);
+        const w = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
+        return `${p[0]}年${p[1]}月${p[2]}日 (${w})`;
+      }
+      function shortDate(s) {
+        if (!s) return '';
+        const p = s.split('-');
+        return p.length === 3 ? `${Number(p[1])}/${Number(p[2])}` : s;
+      }
+      function diffDays(from, to) {
+        const a = from.split('-').map(Number);
+        const b = to.split('-').map(Number);
+        if (a.length !== 3 || b.length !== 3) return 0;
+        return Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 86400000);
+      }
+      function getTimeUntilMidnight() {
+        const now = new Date();
+        const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+        const diff = Math.max(0, Math.floor((next - now) / 1000));
+        return [Math.floor(diff / 3600), Math.floor((diff % 3600) / 60), diff % 60]
+          .map(v => String(v).padStart(2, '0')).join(':');
+      }
+
+      function encodeShareCode(obj) {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return SHARE_PREFIX + btoa(bin);
+      }
+      function decodeShareInput(rawText) {
+        const s = String(rawText || '').trim();
+        if (!s) return null;
+        if (s.startsWith(SHARE_PREFIX)) {
+          const b64 = s.slice(SHARE_PREFIX.length).replace(/\s+/g, '');
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return JSON.parse(new TextDecoder().decode(bytes));
+        }
+        return JSON.parse(s);
+      }
+
+      function copyTextReliable(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch { ok = false; }
+        ta.remove();
+        return ok;
       }
 
       // =========================================================================
-      // DEFAULT SAMPLE DATA
+      // DEFAULT STATE & LEGACY MIGRATION
       // =========================================================================
       function createDefaultState() {
+        const today = todayStr();
+        const y1 = offsetDateStr(-1);
         return {
           theme: 'dark',
+          isDemo: true,
           activePhaseId: 'ph_1',
+          todayDate: today,
           exams: [
             { id: 'ex_1', name: '共通テスト', date: '2027-01-16' },
             { id: 'ex_2', name: '二次試験',   date: '2027-02-25' }
@@ -1240,30 +1559,88 @@
               completed: false, current: 0, target: 20, unit: '問'
             }
           ],
+          todayTasks: [
+            { id: 'td_1', phaseTaskId: 't_1', todayTarget: 1, todayCurrent: 0 },
+            { id: 'td_2', phaseTaskId: 't_2', todayTarget: 2, todayCurrent: 1 },
+            {
+              id: 'td_3', phaseTaskId: null,
+              title: '英単語・古文単語 朝の30分チェック',
+              subject: '英語', priority: 'medium', type: 'check',
+              completed: true, current: 1, target: 1, unit: ''
+            }
+          ],
+          history: [
+            {
+              id: 'hist_1',
+              date: y1,
+              total: 3,
+              done: 2,
+              pct: 75,
+              items: [
+                { title: '化学 無機・高分子 暗記チェックリスト', subject: '化学', type: 'check', done: true, current: 1, target: 1, unit: '' },
+                { title: '数学ⅡBC 予想問題 1回分（60分計測）', subject: '数学', type: 'check', done: true, current: 1, target: 1, unit: '' },
+                { title: '地理 統計データ 農業・工業の整理', subject: '地理', type: 'counter', done: false, current: 1, target: 4, unit: 'ページ' }
+              ]
+            }
+          ],
           minds: [
             {
-              id: 'm_1', category: 'rule', pinned: true, convertedTaskId: null, createdAt: '2026-12-21',
+              id: 'm_1', category: 'rule', pinned: true, convertedTaskId: null, createdAt: today,
               content: '問題文の「有効数字・係数指定・単位」は必ず四角で囲む。展開と運動方程式の符号は立式直後に1秒だけ見直す。'
             },
             {
-              id: 'm_2', category: 'weakness', pinned: false, convertedTaskId: null, createdAt: '2026-12-21',
+              id: 'm_2', category: 'weakness', pinned: false, convertedTaskId: null, createdAt: today,
               content: '化学の2種弱酸混合の電離平衡と溶解度積の計算パターンが曖昧。二次対策フェーズの最初に潰す。'
             },
             {
-              id: 'm_3', category: 'strategy', pinned: false, convertedTaskId: null, createdAt: '2026-12-21',
+              id: 'm_3', category: 'strategy', pinned: false, convertedTaskId: null, createdAt: today,
               content: '本番で化学や英Lが難化しても焦らないよう、全体で−20点までのクッションを頭に入れておく。'
             }
           ]
         };
       }
 
-      // =========================================================================
-      // STATE & PERSISTENCE
-      // =========================================================================
+      function normalizeState(p) {
+        const def = createDefaultState();
+        const exams = Array.isArray(p.exams) ? p.exams
+          : Array.isArray(p.countdowns) ? p.countdowns
+          : (p.examName && p.examDate) ? [{ id: 'ex_1', name: p.examName, date: p.examDate }]
+          : def.exams;
+        const todayTasks = Array.isArray(p.todayTasks) ? p.todayTasks.map(it => ({
+          ...it,
+          phaseTaskId: it.phaseTaskId || (it.kind === 'linked' ? it.taskId : null)
+        })) : [];
+        const rawMinds = Array.isArray(p.minds) ? p.minds : (Array.isArray(p.mind) ? p.mind : []);
+        const minds = rawMinds.map(m => ({
+          id: m.id || uid('m'),
+          category: m.category || 'memo',
+          pinned: Boolean(m.pinned),
+          convertedTaskId: m.convertedTaskId || null,
+          createdAt: m.createdAt || todayStr(),
+          content: m.content || ''
+        }));
+        const phases = Array.isArray(p.phases) ? p.phases : def.phases;
+        return {
+          theme: p.theme === 'light' ? 'light' : 'dark',
+          isDemo: Boolean(p.isDemo),
+          activePhaseId: p.activePhaseId || (phases[0]?.id || null),
+          todayDate: p.todayDate || todayStr(),
+          exams,
+          phases,
+          tasks: Array.isArray(p.tasks) ? p.tasks : def.tasks,
+          todayTasks,
+          history: Array.isArray(p.history) ? p.history : (Array.isArray(p.todayHistory) ? p.todayHistory : []),
+          minds
+        };
+      }
+
       let state = loadState();
       let undoStack = [];
+      let expandedHistoryIds = new Set();
+
       let ui = {
         tab: 'home',
+        todaySub: 'list',
         phaseId: 'all',
         statusFilter: 'all',
         subjectFilter: 'all',
@@ -1276,18 +1653,14 @@
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY)
+            || localStorage.getItem('focusplan_v6_unified')
+            || localStorage.getItem('focusplan_unified_v2')
+            || localStorage.getItem('focusplan_modern_v1');
           if (!raw) return createDefaultState();
           const p = JSON.parse(raw);
           if (!p || !Array.isArray(p.phases) || !Array.isArray(p.tasks)) return createDefaultState();
-          return {
-            theme: p.theme === 'light' ? 'light' : 'dark',
-            activePhaseId: p.activePhaseId || (p.phases[0]?.id || null),
-            exams: Array.isArray(p.exams) ? p.exams : [],
-            phases: p.phases,
-            tasks: p.tasks,
-            minds: Array.isArray(p.minds) ? p.minds : []
-          };
+          return normalizeState(p);
         } catch {
           return createDefaultState();
         }
@@ -1313,34 +1686,8 @@
       }
 
       // =========================================================================
-      // UTILITIES
+      // RESOLVERS & STATS
       // =========================================================================
-      const uid = (p) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-
-      function esc(s) {
-        return String(s ?? '')
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-      }
-
-      function todayStr() {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      }
-
-      function diffDays(from, to) {
-        const a = from.split('-').map(Number);
-        const b = to.split('-').map(Number);
-        if (a.length !== 3 || b.length !== 3) return 0;
-        return Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 86400000);
-      }
-
-      function shortDate(s) {
-        if (!s) return '';
-        const p = s.split('-');
-        return p.length === 3 ? `${Number(p[1])}/${Number(p[2])}` : s;
-      }
-
       function taskRatio(t) {
         if (t.type === 'counter') {
           const tar = Math.max(1, Number(t.target) || 1);
@@ -1349,7 +1696,6 @@
         }
         return t.completed ? 1 : 0;
       }
-
       function isDone(t) { return taskRatio(t) >= 1; }
 
       function calcStats(list) {
@@ -1363,6 +1709,56 @@
         return { total: list.length, done, pct: Math.round((sum / list.length) * 100) };
       }
 
+      function resolveTodayItem(item) {
+        if (item.phaseTaskId) {
+          const src = state.tasks.find(t => t.id === item.phaseTaskId);
+          if (!src) return null;
+          const phase = state.phases.find(p => p.id === src.phaseId);
+          if (src.type === 'counter') {
+            const tar = Math.max(1, Number(item.todayTarget) || 1);
+            const cur = Math.min(tar, Math.max(0, Number(item.todayCurrent) || 0));
+            const done = cur >= tar || isDone(src);
+            return {
+              id: item.id, phaseTaskId: src.id,
+              title: src.title, subject: src.subject, priority: src.priority,
+              type: 'counter', current: cur, target: tar, unit: src.unit || '',
+              done, ratio: done ? 1 : cur / tar,
+              phaseName: phase ? phase.name : '',
+              srcCurrent: src.current, srcTarget: src.target
+            };
+          }
+          return {
+            id: item.id, phaseTaskId: src.id,
+            title: src.title, subject: src.subject, priority: src.priority,
+            type: 'check', current: src.completed ? 1 : 0, target: 1, unit: '',
+            done: Boolean(src.completed), ratio: src.completed ? 1 : 0,
+            phaseName: phase ? phase.name : ''
+          };
+        }
+        const ratio = taskRatio(item);
+        return {
+          id: item.id, phaseTaskId: null,
+          title: item.title, subject: item.subject || 'その他', priority: item.priority || 'medium',
+          type: item.type || 'check', current: item.current || 0, target: item.target || 1, unit: item.unit || '',
+          done: ratio >= 1, ratio, phaseName: ''
+        };
+      }
+
+      function getValidTodayItems() {
+        return state.todayTasks.map(resolveTodayItem).filter(Boolean);
+      }
+
+      function calcTodayStats() {
+        const list = getValidTodayItems();
+        if (!list.length) return { total: 0, done: 0, pct: 0 };
+        let sum = 0, done = 0;
+        for (const it of list) {
+          sum += it.ratio;
+          if (it.done) done++;
+        }
+        return { total: list.length, done, pct: Math.round((sum / list.length) * 100) };
+      }
+
       function getActivePhase() {
         if (!state.phases.length) return null;
         if (state.activePhaseId) {
@@ -1370,8 +1766,7 @@
           if (found) return found;
         }
         const today = todayStr();
-        return state.phases.find(p => p.startDate <= today && today <= p.endDate)
-          || state.phases[0];
+        return state.phases.find(p => p.startDate <= today && today <= p.endDate) || state.phases[0];
       }
 
       function isTyping(el) {
@@ -1381,7 +1776,227 @@
       }
 
       // =========================================================================
-      // TOAST
+      // 24:00 AUTO-RESET & ARCHIVE
+      // =========================================================================
+      function checkMidnightRollover(notify = false) {
+        const nowStr = todayStr();
+        if (state.todayDate === nowStr) return false;
+
+        const prevDate = state.todayDate;
+        const resolved = getValidTodayItems();
+        if (resolved.length > 0) {
+          const stats = calcTodayStats();
+          const entry = {
+            id: uid('hist'),
+            date: prevDate,
+            total: stats.total,
+            done: stats.done,
+            pct: stats.pct,
+            items: resolved.map(it => ({
+              title: it.title, subject: it.subject, type: it.type,
+              done: it.done, current: it.current, target: it.target, unit: it.unit || ''
+            }))
+          };
+          state.history = [entry, ...state.history.filter(h => h.date !== prevDate)]
+            .sort((a, b) => b.date.localeCompare(a.date));
+        }
+        state.todayTasks = [];
+        state.todayDate = nowStr;
+        saveState();
+        if (notify) {
+          render();
+          toast('日付が変わりました。前日のTo-Doを履歴へ保存しリセットしました');
+        }
+        return true;
+      }
+
+      function startMidnightWatcher() {
+        setInterval(() => {
+          if (checkMidnightRollover(true)) return;
+          const t = getTimeUntilMidnight();
+          document.querySelectorAll('[data-midnight-clock]').forEach(el => { el.textContent = t; });
+        }, 1000);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) checkMidnightRollover(true);
+        });
+      }
+
+      // =========================================================================
+      // SHARE & SYNC ENGINE (PARTIAL & FULL HANDOFF)
+      // =========================================================================
+      function buildSharePayload(scope, selectedPhaseIds = []) {
+        const exportedAt = new Date().toISOString();
+        if (scope === 'today') {
+          const items = getValidTodayItems().map(it => ({
+            id: it.id, phaseTaskId: it.phaseTaskId || null,
+            title: it.title, subject: it.subject, priority: it.priority,
+            type: it.type, completed: it.done,
+            current: it.current, target: it.target, unit: it.unit,
+            todayTarget: it.target, todayCurrent: it.current
+          }));
+          return { app: 'FocusPlan', version: 1, scope: 'today', exportedAt, data: { todayDate: state.todayDate, todayTasks: items } };
+        }
+        if (scope === 'phase') {
+          const idSet = new Set(selectedPhaseIds);
+          return {
+            app: 'FocusPlan', version: 1, scope: 'phase', exportedAt,
+            data: { phases: state.phases.filter(p => idSet.has(p.id)), tasks: state.tasks.filter(t => idSet.has(t.phaseId)) }
+          };
+        }
+        if (scope === 'mind') {
+          return { app: 'FocusPlan', version: 1, scope: 'mind', exportedAt, data: { minds: state.minds } };
+        }
+        if (scope === 'history') {
+          return { app: 'FocusPlan', version: 1, scope: 'history', exportedAt, data: { history: state.history } };
+        }
+        return { app: 'FocusPlan', version: 1, scope: 'all', exportedAt, data: state };
+      }
+
+      function parseIncomingPayload(rawText) {
+        const obj = decodeShareInput(rawText);
+        if (!obj || typeof obj !== 'object') throw new Error('invalid');
+        if (obj.app === 'FocusPlan' && obj.scope && obj.data) return obj;
+        if (Array.isArray(obj.phases) && Array.isArray(obj.tasks)) {
+          return { app: 'FocusPlan', version: 1, scope: 'all', exportedAt: null, data: normalizeState(obj) };
+        }
+        throw new Error('unsupported');
+      }
+
+      function describePayload(payload) {
+        const names = { today: '今日のTo-Doのみ', phase: '特定のフェーズ', mind: 'Mindメモのみ', history: '履歴のみ', all: '全データ引き継ぎ' };
+        const d = payload.data || {};
+        let countText = '', previews = [];
+        if (payload.scope === 'today') {
+          const list = d.todayTasks || [];
+          countText = `${d.todayDate || ''} ・ ${list.length}件`;
+          previews = list.slice(0, 4).map(x => x.title);
+        } else if (payload.scope === 'phase') {
+          countText = `フェーズ ${(d.phases || []).length}件 ・ タスク ${(d.tasks || []).length}件`;
+          previews = (d.phases || []).slice(0, 3).map(p => p.name);
+        } else if (payload.scope === 'mind') {
+          const ms = d.minds || d.mind || [];
+          countText = `メモ ${ms.length}件`;
+          previews = ms.slice(0, 3).map(m => (m.content || '').slice(0, 34));
+        } else if (payload.scope === 'history') {
+          const hs = d.history || [];
+          countText = `履歴 ${hs.length}日分`;
+          previews = hs.slice(0, 3).map(h => `${h.date} (${h.pct}%)`);
+        } else {
+          countText = `フェーズ ${(d.phases || []).length}件 ・ タスク ${(d.tasks || []).length}件 ・ Today ${(d.todayTasks || []).length}件`;
+          previews = (d.phases || []).slice(0, 3).map(p => p.name);
+        }
+        return {
+          scopeLabel: names[payload.scope] || 'データ',
+          countText,
+          previews,
+          timeStr: payload.exportedAt ? new Date(payload.exportedAt).toLocaleString('ja-JP') : '日時情報なし'
+        };
+      }
+
+      function mergeById(targetArr, incomingArr) {
+        for (const item of incomingArr) {
+          const idx = targetArr.findIndex(x => x.id === item.id);
+          if (idx >= 0) targetArr[idx] = { ...targetArr[idx], ...item };
+          else targetArr.push(item);
+        }
+      }
+      function mergeByDate(targetArr, incomingArr) {
+        for (const item of incomingArr) {
+          const idx = targetArr.findIndex(x => x.date === item.date);
+          if (idx >= 0) targetArr[idx] = item;
+          else targetArr.push(item);
+        }
+        targetArr.sort((a, b) => b.date.localeCompare(a.date));
+      }
+
+      function applyIncomingPayload(payload, mode = 'merge') {
+        const d = payload.data || {};
+        pushUndo('共有データ取り込み');
+
+        const toSafeToday = (it) => {
+          const hasSrc = it.phaseTaskId && state.tasks.some(t => t.id === it.phaseTaskId);
+          if (hasSrc) {
+            return {
+              id: it.id || uid('td'),
+              phaseTaskId: it.phaseTaskId,
+              todayTarget: Math.max(1, Number(it.todayTarget ?? it.target) || 1),
+              todayCurrent: Math.max(0, Number(it.todayCurrent ?? it.current) || 0)
+            };
+          }
+          return {
+            id: it.id || uid('td'), phaseTaskId: null,
+            title: it.title || '無題のタスク', subject: it.subject || 'その他',
+            priority: it.priority || 'medium', type: it.type || 'check',
+            completed: Boolean(it.completed), current: Number(it.current) || 0,
+            target: Math.max(1, Number(it.target) || 1), unit: it.unit || ''
+          };
+        };
+
+        if (payload.scope === 'all') {
+          if (mode === 'replace') {
+            state = normalizeState(d);
+          } else {
+            const norm = normalizeState(d);
+            mergeById(state.exams, norm.exams);
+            mergeById(state.phases, norm.phases);
+            mergeById(state.tasks, norm.tasks);
+            mergeById(state.todayTasks, norm.todayTasks.map(toSafeToday));
+            mergeByDate(state.history, norm.history);
+            mergeById(state.minds, norm.minds);
+          }
+        } else if (payload.scope === 'today') {
+          const inc = (d.todayTasks || []).map(toSafeToday);
+          if (mode === 'replace') {
+            state.todayTasks = inc;
+            if (d.todayDate) state.todayDate = d.todayDate;
+          } else {
+            for (const item of inc) {
+              const idx = state.todayTasks.findIndex(x => x.id === item.id || (item.title && x.title === item.title));
+              if (idx >= 0) state.todayTasks[idx] = { ...state.todayTasks[idx], ...item };
+              else state.todayTasks.unshift(item);
+            }
+          }
+        } else if (payload.scope === 'phase') {
+          const incP = d.phases || [], incT = d.tasks || [];
+          if (mode === 'replace') {
+            const pIds = new Set(incP.map(p => p.id));
+            state.phases = [...state.phases.filter(p => !pIds.has(p.id)), ...incP];
+            state.tasks = [...state.tasks.filter(t => !pIds.has(t.phaseId)), ...incT];
+          } else {
+            mergeById(state.phases, incP);
+            mergeById(state.tasks, incT);
+          }
+        } else if (payload.scope === 'mind') {
+          const incM = (d.minds || d.mind || []).map(m => ({
+            id: m.id || uid('m'), category: m.category || 'memo', pinned: Boolean(m.pinned),
+            convertedTaskId: m.convertedTaskId || null, createdAt: m.createdAt || todayStr(), content: m.content || ''
+          }));
+          if (mode === 'replace') state.minds = incM;
+          else mergeById(state.minds, incM);
+        } else if (payload.scope === 'history') {
+          const incH = d.history || [];
+          if (mode === 'replace') state.history = incH;
+          else mergeByDate(state.history, incH);
+        }
+
+        state.isDemo = false;
+        saveState(); render();
+        toast('データを取り込みました', true);
+      }
+
+      function buildTodayTextList() {
+        const list = getValidTodayItems();
+        const header = `【FocusPlan 今日のTo-Do】${formatJpDate(state.todayDate)}`;
+        const lines = list.map(it => {
+          const mark = it.done ? '☑' : '☐';
+          const cnt = it.type === 'counter' ? ` (${it.current}/${it.target}${it.unit})` : '';
+          return `${mark} [${it.subject}] ${it.title}${cnt}`;
+        });
+        return [header, ...lines].join('\n');
+      }
+
+      // =========================================================================
+      // TOAST, THEME & NAVIGATION
       // =========================================================================
       let toastTimer = null;
       function toast(msg, withUndo = false) {
@@ -1392,17 +2007,14 @@
             ${withUndo ? `<button id="toastUndo" class="toast-undo">元に戻す</button>` : ''}
           </div>
         `;
-        const btn = document.getElementById('toastUndo');
-        if (btn) btn.addEventListener('click', undo);
+        document.getElementById('toastUndo')?.addEventListener('click', undo);
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { wrap.innerHTML = ''; }, withUndo ? 4200 : 2200);
       }
 
-      // =========================================================================
-      // THEME & NAVIGATION
-      // =========================================================================
       function applyTheme() {
         document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('metaThemeColor').setAttribute('content', state.theme === 'dark' ? '#0b0f17' : '#ffffff');
         const icon = state.theme === 'dark'
           ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
           : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -1417,17 +2029,21 @@
       }
 
       function renderNav() {
+        const hasUndoneToday = getValidTodayItems().some(it => !it.done);
+
         document.getElementById('sidebarNav').innerHTML = NAV_ITEMS.map(item => `
           <button class="nav-item ${ui.tab === item.id ? 'active' : ''}" data-tab="${item.id}">
             ${item.icon}
             <span>${item.label}</span>
+            ${item.id === 'today' && hasUndoneToday ? '<span class="nav-dot"></span>' : ''}
           </button>
         `).join('');
 
         document.getElementById('bottomNav').innerHTML = NAV_ITEMS.map(item => `
           <button class="bnav-item ${ui.tab === item.id ? 'active' : ''}" data-tab="${item.id}">
             ${item.icon}
-            <span>${item.label.split(' ')[0]}</span>
+            <span>${item.short}</span>
+            ${item.id === 'today' && hasUndoneToday ? '<span class="bnav-dot"></span>' : ''}
           </button>
         `).join('');
 
@@ -1444,31 +2060,69 @@
       }
 
       // =========================================================================
-      // TASK ROW RENDERER
+      // ROW RENDERERS
       // =========================================================================
+      function renderTodayRow(it) {
+        const pct = Math.round(it.ratio * 100);
+        const subjColor = SUBJECT_MAP[it.subject] || '#64748b';
+        return `
+          <div class="task-row ${it.done ? 'done' : ''}" draggable="true" data-sort-type="today" data-sort-id="${it.id}" data-kb-item data-kb-type="today" data-kb-id="${it.id}">
+            <span class="drag-handle" aria-hidden="true">${GRIP_SVG}</span>
+            <button class="chk ${it.done ? 'checked' : ''}" data-act="toggle-today" data-id="${it.id}" aria-label="完了切替">
+              ${it.done ? CHECK_SVG : ''}
+            </button>
+            <div class="task-body">
+              <div class="task-title-line"><span class="task-title">${esc(it.title)}</span></div>
+              <div class="task-meta">
+                <span class="tag"><span class="dot" style="background:${subjColor};"></span>${esc(it.subject)}</span>
+                <span class="tag"><span class="prio-dot" style="background:${PRIO_COLOR[it.priority] || PRIO_COLOR.medium};"></span>優先度：${PRIO_LABEL[it.priority] || '中'}</span>
+                ${it.phaseName ? `<span class="tag tag-phase">${esc(it.phaseName)}</span>` : ''}
+                ${it.phaseTaskId && it.type === 'counter' ? `<span class="tabular" style="color:var(--text-3);">全体 ${it.srcCurrent}/${it.srcTarget}${esc(it.unit)}</span>` : ''}
+              </div>
+            </div>
+            <div class="task-right">
+              ${it.type === 'counter' ? `
+                <div class="counter-box">
+                  <div class="counter-bar"><div class="counter-bar-fill" style="width:${pct}%;"></div></div>
+                  <button class="step-btn" data-act="dec-today" data-id="${it.id}" aria-label="減らす">−</button>
+                  <span class="step-val tabular">${it.current} / ${it.target}${esc(it.unit)}</span>
+                  <button class="step-btn" data-act="inc-today" data-id="${it.id}" aria-label="増やす">＋</button>
+                </div>
+              ` : ''}
+              <div class="row-actions">
+                <button class="icon-btn" data-act="edit-today" data-id="${it.id}" aria-label="編集">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                </button>
+                <button class="icon-btn danger" data-act="del-today" data-id="${it.id}" aria-label="削除">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       function renderTaskRow(t, opts = {}) {
         const done = isDone(t);
         const pct = Math.round(taskRatio(t) * 100);
         const subjColor = SUBJECT_MAP[t.subject] || '#64748b';
         const phase = state.phases.find(p => p.id === t.phaseId);
+        const inToday = state.todayTasks.some(it => it.phaseTaskId === t.id);
 
         return `
-          <div class="task-row ${done ? 'done' : ''}" data-kb-item data-kb-type="task" data-kb-id="${t.id}">
+          <div class="task-row ${done ? 'done' : ''}" draggable="true" data-sort-type="task" data-sort-id="${t.id}" data-kb-item data-kb-type="task" data-kb-id="${t.id}">
+            <span class="drag-handle" aria-hidden="true">${GRIP_SVG}</span>
             <button class="chk ${done ? 'checked' : ''}" data-act="toggle-task" data-id="${t.id}" aria-label="完了切替">
-              ${done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+              ${done ? CHECK_SVG : ''}
             </button>
-
             <div class="task-body">
-              <div class="task-title-line">
-                <span class="task-title">${esc(t.title)}</span>
-              </div>
+              <div class="task-title-line"><span class="task-title">${esc(t.title)}</span></div>
               <div class="task-meta">
                 <span class="tag"><span class="dot" style="background:${subjColor};"></span>${esc(t.subject)}</span>
                 <span class="tag"><span class="prio-dot" style="background:${PRIO_COLOR[t.priority] || PRIO_COLOR.medium};"></span>優先度：${PRIO_LABEL[t.priority] || '中'}</span>
                 ${opts.showPhase && phase ? `<span>${esc(phase.name)}</span>` : ''}
               </div>
             </div>
-
             <div class="task-right">
               ${t.type === 'counter' ? `
                 <div class="counter-box">
@@ -1479,11 +2133,14 @@
                 </div>
               ` : ''}
               <div class="row-actions">
+                <button class="icon-btn ${inToday ? 'sun-active' : ''}" data-act="toggle-in-today" data-id="${t.id}" aria-label="Todayに追加または解除" title="Todayに追加／解除">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="${inToday ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line></svg>
+                </button>
                 <button class="icon-btn" data-act="edit-task" data-id="${t.id}" aria-label="編集">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                 </button>
                 <button class="icon-btn danger" data-act="del-task" data-id="${t.id}" aria-label="削除">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
                 </button>
               </div>
             </div>
@@ -1492,11 +2149,12 @@
       }
 
       // =========================================================================
-      // VIEW 1: HOME (DASHBOARD)
+      // VIEW 1: HOME
       // =========================================================================
       function renderHome() {
         const today = todayStr();
         const stats = calcStats(state.tasks);
+        const todayStats = calcTodayStats();
         const activePhase = getActivePhase();
 
         const r = 46, circ = 2 * Math.PI * r;
@@ -1520,33 +2178,51 @@
             </button>
           </div>
 
+          ${state.isDemo ? `
+            <div class="demo-banner">
+              <div>
+                <div style="font-size:13.5px;font-weight:700;color:var(--text);">現在デモデータを表示しています</div>
+                <div style="font-size:12px;color:var(--text-2);margin-top:2px;">一括消去して白紙の状態から自分の計画を作成できます（直後に元に戻すことも可能です）</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-ghost" data-act="dismiss-demo" style="height:34px;font-size:12.5px;">このまま使う</button>
+                <button class="btn btn-danger" data-act="open-clear-blank" style="height:34px;font-size:12.5px;">デモを一括消去して白紙から始める</button>
+              </div>
+            </div>
+          ` : ''}
+
           <div class="home-top-grid">
-            <!-- Exam Countdown -->
             <section class="card">
               <div class="section-head">
                 <span class="section-title">試験日カウントダウン</span>
                 <button class="btn-ghost" data-act="manage-exams" style="font-size:12px;">編集</button>
               </div>
-              <div class="exam-grid">
-                ${state.exams.map(ex => {
-                  const d = diffDays(today, ex.date);
-                  return `
-                    <button class="exam-card" data-act="manage-exams">
-                      <div class="exam-name">${esc(ex.name)}</div>
-                      <div class="exam-days">
-                        ${d === 0 ? `<span class="exam-num" style="font-size:24px;">本番当日</span>`
-                          : d < 0 ? `<span class="exam-unit">終了 (${Math.abs(d)}日前)</span>`
-                          : `<span class="exam-unit">あと</span><span class="exam-num tabular">${d}</span><span class="exam-unit">日</span>`
-                        }
-                      </div>
-                      <div class="exam-date tabular">${esc(ex.date.replace(/-/g, '.'))}</div>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
+              ${state.exams.length ? `
+                <div class="exam-grid">
+                  ${state.exams.map(ex => {
+                    const d = diffDays(today, ex.date);
+                    return `
+                      <button class="exam-card" data-act="manage-exams">
+                        <div class="exam-name">${esc(ex.name)}</div>
+                        <div class="exam-days">
+                          ${d === 0 ? `<span class="exam-num" style="font-size:24px;">本番当日</span>`
+                            : d < 0 ? `<span class="exam-unit">終了 (${Math.abs(d)}日前)</span>`
+                            : `<span class="exam-unit">あと</span><span class="exam-num tabular">${d}</span><span class="exam-unit">日</span>`
+                          }
+                        </div>
+                        <div class="exam-date tabular">${esc(ex.date.replace(/-/g, '.'))}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `
+                <div class="empty" style="padding:24px 16px;">
+                  <div style="margin-bottom:10px;">試験日がまだ設定されていません</div>
+                  <button class="btn btn-secondary" data-act="manage-exams" style="height:32px;font-size:12.5px;">試験日を設定する</button>
+                </div>
+              `}
             </section>
 
-            <!-- Overall Progress Ring -->
             <section class="card ring-card">
               <div>
                 <div class="section-title" style="margin-bottom:6px;">全体の達成状況</div>
@@ -1557,7 +2233,6 @@
                   完了タスク <strong style="color:var(--text);font-size:16px;margin-left:4px;">${stats.done}</strong> / ${stats.total}
                 </div>
               </div>
-
               <div class="ring-wrap">
                 <svg width="112" height="112" viewBox="0 0 112 112" style="transform:rotate(-90deg);">
                   <defs>
@@ -1578,34 +2253,59 @@
             </section>
           </div>
 
+          <!-- Today Quick Summary Card -->
+          <section class="card" style="margin-bottom:20px;">
+            <div class="section-head" style="margin-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="section-title">今日のTo-Do</span>
+                <span class="badge ${todayStats.pct === 100 && todayStats.total > 0 ? 'badge-success' : 'badge-accent'} tabular">${todayStats.done} / ${todayStats.total} 完了 (${todayStats.pct}%)</span>
+                <span class="reset-clock">24:00リセットまで <span class="reset-clock-time tabular" data-midnight-clock>${getTimeUntilMidnight()}</span></span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-secondary" data-act="open-picker" style="height:32px;font-size:12.5px;">フェーズから選ぶ</button>
+                <button class="btn btn-primary" data-goto-today style="height:32px;font-size:12.5px;">Todayを開く</button>
+              </div>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill ${todayStats.pct === 100 && todayStats.total > 0 ? 'success' : ''}" style="width:${todayStats.pct}%;"></div>
+            </div>
+          </section>
+
           <!-- Phase Timeline -->
           <section class="card" style="margin-bottom:20px;">
             <div class="section-head">
               <span class="section-title">フェーズ別タイムライン</span>
               <button class="btn-ghost" data-goto-phase="all" style="font-size:12px;">すべて見る</button>
             </div>
-            <div class="timeline-grid">
-              ${state.phases.map(p => {
-                const ps = calcStats(state.tasks.filter(t => t.phaseId === p.id));
-                const isNow = activePhase && activePhase.id === p.id;
-                return `
-                  <button class="timeline-card ${isNow ? 'active-phase' : ''}" data-goto-phase="${p.id}">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-                      <span style="font-size:13.5px;font-weight:600;color:var(--text);">${esc(p.name)}</span>
-                      ${isNow ? `<span class="phase-pill-now">ACTIVE</span>` : ''}
-                    </div>
-                    <div class="tabular" style="font-size:11.5px;color:var(--text-3);margin-bottom:12px;">
-                      ${shortDate(p.startDate)} – ${shortDate(p.endDate)}
-                    </div>
-                    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
-                      <span style="color:var(--text-2);">${ps.done} / ${ps.total} 完了</span>
-                      <span class="tabular" style="font-weight:600;">${ps.pct}%</span>
-                    </div>
-                    <div class="bar-track"><div class="bar-fill" style="width:${ps.pct}%;"></div></div>
-                  </button>
-                `;
-              }).join('')}
-            </div>
+            ${state.phases.length ? `
+              <div class="timeline-grid">
+                ${state.phases.map(p => {
+                  const ps = calcStats(state.tasks.filter(t => t.phaseId === p.id));
+                  const isNow = activePhase && activePhase.id === p.id;
+                  return `
+                    <button class="timeline-card ${isNow ? 'active-phase' : ''}" data-goto-phase="${p.id}">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                        <span style="font-size:13.5px;font-weight:600;color:var(--text);">${esc(p.name)}</span>
+                        ${isNow ? `<span class="phase-pill-now">ACTIVE</span>` : ''}
+                      </div>
+                      <div class="tabular" style="font-size:11.5px;color:var(--text-3);margin-bottom:12px;">
+                        ${shortDate(p.startDate)} – ${shortDate(p.endDate)}
+                      </div>
+                      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+                        <span style="color:var(--text-2);">${ps.done} / ${ps.total} 完了</span>
+                        <span class="tabular" style="font-weight:600;">${ps.pct}%</span>
+                      </div>
+                      <div class="bar-track"><div class="bar-fill" style="width:${ps.pct}%;"></div></div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="empty" style="padding:28px 16px;">
+                <div style="margin-bottom:10px;">まだフェーズが作成されていません</div>
+                <button class="btn btn-primary" data-act="add-phase" style="height:34px;font-size:12.5px;">最初のフェーズを作成する</button>
+              </div>
+            `}
           </section>
 
           <!-- Active Phase Unfinished Tasks -->
@@ -1615,12 +2315,12 @@
                 <span class="section-title">${activePhase ? `${esc(activePhase.name)} の未完了タスク` : '未完了タスク'}</span>
                 ${activePhase?.goal ? `<div style="font-size:12px;color:var(--text-2);margin-top:2px;">${esc(activePhase.goal)}</div>` : ''}
               </div>
-              <button class="btn btn-secondary" data-act="add-task" style="height:32px;font-size:12.5px;">追加</button>
+              <button class="btn btn-secondary" data-act="${state.phases.length ? 'add-task' : 'add-phase'}" style="height:32px;font-size:12.5px;">${state.phases.length ? '追加' : 'フェーズを作成'}</button>
             </div>
             <div class="task-list">
               ${focusTasks.length
                 ? focusTasks.map(t => renderTaskRow(t)).join('')
-                : `<div class="empty">このフェーズの未完了タスクはすべて完了しています</div>`
+                : `<div class="empty">${state.phases.length ? 'このフェーズの未完了タスクはすべて完了しています' : 'まずはフェーズを作成してタスクを追加しましょう'}</div>`
               }
             </div>
           </section>
@@ -1635,7 +2335,99 @@
       }
 
       // =========================================================================
-      // VIEW 2: PHASES & TO-DO
+      // VIEW 2: TODAY (LIST & HISTORY)
+      // =========================================================================
+      function renderToday() {
+        const stats = calcTodayStats();
+        const list = getValidTodayItems();
+
+        return `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Today</h1>
+              <div class="page-sub tabular">${formatJpDate(state.todayDate)}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary" data-act="share-today">${SHARE_SVG} 今日のTo-Doを共有</button>
+              <button class="btn btn-secondary" data-act="open-picker">フェーズから選ぶ</button>
+              <button class="btn btn-primary" data-act="add-today">新規追加</button>
+            </div>
+          </div>
+
+          <section class="card" style="margin-bottom:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <div class="tabular" style="font-size:14.5px;font-weight:700;">達成率：${stats.done} / ${stats.total} 完了 (${stats.pct}%)</div>
+                <div style="font-size:12px;color:var(--text-2);margin-top:2px;">24:00を過ぎると自動で日付付き履歴に保存され、リストは空になります</div>
+              </div>
+              <div class="reset-clock">
+                <span>24:00リセットまで</span>
+                <span class="reset-clock-time tabular" data-midnight-clock>${getTimeUntilMidnight()}</span>
+              </div>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill ${stats.pct === 100 && stats.total > 0 ? 'success' : ''}" style="width:${stats.pct}%;"></div>
+            </div>
+          </section>
+
+          <div style="margin-bottom:14px;">
+            <div class="seg-control" role="tablist">
+              <button class="seg-btn ${ui.todaySub === 'list' ? 'active' : ''}" data-today-sub="list">今日のリスト (${list.length})</button>
+              <button class="seg-btn ${ui.todaySub === 'history' ? 'active' : ''}" data-today-sub="history">履歴 (${state.history.length})</button>
+            </div>
+          </div>
+
+          ${ui.todaySub === 'list' ? `
+            <div class="task-list">
+              ${list.length
+                ? list.map(renderTodayRow).join('')
+                : `<div class="empty">今日のリストはまだ空です。「新規追加」または「フェーズから選ぶ」から今日のメニューを組みましょう。</div>`
+              }
+            </div>
+          ` : `
+            <div class="history-list">
+              ${state.history.length ? state.history.map(h => {
+                const open = expandedHistoryIds.has(h.id);
+                const bCls = h.pct === 100 ? 'badge-success' : h.pct >= 70 ? 'badge-accent' : 'badge-warning';
+                return `
+                  <article class="history-card" data-kb-item data-kb-type="history" data-kb-id="${h.id}">
+                    <div class="history-head" data-act="toggle-hist" data-id="${h.id}">
+                      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <span style="font-size:14px;font-weight:700;" class="tabular">${formatJpDate(h.date)}</span>
+                        <span class="badge ${bCls} tabular">${h.pct}%</span>
+                        <span class="tabular" style="font-size:12.5px;color:var(--text-2);">${h.done} / ${h.total} 完了</span>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <button class="icon-btn danger" data-act="del-hist" data-id="${h.id}" aria-label="履歴を削除">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+                        </button>
+                        <svg width="15" height="15" style="color:var(--text-3);transform:rotate(${open ? 180 : 0}deg);transition:transform 150ms;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                      </div>
+                    </div>
+                    ${open ? `
+                      <div class="history-body">
+                        ${h.items.map(it => `
+                          <div class="history-item-row ${it.done ? '' : 'missed'}">
+                            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                              <span class="chk ${it.done ? 'checked' : ''}" style="width:18px;height:18px;">${it.done ? CHECK_SVG : ''}</span>
+                              <span class="dot" style="background:${SUBJECT_MAP[it.subject] || '#64748b'};"></span>
+                              <span style="word-break:break-word;">${esc(it.title)}</span>
+                            </div>
+                            ${it.type === 'counter' ? `<span class="tabular" style="font-size:12px;color:var(--text-2);flex-shrink:0;">${it.current}/${it.target}${esc(it.unit || '')}</span>` : ''}
+                          </div>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </article>
+                `;
+              }).join('') : `<div class="empty">保存された履歴はまだありません。24:00を過ぎるとその日のリストが自動でここに残ります。</div>`}
+            </div>
+          `}
+        `;
+      }
+
+      // =========================================================================
+      // VIEW 3: PHASES & TO-DO
       // =========================================================================
       function getFilteredTasks() {
         return state.tasks.filter(t => {
@@ -1666,10 +2458,17 @@
             </div>
           </div>
 
+          ${!state.phases.length ? `
+            <div class="empty" style="padding:48px 20px;">
+              <div style="font-size:14px;color:var(--text-2);font-weight:600;margin-bottom:6px;">フェーズがまだありません</div>
+              <div style="margin-bottom:16px;">残り期間をフェーズごとに区切って、タスクと進捗を管理しましょう。</div>
+              <button class="btn btn-primary" data-act="add-phase">最初のフェーズを作成する</button>
+            </div>
+          ` : `
           <div class="phase-tabs">
             <button class="phase-tab ${ui.phaseId === 'all' ? 'active' : ''}" data-sel-phase="all">すべて</button>
             ${state.phases.map(p => `
-              <button class="phase-tab ${ui.phaseId === p.id ? 'active' : ''}" data-sel-phase="${p.id}">
+              <button class="phase-tab ${ui.phaseId === p.id ? 'active' : ''}" draggable="true" data-sort-type="phase" data-sort-id="${p.id}" data-sel-phase="${p.id}">
                 ${esc(p.name)}
               </button>
             `).join('')}
@@ -1695,6 +2494,7 @@
                   <button class="btn btn-secondary" data-act="set-active-phase" data-id="${selectedPhase.id}" style="height:32px;font-size:12px;">アクティブにする</button>
                 ` : ''}
                 ${selectedPhase ? `
+                  <button class="btn btn-secondary" data-act="share-phase" data-id="${selectedPhase.id}" style="height:32px;font-size:12px;">${SHARE_SVG} このフェーズを共有</button>
                   <button class="btn btn-secondary" data-act="edit-phase" data-id="${selectedPhase.id}" style="height:32px;font-size:12px;">編集</button>
                   <button class="icon-btn danger" data-act="del-phase" data-id="${selectedPhase.id}" aria-label="フェーズ削除">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
@@ -1730,17 +2530,54 @@
               : `<div class="empty">条件に一致するタスクがありません</div>`
             }
           </div>
+          `}
         `;
       }
 
       // =========================================================================
-      // VIEW 3: MIND (BRAIN DUMP)
+      // VIEW 4: MIND
       // =========================================================================
       function renderMind() {
         const catMap = Object.fromEntries(MIND_CATS.map(c => [c.id, c.label]));
-        const list = state.minds
-          .filter(m => ui.mindCat === 'all' || m.category === ui.mindCat)
-          .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+        const filtered = state.minds.filter(m => ui.mindCat === 'all' || m.category === ui.mindCat);
+        const pinned = filtered.filter(m => m.pinned);
+        const normal = filtered.filter(m => !m.pinned);
+
+        const cardHtml = (m) => `
+          <article class="mind-card ${m.pinned ? 'pinned' : ''}" draggable="true"
+            data-sort-type="mind" data-sort-id="${m.id}" data-sort-group="${m.pinned ? 'pinned' : 'normal'}"
+            data-kb-item data-kb-type="mind" data-kb-id="${m.id}">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span class="drag-handle" style="height:18px;" aria-hidden="true">${GRIP_SVG}</span>
+                  <span class="tag">${catMap[m.category] || 'メモ'}</span>
+                </div>
+                <span class="tabular" style="font-size:11px;color:var(--text-3);">${esc(m.createdAt || '')}</span>
+              </div>
+              <div class="mind-text">${esc(m.content)}</div>
+            </div>
+            <div class="mind-footer">
+              <div style="display:flex;align-items:center;gap:4px;">
+                <button class="btn-ghost" data-act="conv-mind-today" data-id="${m.id}" style="font-size:12px;padding:0 8px;height:28px;color:var(--success);">Todayへ</button>
+                <button class="btn-ghost" data-act="conv-mind" data-id="${m.id}" style="font-size:12px;padding:0 8px;height:28px;color:var(--accent-2);">
+                  ${m.convertedTaskId ? 'To-Do変換済' : 'To-Doへ変換'}
+                </button>
+              </div>
+              <div style="display:flex;align-items:center;gap:2px;">
+                <button class="icon-btn" data-act="pin-mind" data-id="${m.id}" aria-label="ピン留め" style="${m.pinned ? 'color:var(--warning);' : ''}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="${m.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                </button>
+                <button class="icon-btn" data-act="edit-mind" data-id="${m.id}" aria-label="編集">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                </button>
+                <button class="icon-btn danger" data-act="del-mind" data-id="${m.id}" aria-label="削除">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
 
         return `
           <div class="page-header">
@@ -1757,61 +2594,94 @@
             `).join('')}
           </div>
 
-          ${list.length ? `
-            <div class="mind-grid">
-              ${list.map(m => `
-                <article class="mind-card ${m.pinned ? 'pinned' : ''}" data-kb-item data-kb-type="mind" data-kb-id="${m.id}">
-                  <div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                      <span class="tag">${catMap[m.category] || 'メモ'}</span>
-                      <span class="tabular" style="font-size:11px;color:var(--text-3);">${esc(m.createdAt || '')}</span>
-                    </div>
-                    <div class="mind-text">${esc(m.content)}</div>
-                  </div>
-                  <div class="mind-footer">
-                    <button class="btn-ghost" data-act="conv-mind" data-id="${m.id}" style="font-size:12px;padding:0 8px;height:28px;color:var(--accent-2);">
-                      ${m.convertedTaskId ? 'To-Do変換済' : 'To-Doへ変換'}
-                    </button>
-                    <div style="display:flex;align-items:center;gap:2px;">
-                      <button class="icon-btn" data-act="pin-mind" data-id="${m.id}" aria-label="ピン留め" style="${m.pinned ? 'color:var(--warning);' : ''}">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="${m.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                      </button>
-                      <button class="icon-btn" data-act="edit-mind" data-id="${m.id}" aria-label="編集">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                      </button>
-                      <button class="icon-btn danger" data-act="del-mind" data-id="${m.id}" aria-label="削除">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              `).join('')}
+          ${pinned.length ? `
+            <div style="font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:8px;">ピン留め</div>
+            <div class="mind-grid" style="margin-bottom:18px;">${pinned.map(cardHtml).join('')}</div>
+          ` : ''}
+
+          ${!filtered.length ? `
+            <div class="empty" style="padding:44px 16px;">
+              <div style="margin-bottom:12px;">まだメモがありません</div>
+              <button class="btn btn-primary" data-act="add-mind" style="height:34px;font-size:12.5px;">最初のメモを追加</button>
             </div>
-          ` : `<div class="empty">まだメモがありません</div>`}
+          ` : ''}
         `;
       }
 
       // =========================================================================
-      // VIEW 4: PROGRESS & SETTINGS
+      // VIEW 5: PROGRESS & SETTINGS
       // =========================================================================
       function renderProgress() {
+        const todayStats = calcTodayStats();
+        const dailyPoints = [
+          ...state.history.slice(0, 13).reverse().map(h => ({ date: h.date, pct: h.pct, isToday: false })),
+          { date: state.todayDate, pct: todayStats.pct, isToday: true }
+        ];
+        const svgW = 560, svgH = 148, padB = 26, padT = 20;
+        const barAreaH = svgH - padB - padT;
+        const slotW = svgW / Math.max(dailyPoints.length, 7);
+        const barW = Math.min(26, slotW * 0.56);
+
         const subjRows = SUBJECTS.map(s => ({
-          ...s,
-          ...calcStats(state.tasks.filter(t => t.subject === s.name))
+          ...s, ...calcStats(state.tasks.filter(t => t.subject === s.name))
         })).filter(r => r.total > 0);
 
         return `
           <div class="page-header">
             <div>
               <h1 class="page-title">Progress & Settings</h1>
-              <div class="page-sub">科目・フェーズ別の達成状況とデータ管理</div>
+              <div class="page-sub">進捗グラフ・共有引き継ぎ・データ管理</div>
             </div>
           </div>
+
+          <!-- Share & Sync Hub -->
+          <section class="card" style="margin-bottom:18px;border-color:rgba(99,102,241,0.35);">
+            <div class="section-head" style="margin-bottom:8px;">
+              <div>
+                <div class="section-title">共有・引き継ぎ（iPhone ⇄ iPad）</div>
+                <div style="font-size:12.5px;color:var(--text-2);margin-top:3px;">
+                  「今日のTo-Doだけ」「特定のフェーズだけ」「Mindだけ」「全データ」を共有コードやAirDropで送受信できます。
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button class="btn btn-primary" data-act="open-share-send">${SHARE_SVG} 送る（共有・書き出し）</button>
+              <button class="btn btn-secondary" data-act="open-share-receive">受け取る（取り込み）</button>
+            </div>
+          </section>
+
+          <!-- 14-day Daily Bar Chart -->
+          <section class="card" style="margin-bottom:18px;">
+            <div class="section-head">
+              <span class="section-title">日別達成率の推移（直近14日）</span>
+            </div>
+            <div style="width:100%;overflow-x:auto;">
+              <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%;min-width:320px;height:auto;display:block;">
+                <defs>
+                  <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3b82f6" />
+                    <stop offset="100%" stop-color="#6366f1" />
+                  </linearGradient>
+                </defs>
+                ${dailyPoints.map((pt, i) => {
+                  const cx = i * slotW + slotW / 2;
+                  const h = Math.max(4, (pt.pct / 100) * barAreaH);
+                  const y = padT + (barAreaH - h);
+                  return `
+                    <rect x="${cx - barW / 2}" y="${padT}" width="${barW}" height="${barAreaH}" rx="5" fill="var(--track)" />
+                    <rect x="${cx - barW / 2}" y="${y}" width="${barW}" height="${h}" rx="5" fill="${pt.pct === 100 ? 'var(--success)' : 'url(#barGrad)'}" />
+                    <text x="${cx}" y="${y - 5}" text-anchor="middle" fill="var(--text-2)" font-size="10.5" font-weight="700" class="tabular">${pt.pct}%</text>
+                    <text x="${cx}" y="${svgH - 6}" text-anchor="middle" fill="${pt.isToday ? 'var(--accent-2)' : 'var(--text-3)'}" font-size="10.5" font-weight="${pt.isToday ? '700' : '500'}" class="tabular">${pt.isToday ? '今日' : shortDate(pt.date)}</text>
+                  `;
+                }).join('')}
+              </svg>
+            </div>
+          </section>
 
           <div class="progress-grid">
             <section class="card">
               <div class="section-head"><span class="section-title">フェーズ別進捗</span></div>
-              ${state.phases.map(p => {
+              ${state.phases.length ? state.phases.map(p => {
                 const ps = calcStats(state.tasks.filter(t => t.phaseId === p.id));
                 return `
                   <div class="stat-item">
@@ -1822,7 +2692,7 @@
                     <div class="bar-track"><div class="bar-fill" style="width:${ps.pct}%;"></div></div>
                   </div>
                 `;
-              }).join('')}
+              }).join('') : `<div style="font-size:13px;color:var(--text-3);">フェーズを追加すると進捗が表示されます</div>`}
             </section>
 
             <section class="card">
@@ -1852,6 +2722,10 @@
                 <span>外観テーマを切替</span>
                 <span style="font-size:12.5px;color:var(--text-2);">${state.theme === 'dark' ? 'ダーク' : 'ライト'}</span>
               </button>
+              <button class="setting-row" data-kb-item data-kb-type="setting" data-act="open-share-send">
+                <span>共有・引き継ぎを開く</span>
+                <span style="font-size:12.5px;color:var(--accent-2);">送る / 受け取る</span>
+              </button>
               <button class="setting-row" data-kb-item data-kb-type="setting" data-act="export-json">
                 <span>JSONエクスポート（バックアップ）</span>
                 <span style="font-size:12.5px;color:var(--text-2);">保存</span>
@@ -1860,16 +2734,20 @@
                 <span>JSONインポート（復元）</span>
                 <span style="font-size:12.5px;color:var(--text-2);">読み込み</span>
               </button>
+              <button class="setting-row" data-kb-item data-kb-type="setting" data-act="open-clear-blank">
+                <span style="color:var(--danger);font-weight:600;">白紙の状態にする（全データ・デモデータを一括消去）</span>
+                <span style="font-size:12.5px;color:var(--danger);">一括消去</span>
+              </button>
               <button class="setting-row" data-kb-item data-kb-type="setting" data-act="reset-data">
-                <span style="color:var(--danger);">サンプルデータへ初期化</span>
-                <span style="font-size:12.5px;color:var(--text-3);">リセット</span>
+                <span>サンプル（デモ）データを再読み込み</span>
+                <span style="font-size:12.5px;color:var(--text-3);">デモ復元</span>
               </button>
             </div>
           </section>
 
           <details class="kb-guide">
             <summary>
-              <span>キーボード操作ガイド</span>
+              <span>キーボード・ジェスチャー操作ガイド</span>
               <span style="font-size:11px;">開く / 閉じる</span>
             </summary>
             ${getHelpRowsHtml()}
@@ -1879,16 +2757,21 @@
 
       function getHelpRowsHtml() {
         const rows = [
-          ['1 〜 4', 'タブ切替（Home / Phases / Mind / Progress）'],
+          ['1 〜 5', 'タブ切替（Home / Today / Phases / Mind / Progress）'],
           ['↑ / ↓', 'リスト内のフォーカス移動'],
-          ['Space / Enter', 'タスク完了切替（回数型は +1）・決定'],
-          ['← / →', '回数型タスクの -1 / +1・フェーズ切替'],
+          ['Shift+↑/↓・Alt+↑/↓', 'フォーカス中アイテムの並び替え'],
+          ['Space / Enter', 'タスク完了切替（回数型は +1）・履歴開閉・決定'],
+          ['← / →', '回数型タスクの -1 / +1・Today/履歴切替・フェーズ切替'],
           ['n', '新規追加モーダルを開く'],
+          ['p', 'Home／Todayで「フェーズから選ぶ」を開く'],
+          ['t', 'Home／Phasesで選択タスクをTodayに追加／解除'],
           ['e', 'フォーカス中の項目を編集'],
+          ['s', '共有・引き継ぎモーダルを開く'],
           ['Backspace / Delete', 'フォーカス中の項目を削除'],
           ['Ctrl / Cmd + Z', '直前の操作を元に戻す'],
           ['Esc', 'モーダルを閉じる・入力欄のフォーカス解除'],
           ['?', 'この操作ガイドを開閉'],
+          ['タッチ並び替え', '長押し（280ms）または3D Touchで強く押し込んでスライド'],
           ['モーダル内', 'Tab・↑↓で移動 ／ ←→でチップ選択 ／ Enterで保存（Shift+Enterで連続追加）']
         ];
         return rows.map(([k, desc]) => `
@@ -1900,16 +2783,17 @@
       }
 
       // =========================================================================
-      // SIMPLE KEYBOARD-COMPLETE MODAL ENGINE
+      // MODAL ENGINE & CHIP SELECTOR
       // =========================================================================
-      function chipGroupHtml(name, options, val) {
+      function chipGroupHtml(name, options, val, multi = false) {
+        const valSet = multi ? new Set(Array.isArray(val) ? val : []) : null;
         return `
-          <div class="chip-group" role="radiogroup" tabindex="0" data-chips="${esc(name)}" data-value="${esc(val)}">
+          <div class="chip-group" role="radiogroup" tabindex="0" data-chips="${esc(name)}" data-value="${multi ? esc([...valSet].join(',')) : esc(val)}" ${multi ? 'data-multi="1"' : ''}>
             ${options.map(o => {
-              const sel = String(o.value) === String(val);
+              const sel = multi ? valSet.has(String(o.value)) : String(o.value) === String(val);
               return `
                 <button type="button" class="chip ${sel ? 'selected' : ''}" tabindex="-1"
-                  role="radio" aria-checked="${sel}" data-val="${esc(o.value)}">
+                  data-val="${esc(o.value)}" ${o.color ? `data-color="${o.color}"` : ''}>
                   ${o.color ? `<span class="dot" style="background:${sel ? '#ffffff' : o.color};"></span>` : ''}
                   <span>${esc(o.label)}</span>
                 </button>
@@ -1921,23 +2805,27 @@
 
       function setChipVal(group, val) {
         if (!group) return;
-        const chips = Array.from(group.querySelectorAll('.chip'));
-        if (!chips.some(c => c.dataset.val === String(val))) return;
+        if (group.dataset.multi === '1') {
+          const cur = new Set((group.dataset.value || '').split(',').filter(Boolean));
+          if (cur.has(String(val))) cur.delete(String(val));
+          else cur.add(String(val));
+          group.dataset.value = [...cur].join(',');
+          group.querySelectorAll('.chip').forEach(c => c.classList.toggle('selected', cur.has(c.dataset.val)));
+          group.dispatchEvent(new CustomEvent('chipchange', { detail: { value: group.dataset.value }, bubbles: true }));
+          return;
+        }
         group.dataset.value = String(val);
-        chips.forEach(c => {
+        group.querySelectorAll('.chip').forEach(c => {
           const s = c.dataset.val === String(val);
           c.classList.toggle('selected', s);
-          c.setAttribute('aria-checked', s ? 'true' : 'false');
           const dot = c.querySelector('.dot');
-          if (dot && c.dataset.color) {
-            dot.style.background = s ? '#ffffff' : c.dataset.color;
-          }
+          if (dot && c.dataset.color) dot.style.background = s ? '#ffffff' : c.dataset.color;
         });
         group.dispatchEvent(new CustomEvent('chipchange', { detail: { value: String(val) }, bubbles: true }));
       }
 
       function cycleChip(group, dir = 1) {
-        if (!group) return;
+        if (!group || group.dataset.multi === '1') return;
         const chips = Array.from(group.querySelectorAll('.chip'));
         if (!chips.length) return;
         const i = chips.findIndex(c => c.dataset.val === group.dataset.value);
@@ -1957,17 +2845,10 @@
         list[i < 0 ? 0 : (i + dir + list.length) % list.length].focus();
       }
 
-      function openModal(html, type = 'generic', keyHandler = null) {
-        ui.modalOpen = true;
-        ui.modalType = type;
-        ui.modalKeyHandler = keyHandler;
+      function bindChipsInModal() {
         const box = document.getElementById('modalBox');
-        box.innerHTML = html;
-
         box.querySelectorAll('[data-chips]').forEach(g => {
           g.querySelectorAll('.chip').forEach(c => {
-            const dot = c.querySelector('.dot');
-            if (dot && !c.classList.contains('selected')) c.dataset.color = dot.style.background;
             c.addEventListener('click', () => { setChipVal(g, c.dataset.val); g.focus(); });
           });
           g.addEventListener('keydown', (e) => {
@@ -1979,11 +2860,20 @@
             else if (e.key === ' ') { e.preventDefault(); e.stopPropagation(); cycleChip(g, 1); }
           });
         });
+      }
 
+      function openModal(html, type = 'generic', keyHandler = null) {
+        ui.modalOpen = true;
+        ui.modalType = type;
+        ui.modalKeyHandler = keyHandler;
+        document.getElementById('modalBox').innerHTML = html;
+        bindChipsInModal();
         document.getElementById('modalOverlay').classList.remove('hidden');
         requestAnimationFrame(() => {
-          const first = getModalFocusables()[0];
-          if (first) first.focus();
+          if (type !== 'picker' && type !== 'share') {
+            const first = getModalFocusables()[0];
+            if (first) first.focus();
+          }
         });
       }
 
@@ -1998,31 +2888,17 @@
 
       document.getElementById('modalBox').addEventListener('keydown', (e) => {
         if (isIME(e)) return;
-
-        if (e.key === 'Tab') {
-          e.preventDefault();
-          moveModalFocus(e.shiftKey ? -1 : 1);
-          return;
-        }
-
-        // Up/Down moves between sections when not in textarea or number input
+        if (ui.modalKeyHandler && ui.modalKeyHandler(e) === true) return;
+        if (e.key === 'Tab') { e.preventDefault(); moveModalFocus(e.shiftKey ? -1 : 1); return; }
         const active = document.activeElement;
         if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && active?.tagName !== 'TEXTAREA' && active?.type !== 'number' && !active?.hasAttribute('data-chips')) {
-          e.preventDefault();
-          moveModalFocus(e.key === 'ArrowDown' ? 1 : -1);
-          return;
+          e.preventDefault(); moveModalFocus(e.key === 'ArrowDown' ? 1 : -1); return;
         }
-
-        if (ui.modalKeyHandler && ui.modalKeyHandler(e) === true) return;
-
-        // Ctrl/Cmd + Enter always submits (including textarea)
         if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
           const f = document.querySelector('#modalBox form');
           if (f) { e.preventDefault(); f.requestSubmit(); }
           return;
         }
-
-        // Plain Enter submits from anywhere except textarea & cancel buttons
         if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey) {
           if (active?.tagName !== 'TEXTAREA' && active?.tagName !== 'BUTTON') {
             const f = document.querySelector('#modalBox form');
@@ -2036,8 +2912,402 @@
       });
 
       // =========================================================================
-      // MODALS: TASK / PHASE / MIND / EXAMS / HELP
+      // MODALS: SHARE / TODAY / PICKER / TASK / PHASE / MIND / EXAMS / HELP
       // =========================================================================
+      function openShareModal(initTab = 'send', initScope = 'today', initPhaseId = null) {
+        let activeTab = initTab;
+        let scope = initScope;
+        let selectedPhaseIds = initPhaseId ? [initPhaseId] : (state.phases[0] ? [state.phases[0].id] : []);
+        let receiveRaw = '';
+        let parsedPayload = null;
+        let parseErr = '';
+        let importMode = 'merge';
+
+        const repaint = () => {
+          const box = document.getElementById('modalBox');
+          const preview = parsedPayload ? describePayload(parsedPayload) : null;
+          const sendSummary = describePayload(buildSharePayload(scope, selectedPhaseIds)).countText;
+
+          box.innerHTML = `
+            <div class="modal-head">
+              <span class="modal-title">共有・引き継ぎ（iPhone ⇄ iPad）</span>
+              <button type="button" class="icon-btn" id="mClose" aria-label="閉じる">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="seg-control" style="width:100%;">
+                <button type="button" class="seg-btn ${activeTab === 'send' ? 'active' : ''}" style="flex:1;" data-sh-tab="send">送る（共有・書き出し）</button>
+                <button type="button" class="seg-btn ${activeTab === 'receive' ? 'active' : ''}" style="flex:1;" data-sh-tab="receive">受け取る（取り込み）</button>
+              </div>
+
+              ${activeTab === 'send' ? `
+                <div class="field-group">
+                  <span class="field-label">共有する範囲</span>
+                  ${chipGroupHtml('shScope', [
+                    { value: 'today',   label: '今日のTo-Doだけ' },
+                    { value: 'phase',   label: '特定のフェーズだけ' },
+                    { value: 'mind',    label: 'Mindメモだけ' },
+                    { value: 'history', label: '履歴だけ' },
+                    { value: 'all',     label: '全データ引き継ぎ' }
+                  ], scope)}
+                </div>
+
+                ${scope === 'phase' ? `
+                  <div class="field-group">
+                    <span class="field-label">対象フェーズ（複数選択可）</span>
+                    ${state.phases.length
+                      ? chipGroupHtml('shPhases', state.phases.map(p => ({ value: p.id, label: p.name })), selectedPhaseIds, true)
+                      : '<div style="font-size:12.5px;color:var(--text-3);">フェーズがありません</div>'
+                    }
+                  </div>
+                ` : ''}
+
+                <div class="preview-card">
+                  <div style="font-size:11.5px;color:var(--text-2);font-weight:600;">書き出し内容</div>
+                  <div class="tabular" style="font-size:14px;font-weight:700;">${esc(sendSummary)}</div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <button type="button" id="btnCopyCode" class="btn btn-primary" style="width:100%;">共有コードをコピー（ユニバーサルクリップボード）</button>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button type="button" id="btnNativeShare" class="btn btn-secondary">AirDrop / 共有シート</button>
+                    <button type="button" id="btnDownloadJson" class="btn btn-secondary">JSONファイル保存</button>
+                  </div>
+                  ${scope === 'today' ? `
+                    <button type="button" id="btnCopyText" class="btn btn-ghost" style="width:100%;font-size:12.5px;">テキスト一覧でコピー（メモ・LINE用）</button>
+                  ` : ''}
+                </div>
+              ` : `
+                <div class="field-group">
+                  <span class="field-label">共有コード または JSONを貼り付け</span>
+                  <textarea id="receiveArea" class="textarea" placeholder="FOCUSPLAN-V1:... または JSONテキストを貼り付け">${esc(receiveRaw)}</textarea>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <button type="button" id="btnPasteClip" class="btn btn-secondary">クリップボードから貼り付け</button>
+                  <button type="button" id="btnPickJson" class="btn btn-secondary">JSONファイルを選択</button>
+                </div>
+
+                ${parseErr ? `<div style="font-size:12.5px;color:var(--danger);font-weight:600;">${esc(parseErr)}</div>` : ''}
+
+                ${preview ? `
+                  <div class="preview-card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                      <span class="badge badge-accent">${esc(preview.scopeLabel)}</span>
+                      <span class="tabular" style="font-size:11px;color:var(--text-3);">${esc(preview.timeStr)}</span>
+                    </div>
+                    <div class="tabular" style="font-size:13.5px;font-weight:700;">${esc(preview.countText)}</div>
+                    ${preview.previews.length ? `
+                      <div style="font-size:12px;color:var(--text-2);display:flex;flex-direction:column;gap:3px;">
+                        ${preview.previews.map(t => `<div>・${esc(t)}</div>`).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <div class="field-group">
+                    <span class="field-label">取り込み方法</span>
+                    ${chipGroupHtml('shMode', [
+                      { value: 'merge',   label: 'マージ（追加・更新・おすすめ）' },
+                      { value: 'replace', label: 'この範囲だけ置き換え' }
+                    ], importMode)}
+                  </div>
+                ` : ''}
+              `}
+            </div>
+            <div class="modal-footer">
+              <button type="button" id="mCancel" class="btn btn-ghost">閉じる</button>
+              ${activeTab === 'receive' && preview ? `<button type="button" id="btnApplyImport" class="btn btn-primary">取り込む</button>` : ''}
+            </div>
+          `;
+
+          bindChipsInModal();
+          document.getElementById('mClose').addEventListener('click', closeModal);
+          document.getElementById('mCancel').addEventListener('click', closeModal);
+          document.querySelectorAll('[data-sh-tab]').forEach(b => b.addEventListener('click', () => { activeTab = b.dataset.shTab; repaint(); }));
+
+          if (activeTab === 'send') {
+            document.querySelector('[data-chips="shScope"]')?.addEventListener('chipchange', (e) => { scope = e.detail.value; repaint(); });
+            document.querySelector('[data-chips="shPhases"]')?.addEventListener('chipchange', (e) => { selectedPhaseIds = e.detail.value.split(',').filter(Boolean); repaint(); });
+
+            document.getElementById('btnCopyCode')?.addEventListener('click', () => {
+              if (scope === 'phase' && !selectedPhaseIds.length) { toast('フェーズを1つ以上選択してください'); return; }
+              const code = encodeShareCode(buildSharePayload(scope, selectedPhaseIds));
+              if (copyTextReliable(code)) toast('共有コードをコピーしました');
+              else toast('コピーに失敗しました');
+            });
+
+            document.getElementById('btnDownloadJson')?.addEventListener('click', () => {
+              if (scope === 'phase' && !selectedPhaseIds.length) { toast('フェーズを1つ以上選択してください'); return; }
+              const blob = new Blob([JSON.stringify(buildSharePayload(scope, selectedPhaseIds), null, 2)], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url; a.download = `focusplan-${scope}-${todayStr()}.json`; a.click();
+              URL.revokeObjectURL(url);
+              toast('JSONファイルを保存しました');
+            });
+
+            document.getElementById('btnNativeShare')?.addEventListener('click', async () => {
+              if (scope === 'phase' && !selectedPhaseIds.length) { toast('フェーズを1つ以上選択してください'); return; }
+              const payload = buildSharePayload(scope, selectedPhaseIds);
+              const file = new File([JSON.stringify(payload, null, 2)], `focusplan-${scope}-${todayStr()}.json`, { type: 'application/json' });
+              if (navigator.share) {
+                try {
+                  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ title: 'FocusPlan データ共有', files: [file] });
+                    return;
+                  }
+                  await navigator.share({ title: 'FocusPlan 共有コード', text: encodeShareCode(payload) });
+                  return;
+                } catch (err) {
+                  if (err && err.name === 'AbortError') return;
+                }
+              }
+              document.getElementById('btnDownloadJson')?.click();
+            });
+
+            document.getElementById('btnCopyText')?.addEventListener('click', () => {
+              if (copyTextReliable(buildTodayTextList())) toast('テキスト一覧をコピーしました');
+              else toast('コピーに失敗しました');
+            });
+          } else {
+            const tryParse = (val) => {
+              receiveRaw = val;
+              if (!val.trim()) { parsedPayload = null; parseErr = ''; return; }
+              try { parsedPayload = parseIncomingPayload(val); parseErr = ''; }
+              catch { parsedPayload = null; parseErr = '共有コードまたはJSONの形式を認識できませんでした'; }
+            };
+            const area = document.getElementById('receiveArea');
+            area?.addEventListener('input', () => {
+              tryParse(area.value);
+              if (parsedPayload || !area.value.trim()) repaint();
+            });
+            document.getElementById('btnPasteClip')?.addEventListener('click', async () => {
+              if (navigator.clipboard && navigator.clipboard.readText) {
+                try { tryParse(await navigator.clipboard.readText()); repaint(); return; } catch {}
+              }
+              area?.focus();
+              toast('入力欄を長押し（またはCmd+V）して貼り付けてください');
+            });
+            document.getElementById('btnPickJson')?.addEventListener('click', () => {
+              const inp = document.getElementById('jsonFileInput');
+              inp.onchange = (e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = () => { tryParse(String(r.result)); repaint(); };
+                r.readAsText(f);
+                inp.value = '';
+              };
+              inp.click();
+            });
+            document.querySelector('[data-chips="shMode"]')?.addEventListener('chipchange', (e) => { importMode = e.detail.value; });
+            document.getElementById('btnApplyImport')?.addEventListener('click', () => {
+              if (!parsedPayload) return;
+              applyIncomingPayload(parsedPayload, importMode);
+              closeModal();
+            });
+          }
+        };
+
+        openModal('', 'share');
+        repaint();
+      }
+
+      function openTodayModal(todayId = null, preset = {}) {
+        const item = todayId ? state.todayTasks.find(x => x.id === todayId) : null;
+        if (item && item.phaseTaskId) {
+          const src = state.tasks.find(t => t.id === item.phaseTaskId);
+          if (src) { openTaskModal(src.id); return; }
+        }
+        const isEdit = Boolean(item);
+        const valTitle = item ? item.title : (preset.title || '');
+        const valSubj = item ? item.subject : SUBJECTS[0].name;
+        const valPrio = item ? item.priority : 'medium';
+        const valType = item ? item.type : 'check';
+        const valTar = item ? item.target : 3;
+        const valCur = item ? item.current : 0;
+        const valUnit = item ? (item.unit || '問') : '問';
+
+        const html = `
+          <div class="modal-head">
+            <span class="modal-title">${isEdit ? '今日のタスクを編集' : '今日のタスクを追加'}</span>
+            <button type="button" class="icon-btn" id="mClose" aria-label="閉じる">✕</button>
+          </div>
+          <form id="todayForm">
+            <div class="modal-body">
+              <div class="field-group">
+                <label class="field-label" for="tdTitle">タスク名</label>
+                <input id="tdTitle" class="input" type="text" required value="${esc(valTitle)}" placeholder="例：地理の統計データ30分見直し" autocomplete="off" />
+              </div>
+              <div class="field-group">
+                <span class="field-label">科目</span>
+                ${chipGroupHtml('subject', SUBJECTS.map(s => ({ value: s.name, label: s.name, color: s.color })), valSubj)}
+              </div>
+              <div class="field-group">
+                <span class="field-label">タイプ</span>
+                ${chipGroupHtml('type', [{ value: 'check', label: '通常チェック' }, { value: 'counter', label: '回数トラッカー' }], valType)}
+              </div>
+              <div id="tdCounterBox" class="${valType === 'counter' ? '' : 'hidden'}" style="display:flex;flex-direction:column;gap:14px;">
+                <div class="field-group">
+                  <span class="field-label">現在の回数 / 目標回数</span>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <input id="tdCur" class="input tabular" type="number" min="0" value="${valCur}" style="width:90px;" />
+                    <span style="color:var(--text-3);">/</span>
+                    <input id="tdTar" class="input tabular" type="number" min="1" value="${valTar}" style="width:90px;" />
+                  </div>
+                </div>
+                <div class="field-group">
+                  <span class="field-label">単位</span>
+                  ${chipGroupHtml('unit', UNITS.map(u => ({ value: u, label: u })), UNITS.includes(valUnit) ? valUnit : '問')}
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">優先度</span>
+                ${chipGroupHtml('priority', [
+                  { value: 'high', label: '高', color: PRIO_COLOR.high },
+                  { value: 'medium', label: '中', color: PRIO_COLOR.medium },
+                  { value: 'low', label: '低', color: PRIO_COLOR.low }
+                ], valPrio)}
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" id="mCancel" class="btn btn-ghost">キャンセル</button>
+              <button type="submit" class="btn btn-primary">${isEdit ? '保存する' : '追加する'}</button>
+            </div>
+          </form>
+        `;
+
+        let keepOpen = false;
+        const save = () => {
+          const titleEl = document.getElementById('tdTitle');
+          const title = titleEl.value.trim();
+          if (!title) { titleEl.focus(); return; }
+          const subject = document.querySelector('[data-chips="subject"]').dataset.value;
+          const priority = document.querySelector('[data-chips="priority"]').dataset.value;
+          const type = document.querySelector('[data-chips="type"]').dataset.value;
+          const target = Math.max(1, Number(document.getElementById('tdTar').value) || 1);
+          const current = Math.min(target, Math.max(0, Number(document.getElementById('tdCur').value) || 0));
+          const unit = document.querySelector('[data-chips="unit"]').dataset.value || '問';
+
+          pushUndo(isEdit ? '今日のタスク編集' : '今日のタスク追加');
+          const data = {
+            phaseTaskId: null, title, subject, priority, type,
+            current: type === 'counter' ? current : (item?.completed ? 1 : 0),
+            target: type === 'counter' ? target : 1,
+            unit: type === 'counter' ? unit : '',
+            completed: type === 'counter' ? current >= target : Boolean(item?.completed)
+          };
+          if (isEdit) {
+            Object.assign(item, data);
+            saveState(); closeModal(); render(); toast('更新しました');
+          } else {
+            state.todayTasks.unshift({ id: uid('td'), ...data });
+            ui.todaySub = 'list';
+            saveState(); render();
+            if (keepOpen) { keepOpen = false; titleEl.value = ''; document.getElementById('tdCur').value = '0'; titleEl.focus(); toast('追加しました'); }
+            else { closeModal(); toast('Todayに追加しました'); }
+          }
+        };
+
+        openModal(html, 'today', (e) => {
+          if (!isEdit && e.shiftKey && e.key === 'Enter') { e.preventDefault(); keepOpen = true; save(); return true; }
+          return false;
+        });
+        document.querySelector('[data-chips="type"]').addEventListener('chipchange', (e) => {
+          document.getElementById('tdCounterBox').classList.toggle('hidden', e.detail.value !== 'counter');
+        });
+        document.getElementById('mClose').addEventListener('click', closeModal);
+        document.getElementById('mCancel').addEventListener('click', closeModal);
+        document.getElementById('todayForm').addEventListener('submit', (e) => { e.preventDefault(); keepOpen = false; save(); });
+      }
+
+      function openPhasePickerModal() {
+        const candidates = state.tasks.filter(t => !isDone(t));
+        if (!candidates.length) { toast('まだフェーズタスクがありません。先にPhasesで追加してください'); return; }
+        const existingMap = new Map(state.todayTasks.filter(it => it.phaseTaskId).map(it => [it.phaseTaskId, it]));
+        const draft = candidates.map(t => {
+          const ex = existingMap.get(t.id);
+          const rem = Math.max(1, (t.target || 1) - (t.current || 0));
+          return {
+            task: t,
+            phaseName: state.phases.find(p => p.id === t.phaseId)?.name || '',
+            selected: Boolean(ex),
+            todayTarget: ex ? ex.todayTarget : Math.min(2, rem),
+            maxTarget: rem
+          };
+        });
+        let focusIdx = 0;
+
+        const commit = () => {
+          pushUndo('フェーズからTodayへ反映');
+          const next = state.todayTasks.filter(it => !it.phaseTaskId || !candidates.some(c => c.id === it.phaseTaskId));
+          for (const d of draft) {
+            if (!d.selected) continue;
+            const ex = existingMap.get(d.task.id);
+            if (ex) next.push({ ...ex, todayTarget: d.task.type === 'counter' ? d.todayTarget : 1 });
+            else next.unshift({ id: uid('td'), phaseTaskId: d.task.id, todayTarget: d.task.type === 'counter' ? d.todayTarget : 1, todayCurrent: 0 });
+          }
+          state.todayTasks = next;
+          ui.todaySub = 'list';
+          saveState(); closeModal(); render();
+          toast('Todayを更新しました');
+        };
+
+        const repaint = () => {
+          document.getElementById('modalBox').innerHTML = `
+            <div class="modal-head">
+              <span class="modal-title">フェーズからTodayへ選ぶ</span>
+              <button type="button" class="icon-btn" id="mClose" aria-label="閉じる">✕</button>
+            </div>
+            <div class="modal-body" style="gap:8px;">
+              ${draft.map((d, i) => `
+                <div class="picker-row ${d.selected ? 'picked' : ''} ${i === focusIdx ? 'picker-focus' : ''}" data-pick-idx="${i}">
+                  <span class="chk ${d.selected ? 'checked' : ''}">${d.selected ? CHECK_SVG : ''}</span>
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:13.5px;font-weight:600;">${esc(d.task.title)}</div>
+                    <div style="font-size:11.5px;color:var(--text-2);margin-top:2px;">${esc(d.phaseName)} ・ ${esc(d.task.subject)}</div>
+                  </div>
+                  ${d.task.type === 'counter' ? `
+                    <div class="counter-box" data-stop-pick>
+                      <button type="button" class="step-btn" data-p-dec="${i}">−</button>
+                      <span class="step-val tabular">+${d.todayTarget}</span>
+                      <button type="button" class="step-btn" data-p-inc="${i}">＋</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+            <div class="modal-footer">
+              <button type="button" id="mCancel" class="btn btn-ghost">キャンセル</button>
+              <button type="button" id="mConfirmPick" class="btn btn-primary">反映する</button>
+            </div>
+          `;
+          document.getElementById('mClose').addEventListener('click', closeModal);
+          document.getElementById('mCancel').addEventListener('click', closeModal);
+          document.getElementById('mConfirmPick').addEventListener('click', commit);
+          document.querySelectorAll('[data-stop-pick]').forEach(el => el.addEventListener('click', e => e.stopPropagation()));
+          document.querySelectorAll('[data-pick-idx]').forEach(el => el.addEventListener('click', () => {
+            const i = Number(el.dataset.pickIdx); focusIdx = i; draft[i].selected = !draft[i].selected; repaint();
+          }));
+          document.querySelectorAll('[data-p-dec]').forEach(el => el.addEventListener('click', () => {
+            const i = Number(el.dataset.pDec); focusIdx = i; draft[i].todayTarget = Math.max(1, draft[i].todayTarget - 1); draft[i].selected = true; repaint();
+          }));
+          document.querySelectorAll('[data-p-inc]').forEach(el => el.addEventListener('click', () => {
+            const i = Number(el.dataset.pInc); focusIdx = i; draft[i].todayTarget = Math.min(draft[i].maxTarget, draft[i].todayTarget + 1); draft[i].selected = true; repaint();
+          }));
+        };
+
+        openModal('', 'picker', (e) => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); focusIdx = (focusIdx + 1) % draft.length; repaint(); return true; }
+          if (e.key === 'ArrowUp') { e.preventDefault(); focusIdx = (focusIdx - 1 + draft.length) % draft.length; repaint(); return true; }
+          if (e.key === ' ') { e.preventDefault(); draft[focusIdx].selected = !draft[focusIdx].selected; repaint(); return true; }
+          if (e.key === 'ArrowRight' && draft[focusIdx].task.type === 'counter') { e.preventDefault(); draft[focusIdx].todayTarget = Math.min(draft[focusIdx].maxTarget, draft[focusIdx].todayTarget + 1); draft[focusIdx].selected = true; repaint(); return true; }
+          if (e.key === 'ArrowLeft' && draft[focusIdx].task.type === 'counter') { e.preventDefault(); draft[focusIdx].todayTarget = Math.max(1, draft[focusIdx].todayTarget - 1); draft[focusIdx].selected = true; repaint(); return true; }
+          if (e.key === 'Enter') { e.preventDefault(); commit(); return true; }
+          return false;
+        });
+        repaint();
+      }
+
       function openTaskModal(taskId = null, preset = {}) {
         if (!state.phases.length) { toast('先にフェーズを作成してください'); openPhaseModal(); return; }
         const task = taskId ? state.tasks.find(t => t.id === taskId) : null;
@@ -2062,28 +3332,20 @@
             <div class="modal-body">
               <div class="field-group">
                 <label class="field-label" for="tTitle">タスク名</label>
-                <input id="tTitle" class="input" type="text" required value="${esc(valTitle)}"
-                  placeholder="例：英語 過去問 2024年度を解く" autocomplete="off" />
+                <input id="tTitle" class="input" type="text" required value="${esc(valTitle)}" placeholder="例：英語 過去問 2024年度を解く" autocomplete="off" />
               </div>
-
               <div class="field-group">
                 <span class="field-label">フェーズ</span>
                 ${chipGroupHtml('phaseId', state.phases.map(p => ({ value: p.id, label: p.name })), valPhase)}
               </div>
-
               <div class="field-group">
                 <span class="field-label">科目</span>
                 ${chipGroupHtml('subject', SUBJECTS.map(s => ({ value: s.name, label: s.name, color: s.color })), valSubj)}
               </div>
-
               <div class="field-group">
                 <span class="field-label">タイプ</span>
-                ${chipGroupHtml('type', [
-                  { value: 'check', label: '通常チェック' },
-                  { value: 'counter', label: '回数トラッカー' }
-                ], valType)}
+                ${chipGroupHtml('type', [{ value: 'check', label: '通常チェック' }, { value: 'counter', label: '回数トラッカー' }], valType)}
               </div>
-
               <div id="counterFields" class="${valType === 'counter' ? '' : 'hidden'}" style="display:flex;flex-direction:column;gap:14px;">
                 <div class="field-group">
                   <span class="field-label">現在の回数 / 目標回数</span>
@@ -2098,7 +3360,6 @@
                   ${chipGroupHtml('unit', UNITS.map(u => ({ value: u, label: u })), UNITS.includes(valUnit) ? valUnit : '問')}
                 </div>
               </div>
-
               <div class="field-group">
                 <span class="field-label">優先度</span>
                 ${chipGroupHtml('priority', [
@@ -2108,7 +3369,6 @@
                 ], valPrio)}
               </div>
             </div>
-
             <div class="modal-footer">
               <button type="button" id="mCancel" class="btn btn-ghost">キャンセル</button>
               <button type="submit" class="btn btn-primary">${isEdit ? '保存する' : '追加する'}</button>
@@ -2137,11 +3397,9 @@
             unit: type === 'counter' ? unit : '',
             completed: type === 'counter' ? current >= target : Boolean(task?.completed)
           };
-
           if (isEdit) {
             Object.assign(task, data);
-            saveState(); closeModal(); render();
-            toast('タスクを更新しました');
+            saveState(); closeModal(); render(); toast('タスクを更新しました');
           } else {
             const id = uid('t');
             state.tasks.unshift({ id, ...data });
@@ -2151,27 +3409,15 @@
               preset.fromMindId = null;
             }
             saveState(); render();
-            if (keepOpen) {
-              keepOpen = false;
-              titleEl.value = '';
-              document.getElementById('tCur').value = '0';
-              titleEl.focus();
-              toast('追加しました');
-            } else {
-              closeModal();
-              toast('タスクを追加しました');
-            }
+            if (keepOpen) { keepOpen = false; titleEl.value = ''; document.getElementById('tCur').value = '0'; titleEl.focus(); toast('追加しました'); }
+            else { closeModal(); toast('タスクを追加しました'); }
           }
         };
 
-        const keyHandler = (e) => {
-          if (!isEdit && e.shiftKey && e.key === 'Enter') {
-            e.preventDefault(); keepOpen = true; save(); return true;
-          }
+        openModal(html, 'task', (e) => {
+          if (!isEdit && e.shiftKey && e.key === 'Enter') { e.preventDefault(); keepOpen = true; save(); return true; }
           return false;
-        };
-
-        openModal(html, 'task', keyHandler);
+        });
         document.querySelector('[data-chips="type"]').addEventListener('chipchange', (e) => {
           document.getElementById('counterFields').classList.toggle('hidden', e.detail.value !== 'counter');
         });
@@ -2194,8 +3440,7 @@
             <div class="modal-body">
               <div class="field-group">
                 <label class="field-label" for="pName">フェーズ名</label>
-                <input id="pName" class="input" type="text" required value="${esc(phase?.name || '')}"
-                  placeholder="例：直前最終調整フェーズ" autocomplete="off" />
+                <input id="pName" class="input" type="text" required value="${esc(phase?.name || '')}" placeholder="例：直前最終調整フェーズ" autocomplete="off" />
               </div>
               <div class="field-group">
                 <span class="field-label">期間</span>
@@ -2207,8 +3452,7 @@
               </div>
               <div class="field-group">
                 <label class="field-label" for="pGoal">テーマ・目標</label>
-                <input id="pGoal" class="input" type="text" value="${esc(phase?.goal || '')}"
-                  placeholder="この期間に達成したいこと" autocomplete="off" />
+                <input id="pGoal" class="input" type="text" value="${esc(phase?.goal || '')}" placeholder="この期間に達成したいこと" autocomplete="off" />
               </div>
             </div>
             <div class="modal-footer">
@@ -2225,12 +3469,7 @@
           const name = document.getElementById('pName').value.trim();
           if (!name) return;
           pushUndo(isEdit ? 'フェーズ編集' : 'フェーズ追加');
-          const data = {
-            name,
-            startDate: document.getElementById('pStart').value,
-            endDate: document.getElementById('pEnd').value,
-            goal: document.getElementById('pGoal').value.trim()
-          };
+          const data = { name, startDate: document.getElementById('pStart').value, endDate: document.getElementById('pEnd').value, goal: document.getElementById('pGoal').value.trim() };
           if (isEdit) { Object.assign(phase, data); toast('フェーズを更新しました'); }
           else { const id = uid('ph'); state.phases.push({ id, ...data }); ui.phaseId = id; toast('フェーズを追加しました'); }
           saveState(); closeModal(); render();
@@ -2340,7 +3579,7 @@
       function openHelpModal() {
         openModal(`
           <div class="modal-head">
-            <span class="modal-title">キーボード操作</span>
+            <span class="modal-title">キーボード・ジェスチャー操作</span>
             <button type="button" class="icon-btn" id="mClose" aria-label="閉じる">✕</button>
           </div>
           <div class="modal-body" style="gap:0;padding-top:10px;padding-bottom:14px;">
@@ -2354,111 +3593,131 @@
         document.getElementById('mCancel').addEventListener('click', closeModal);
       }
 
-      // =========================================================================
-      // DATA MUTATIONS
-      // =========================================================================
-      function toggleTask(id) {
-        const t = state.tasks.find(x => x.id === id);
-        if (!t) return;
-        pushUndo('タスク状態変更');
-        if (t.type === 'counter') {
-          if (t.current < t.target) { t.current += 1; t.completed = t.current >= t.target; }
-          else { t.current = 0; t.completed = false; }
-        } else {
-          t.completed = !t.completed;
-        }
-        saveState(); render();
+      function openClearBlankModal() {
+        openModal(`
+          <div class="modal-head">
+            <span class="modal-title">白紙の状態にする</span>
+            <button type="button" class="icon-btn" id="mClose" aria-label="閉じる">✕</button>
+          </div>
+          <form id="clearBlankForm">
+            <div class="modal-body">
+              <div style="font-size:13.5px;color:var(--text-2);line-height:1.65;">
+                すべてのフェーズ・タスク・今日のTo-Do・履歴・Mindメモを一括消去し、白紙の状態から新しく始められます。<br>
+                実行直後でも「元に戻す（Cmd / Ctrl + Z）」で復元できます。
+              </div>
+              <div class="field-group">
+                <span class="field-label">試験日カウントダウンも消去する</span>
+                ${chipGroupHtml('clearExams', [
+                  { value: 'true',  label: '一緒に消去する' },
+                  { value: 'false', label: '試験日は残す' }
+                ], 'true')}
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" id="mCancel" class="btn btn-ghost">キャンセル</button>
+              <button type="submit" class="btn btn-danger">白紙にする</button>
+            </div>
+          </form>
+        `, 'clear');
+        document.getElementById('mClose').addEventListener('click', closeModal);
+        document.getElementById('mCancel').addEventListener('click', closeModal);
+        document.getElementById('clearBlankForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const clearExams = document.querySelector('[data-chips="clearExams"]')?.dataset.value !== 'false';
+          pushUndo('全データ消去（白紙化）');
+          state = {
+            theme: state.theme,
+            isDemo: false,
+            activePhaseId: null,
+            todayDate: todayStr(),
+            exams: clearExams ? [] : state.exams,
+            phases: [],
+            tasks: [],
+            todayTasks: [],
+            history: [],
+            minds: []
+          };
+          ui.phaseId = 'all';
+          ui.statusFilter = 'all';
+          ui.subjectFilter = 'all';
+          ui.mindCat = 'all';
+          ui.kbIndex = 0;
+          expandedHistoryIds.clear();
+          saveState();
+          closeModal();
+          render();
+          toast('白紙の状態にしました（元に戻すで復元できます）', true);
+        });
       }
 
-      function stepTask(id, delta) {
-        const t = state.tasks.find(x => x.id === id);
-        if (!t || t.type !== 'counter') return false;
-        const next = Math.min(t.target, Math.max(0, (Number(t.current) || 0) + delta));
-        if (next === t.current) return true;
-        pushUndo('回数変更');
-        t.current = next;
-        t.completed = t.current >= t.target;
-        saveState(); render();
-        return true;
-      }
+      function bindTouchSort() {
+        const els = Array.from(document.querySelectorAll('#app [data-sort-type]'));
+        let timer = null, activeEl = null, activeType = null, activeId = null, activeGroup = '';
+        let sorting = false, changed = false, sx = 0, sy = 0;
 
-      function delTask(id) {
-        const t = state.tasks.find(x => x.id === id);
-        if (!t) return;
-        pushUndo('タスク削除');
-        state.tasks = state.tasks.filter(x => x.id !== id);
-        saveState(); render();
-        toast(`削除しました：${t.title.slice(0, 18)}`, true);
-      }
-
-      function delPhase(id) {
-        pushUndo('フェーズ削除');
-        state.phases = state.phases.filter(p => p.id !== id);
-        state.tasks = state.tasks.filter(t => t.phaseId !== id);
-        if (state.activePhaseId === id) state.activePhaseId = state.phases[0]?.id || null;
-        if (ui.phaseId === id) ui.phaseId = 'all';
-        saveState(); render();
-        toast('フェーズを削除しました', true);
-      }
-
-      function cyclePhase(dir) {
-        const ids = ['all', ...state.phases.map(p => p.id)];
-        const i = ids.indexOf(ui.phaseId);
-        ui.phaseId = ids[(i + dir + ids.length) % ids.length];
-        ui.kbIndex = 0;
-        render();
-      }
-
-      function pinMind(id) {
-        const m = state.minds.find(x => x.id === id);
-        if (!m) return;
-        pushUndo('ピン留め');
-        m.pinned = !m.pinned;
-        saveState(); render();
-      }
-
-      function delMind(id) {
-        pushUndo('メモ削除');
-        state.minds = state.minds.filter(x => x.id !== id);
-        saveState(); render();
-        toast('メモを削除しました', true);
-      }
-
-      function exportJson() {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = `focusplan_${todayStr()}.json`; a.click();
-        URL.revokeObjectURL(url);
-        toast('JSONをエクスポートしました');
-      }
-
-      document.getElementById('jsonFileInput').addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const r = new FileReader();
-        r.onload = () => {
-          try {
-            const p = JSON.parse(String(r.result));
-            if (!p || !Array.isArray(p.phases) || !Array.isArray(p.tasks)) throw new Error();
-            pushUndo('インポート');
-            state = {
-              theme: p.theme === 'light' ? 'light' : 'dark',
-              activePhaseId: p.activePhaseId || (p.phases[0]?.id || null),
-              exams: p.exams || [],
-              phases: p.phases,
-              tasks: p.tasks,
-              minds: p.minds || []
-            };
-            saveState(); render(); toast('データを復元しました', true);
-          } catch { toast('JSONの形式が正しくありません'); }
+        const activate = (el) => {
+          if (sorting) return;
+          clearTimeout(timer); timer = null;
+          sorting = true; changed = false; activeEl = el;
+          activeType = el.dataset.sortType; activeId = el.dataset.sortId; activeGroup = el.dataset.sortGroup || '';
+          el.classList.add('touch-lifted');
+          if (navigator.vibrate) { try { navigator.vibrate(15); } catch {} }
+          pushUndo('並び替え');
         };
-        r.readAsText(file);
-        e.target.value = '';
-      });
+
+        els.forEach(el => {
+          el.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1 || e.target.closest('button, input, a')) return;
+            sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+            clearTimeout(timer);
+            timer = setTimeout(() => activate(el), 280);
+          }, { passive: true });
+
+          el.addEventListener('touchforcechange', (e) => {
+            if (sorting || !timer) return;
+            const t = e.changedTouches?.[0] || e.touches?.[0];
+            if (t && typeof t.force === 'number' && t.force >= 0.35) activate(el);
+          }, { passive: true });
+
+          el.addEventListener('touchmove', (e) => {
+            const t = e.touches[0];
+            if (!t) return;
+            if (!sorting) {
+              if (typeof t.force === 'number' && t.force >= 0.35 && timer) { activate(el); return; }
+              if (Math.hypot(t.clientX - sx, t.clientY - sy) > 10) { clearTimeout(timer); timer = null; }
+              return;
+            }
+            e.preventDefault();
+            activeEl.style.pointerEvents = 'none';
+            const under = document.elementFromPoint(t.clientX, t.clientY);
+            activeEl.style.pointerEvents = '';
+            const target = under?.closest('[data-sort-type]');
+            if (!target || target === activeEl || target.dataset.sortType !== activeType) return;
+            if (activeType === 'mind' && (target.dataset.sortGroup || '') !== activeGroup) return;
+            const r = target.getBoundingClientRect();
+            const after = activeType === 'phase' ? (t.clientX - r.left) > r.width / 2 : (t.clientY - r.top) > r.height / 2;
+            if (target.parentNode === activeEl.parentNode) {
+              if (after) target.parentNode.insertBefore(activeEl, target.nextSibling);
+              else target.parentNode.insertBefore(activeEl, target);
+            }
+            if (reorderItem(activeType, activeId, target.dataset.sortId, after, false)) changed = true;
+          }, { passive: false });
+
+          const finish = () => {
+            clearTimeout(timer); timer = null;
+            if (!sorting) return;
+            if (activeEl) activeEl.classList.remove('touch-lifted');
+            sorting = false; activeEl = null;
+            if (changed) { saveState(); render(); toast('並び順を保存しました', true); }
+            else if (undoStack.length && undoStack[undoStack.length - 1].label === '並び替え') undoStack.pop();
+          };
+          el.addEventListener('touchend', finish);
+          el.addEventListener('touchcancel', finish);
+        });
+      }
 
       // =========================================================================
-      // SIMPLE & INTUITIVE KEYBOARD NAVIGATION
+      // KEYBOARD NAVIGATION (IME-SAFE)
       // =========================================================================
       function getKbItems() { return Array.from(document.querySelectorAll('#app [data-kb-item]')); }
 
@@ -2483,53 +3742,51 @@
       document.addEventListener('keydown', (e) => {
         if (isIME(e)) return;
 
-        // Help modal toggle (?)
         if (e.key === '?' && !isTyping(document.activeElement)) {
           e.preventDefault();
           if (ui.modalOpen && ui.modalType === 'help') closeModal();
           else if (!ui.modalOpen) openHelpModal();
           return;
         }
-
-        // Modal open: Esc closes
         if (ui.modalOpen) {
           if (e.key === 'Escape') { e.preventDefault(); closeModal(); }
           return;
         }
-
-        // Input focused: Esc blurs back to list
         if (isTyping(document.activeElement)) {
-          if (e.key === 'Escape') {
-            e.preventDefault();
-            document.activeElement.blur();
-            updateKbFocus(false);
+          if (e.key === 'Escape') { e.preventDefault(); document.activeElement.blur(); updateKbFocus(false); }
+          return;
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+
+        if ((e.shiftKey || e.altKey) && !e.metaKey && !e.ctrlKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+          const items = getKbItems();
+          const dir = e.key === 'ArrowUp' ? -1 : 1;
+          const ci = Math.max(0, Math.min(ui.kbIndex, items.length - 1));
+          const ti = ci + dir;
+          if (items[ci] && items[ti] && items[ci].dataset.sortType && items[ci].dataset.sortType === items[ti].dataset.sortType) {
+            if (reorderItem(items[ci].dataset.sortType, items[ci].dataset.sortId, items[ti].dataset.sortId, dir > 0, true)) {
+              e.preventDefault(); ui.kbIndex = ti; render(); updateKbFocus(true); return;
+            }
           }
-          return;
         }
 
-        // Ctrl/Cmd + Z Undo
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
-          e.preventDefault();
-          undo();
-          return;
-        }
         if (e.metaKey || e.ctrlKey || e.altKey) return;
-
-        // 1 - 4: Tab switch
         if (e.key === '1') { e.preventDefault(); switchTab('home'); return; }
-        if (e.key === '2') { e.preventDefault(); switchTab('phases'); return; }
-        if (e.key === '3') { e.preventDefault(); switchTab('mind'); return; }
-        if (e.key === '4') { e.preventDefault(); switchTab('progress'); return; }
+        if (e.key === '2') { e.preventDefault(); switchTab('today'); return; }
+        if (e.key === '3') { e.preventDefault(); switchTab('phases'); return; }
+        if (e.key === '4') { e.preventDefault(); switchTab('mind'); return; }
+        if (e.key === '5') { e.preventDefault(); switchTab('progress'); return; }
+        if (e.key === 's') { e.preventDefault(); openShareModal('send', ui.tab === 'phases' && ui.phaseId !== 'all' ? 'phase' : 'today', ui.phaseId !== 'all' ? ui.phaseId : null); return; }
 
-        // n: New item
         if (e.key === 'n') {
           e.preventDefault();
-          if (ui.tab === 'mind') openMindModal();
+          if (ui.tab === 'today') openTodayModal();
+          else if (ui.tab === 'mind') openMindModal();
           else openTaskModal();
           return;
         }
+        if (e.key === 'p' && (ui.tab === 'home' || ui.tab === 'today')) { e.preventDefault(); openPhasePickerModal(); return; }
 
-        // Up / Down: Move focus
         if (e.key === 'ArrowDown') {
           const len = getKbItems().length;
           if (len) { e.preventDefault(); ui.kbIndex = (ui.kbIndex + 1) % len; updateKbFocus(true); }
@@ -2543,37 +3800,45 @@
 
         const f = focusedMeta();
 
-        // Left / Right: Counter -1/+1, or Phase switch on Phases tab
         if (e.key === 'ArrowRight') {
+          if (f?.type === 'today' && stepTodayItem(f.id, 1)) { e.preventDefault(); return; }
           if (f?.type === 'task' && stepTask(f.id, 1)) { e.preventDefault(); return; }
+          if (ui.tab === 'today') { e.preventDefault(); ui.todaySub = ui.todaySub === 'list' ? 'history' : 'list'; ui.kbIndex = 0; render(); return; }
           if (ui.tab === 'phases') { e.preventDefault(); cyclePhase(1); return; }
         }
         if (e.key === 'ArrowLeft') {
+          if (f?.type === 'today' && stepTodayItem(f.id, -1)) { e.preventDefault(); return; }
           if (f?.type === 'task' && stepTask(f.id, -1)) { e.preventDefault(); return; }
+          if (ui.tab === 'today') { e.preventDefault(); ui.todaySub = ui.todaySub === 'list' ? 'history' : 'list'; ui.kbIndex = 0; render(); return; }
           if (ui.tab === 'phases') { e.preventDefault(); cyclePhase(-1); return; }
         }
 
-        // Space / Enter: Toggle / Activate
-        if (e.key === ' ' || e.key === 'Enter') {
-          if (!f) return;
+        if (e.key === 't' && (ui.tab === 'home' || ui.tab === 'phases') && f?.type === 'task') {
+          e.preventDefault(); toggleTaskInToday(f.id); return;
+        }
+
+        if ((e.key === ' ' || e.key === 'Enter') && f) {
           e.preventDefault();
-          if (f.type === 'task') toggleTask(f.id);
+          if (f.type === 'today') toggleTodayItem(f.id);
+          else if (f.type === 'task') toggleTask(f.id);
+          else if (f.type === 'history') { if (expandedHistoryIds.has(f.id)) expandedHistoryIds.delete(f.id); else expandedHistoryIds.add(f.id); render(); }
           else if (f.type === 'mind') openMindModal(f.id);
           else if (f.type === 'setting') f.el.click();
           return;
         }
 
-        // e: Edit focused item (or selected phase if no task)
         if (e.key === 'e') {
+          if (f?.type === 'today') { e.preventDefault(); openTodayModal(f.id); return; }
           if (f?.type === 'task') { e.preventDefault(); openTaskModal(f.id); return; }
           if (f?.type === 'mind') { e.preventDefault(); openMindModal(f.id); return; }
           if (ui.tab === 'phases' && ui.phaseId !== 'all') { e.preventDefault(); openPhaseModal(ui.phaseId); return; }
         }
 
-        // Backspace / Delete: Delete focused item
         if ((e.key === 'Backspace' || e.key === 'Delete') && f) {
           e.preventDefault();
-          if (f.type === 'task') delTask(f.id);
+          if (f.type === 'today') delTodayItem(f.id);
+          else if (f.type === 'task') delTask(f.id);
+          else if (f.type === 'history') delHistory(f.id);
           else if (f.type === 'mind') delMind(f.id);
           return;
         }
@@ -2588,66 +3853,62 @@
 
         const app = document.getElementById('app');
         if (ui.tab === 'home') app.innerHTML = renderHome();
+        else if (ui.tab === 'today') app.innerHTML = renderToday();
         else if (ui.tab === 'phases') app.innerHTML = renderPhases();
         else if (ui.tab === 'mind') app.innerHTML = renderMind();
         else if (ui.tab === 'progress') app.innerHTML = renderProgress();
 
         bindEvents();
+        bindDragAndDrop();
+        bindTouchSort();
         updateKbFocus(false);
       }
 
       function bindEvents() {
-        getKbItems().forEach((el, i) => el.addEventListener('click', () => {
-          ui.kbIndex = i;
-          updateKbFocus(false);
-        }));
+        getKbItems().forEach((el, i) => el.addEventListener('click', () => { ui.kbIndex = i; updateKbFocus(false); }));
 
-        const qf = document.getElementById('quickMindForm');
-        if (qf) qf.addEventListener('submit', (e) => {
+        document.getElementById('quickMindForm')?.addEventListener('submit', (e) => {
           e.preventDefault();
           const inp = document.getElementById('quickMindInput');
           const v = inp.value.trim();
           if (!v) return;
           pushUndo('メモ追加');
-          state.minds.unshift({
-            id: uid('m'), category: 'memo', content: v,
-            pinned: false, convertedTaskId: null, createdAt: todayStr()
-          });
-          inp.value = '';
-          inp.blur();
-          saveState();
-          toast('Mindに保存しました');
+          state.minds.unshift({ id: uid('m'), category: 'memo', content: v, pinned: false, convertedTaskId: null, createdAt: todayStr() });
+          inp.value = ''; inp.blur();
+          saveState(); toast('Mindに保存しました');
         });
 
-        document.querySelectorAll('[data-goto-phase]').forEach(b => b.addEventListener('click', () => {
-          ui.phaseId = b.dataset.gotoPhase;
-          switchTab('phases');
-        }));
-        document.querySelectorAll('[data-sel-phase]').forEach(b => b.addEventListener('click', () => {
-          ui.phaseId = b.dataset.selPhase;
-          ui.kbIndex = 0;
-          render();
-        }));
-        document.querySelectorAll('[data-status]').forEach(b => b.addEventListener('click', () => {
-          ui.statusFilter = b.dataset.status;
-          ui.kbIndex = 0;
-          render();
-        }));
-        document.querySelectorAll('[data-subj]').forEach(b => b.addEventListener('click', () => {
-          ui.subjectFilter = b.dataset.subj;
-          ui.kbIndex = 0;
-          render();
-        }));
-        document.querySelectorAll('[data-mind-cat]').forEach(b => b.addEventListener('click', () => {
-          ui.mindCat = b.dataset.mindCat;
-          ui.kbIndex = 0;
-          render();
-        }));
+        document.querySelectorAll('[data-goto-today]').forEach(b => b.addEventListener('click', () => switchTab('today')));
+        document.querySelectorAll('[data-today-sub]').forEach(b => b.addEventListener('click', () => { ui.todaySub = b.dataset.todaySub; ui.kbIndex = 0; render(); }));
+        document.querySelectorAll('[data-goto-phase]').forEach(b => b.addEventListener('click', () => { ui.phaseId = b.dataset.gotoPhase; switchTab('phases'); }));
+        document.querySelectorAll('[data-sel-phase]').forEach(b => b.addEventListener('click', () => { ui.phaseId = b.dataset.selPhase; ui.kbIndex = 0; render(); }));
+        document.querySelectorAll('[data-status]').forEach(b => b.addEventListener('click', () => { ui.statusFilter = b.dataset.status; ui.kbIndex = 0; render(); }));
+        document.querySelectorAll('[data-subj]').forEach(b => b.addEventListener('click', () => { ui.subjectFilter = b.dataset.subj; ui.kbIndex = 0; render(); }));
+        document.querySelectorAll('[data-mind-cat]').forEach(b => b.addEventListener('click', () => { ui.mindCat = b.dataset.mindCat; ui.kbIndex = 0; render(); }));
 
         document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', (e) => {
           e.stopPropagation();
           const a = b.dataset.act, id = b.dataset.id;
           if (a === 'manage-exams') openExamsModal();
+          else if (a === 'dismiss-demo') {
+            state.isDemo = false;
+            saveState(); render();
+          }
+          else if (a === 'open-clear-blank') openClearBlankModal();
+          else if (a === 'add-today') openTodayModal();
+          else if (a === 'edit-today') openTodayModal(id);
+          else if (a === 'del-today') delTodayItem(id);
+          else if (a === 'toggle-today') toggleTodayItem(id);
+          else if (a === 'inc-today') stepTodayItem(id, 1);
+          else if (a === 'dec-today') stepTodayItem(id, -1);
+          else if (a === 'open-picker') openPhasePickerModal();
+          else if (a === 'share-today') openShareModal('send', 'today');
+          else if (a === 'share-phase') openShareModal('send', 'phase', id);
+          else if (a === 'open-share-send') openShareModal('send', 'today');
+          else if (a === 'open-share-receive') openShareModal('receive');
+          else if (a === 'toggle-hist') { if (expandedHistoryIds.has(id)) expandedHistoryIds.delete(id); else expandedHistoryIds.add(id); render(); }
+          else if (a === 'del-hist') delHistory(id);
+          else if (a === 'toggle-in-today') toggleTaskInToday(id);
           else if (a === 'add-task') openTaskModal();
           else if (a === 'edit-task') openTaskModal(id);
           else if (a === 'del-task') delTask(id);
@@ -2660,33 +3921,49 @@
           else if (a === 'set-active-phase') {
             pushUndo('アクティブフェーズ変更');
             state.activePhaseId = id;
-            saveState(); render();
-            toast('アクティブフェーズを切り替えました');
+            saveState(); render(); toast('アクティブフェーズを切り替えました');
           }
           else if (a === 'add-mind') openMindModal();
           else if (a === 'edit-mind') openMindModal(id);
           else if (a === 'del-mind') delMind(id);
           else if (a === 'pin-mind') pinMind(id);
-          else if (a === 'conv-mind') {
-            const m = state.minds.find(x => x.id === id);
-            if (m) openTaskModal(null, { title: m.content.slice(0, 60), fromMindId: m.id });
-          }
+          else if (a === 'conv-mind') { const m = state.minds.find(x => x.id === id); if (m) openTaskModal(null, { title: m.content.slice(0, 60), fromMindId: m.id }); }
+          else if (a === 'conv-mind-today') { const m = state.minds.find(x => x.id === id); if (m) openTodayModal(null, { title: m.content.slice(0, 60) }); }
           else if (a === 'toggle-theme') toggleTheme();
           else if (a === 'export-json') exportJson();
-          else if (a === 'import-json') document.getElementById('jsonFileInput').click();
+          else if (a === 'import-json') {
+            const inp = document.getElementById('jsonFileInput');
+            inp.onchange = (ev) => {
+              const file = ev.target.files?.[0];
+              if (!file) return;
+              const r = new FileReader();
+              r.onload = () => {
+                try { applyIncomingPayload(parseIncomingPayload(String(r.result)), 'replace'); }
+                catch { toast('JSONの形式が正しくありません'); }
+              };
+              r.readAsText(file);
+              inp.value = '';
+            };
+            inp.click();
+          }
           else if (a === 'reset-data') {
             pushUndo('データ初期化');
             state = createDefaultState();
-            saveState(); render();
-            toast('サンプルデータに初期化しました', true);
+            expandedHistoryIds.clear();
+            saveState(); render(); toast('サンプルデータに初期化しました', true);
           }
         }));
       }
 
+      const openContextualShare = () => openShareModal('send', ui.tab === 'phases' && ui.phaseId !== 'all' ? 'phase' : 'today', ui.phaseId !== 'all' ? ui.phaseId : null);
       document.getElementById('brandBtn').addEventListener('click', () => switchTab('home'));
       document.getElementById('themeBtnDesktop').addEventListener('click', toggleTheme);
       document.getElementById('themeBtnMobile').addEventListener('click', toggleTheme);
+      document.getElementById('shareBtnDesktop').addEventListener('click', openContextualShare);
+      document.getElementById('shareBtnMobile').addEventListener('click', openContextualShare);
 
+      checkMidnightRollover(false);
+      startMidnightWatcher();
       render();
     })();
   </script>
