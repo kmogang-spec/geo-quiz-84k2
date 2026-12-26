@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>漢文重要語｜第四章（p.58〜p.64）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0E0F11;
+      --surface: #16181D;
+      --surface-2: #1E2128;
+      --border: #262A34;
+      --border-strong: #383E4C;
+      --text: #F4F5F7;
+      --sub: #8C93A4;
+      --accent: #E04F33;
+      --accent-soft: rgba(224, 79, 51, 0.16);
+      --ok: #2FA36B;
+      --ok-soft: rgba(47, 163, 107, 0.18);
+      --warn: #E5A00D;
+      --warn-soft: rgba(229, 160, 13, 0.16);
+      --sheet-bg: #E04F33;
+    }
+    [data-theme="light"] {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --surface-2: #EFECE5;
+      --border: #E2DED5;
+      --border-strong: #C6C0B4;
+      --text: #18181B;
+      --sub: #6B6A65;
+      --accent: #D9381E;
+      --accent-soft: rgba(217, 56, 30, 0.12);
+      --ok: #228B58;
+      --ok-soft: rgba(34, 139, 88, 0.14);
+      --warn: #C78806;
+      --warn-soft: rgba(199, 136, 6, 0.14);
+      --sheet-bg: #D9381E;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+    }
+    body.focus-locked {
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .font-mincho {
+      font-family: "Shippori Mincho", "Hiragino Mincho ProN", "YuMincho", serif;
+    }
+    .surface { background-color: var(--surface); border: 1px solid var(--border); }
+    .surface-2 { background-color: var(--surface-2); border: 1px solid var(--border); }
+    .text-sub { color: var(--sub); }
+    .text-accent { color: var(--accent); }
+    .text-ok { color: var(--ok); }
+    .text-warn { color: var(--warn); }
+    .bg-accent { background-color: var(--accent); color: #fff; }
+    .border-base { border-color: var(--border); }
+
+    .safe-bottom {
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    .red-mask {
+      background-color: var(--sheet-bg) !important;
+      color: transparent !important;
+      border-radius: 0.375rem;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .shake { animation: shake 0.2s ease-in-out; }
+
+    @keyframes snapIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .snap-in { animation: snapIn 0.1s ease-out; }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--sub);
+      transition: all 0.1s ease;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .pill-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* 2x2 / 1列 選択肢ボタン */
+    .choice-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: transform 0.08s ease, border-color 0.1s ease, background-color 0.1s ease;
+      user-select: none;
+    }
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col">
+
+  <!-- ==================== 通常ヘッダー（フォーカス時は非表示） ==================== -->
+  <header id="app-header" class="sticky top-0 z-30 backdrop-blur-md" style="background: color-mix(in srgb, var(--bg) 90%, transparent); border-bottom: 1px solid var(--border);">
+    <div class="max-w-3xl mx-auto px-4 h-12 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-1.5 h-4 rounded-full bg-accent flex-shrink-0"></span>
+        <h1 class="font-mincho font-bold text-base tracking-wider truncate">漢文重要語</h1>
+        <span class="text-[11px] text-sub font-medium">p.58–64</span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-1.5">
+          <div class="w-14 sm:w-20 h-1.5 rounded-full overflow-hidden" style="background: var(--surface-2);">
+            <div id="hdr-prog-bar" class="h-full transition-all duration-200" style="width:0%; background: var(--ok);"></div>
+          </div>
+          <span id="hdr-prog-text" class="text-[11px] font-semibold tabular-nums text-sub">0%</span>
+        </div>
+
+        <button onclick="toggleTheme()" aria-label="テーマ切替" class="p-1.5 rounded-lg hover:opacity-80" style="color: var(--sub);">
+          <svg id="icon-sun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <svg id="icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <button onclick="openSettings()" aria-label="設定・データ管理" class="p-1.5 rounded-lg hover:opacity-80" style="color: var(--sub);">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="max-w-3xl mx-auto px-4 flex border-t border-base">
+      <button onclick="switchTab('test')" data-tab="test" class="nav-tab flex-1 py-2 text-xs sm:text-sm font-medium border-b-2 transition text-center">演習</button>
+      <button onclick="switchTab('cards')" data-tab="cards" class="nav-tab flex-1 py-2 text-xs sm:text-sm font-medium border-b-2 transition text-center">暗記カード</button>
+      <button onclick="switchTab('match')" data-tab="match" class="nav-tab flex-1 py-2 text-xs sm:text-sm font-medium border-b-2 transition text-center">高速マッチ</button>
+      <button onclick="switchTab('list')" data-tab="list" class="nav-tab flex-1 py-2 text-xs sm:text-sm font-medium border-b-2 transition text-center">単語帳</button>
+    </nav>
+  </header>
+
+  <!-- トースト -->
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 hidden px-3.5 py-1.5 rounded-lg text-xs font-medium shadow-xl surface" style="border-color: var(--border-strong);"></div>
+
+  <!-- ==================== 通常メイン領域（セットアップ・単語帳） ==================== -->
+  <main id="app-main" class="flex-1 w-full max-w-3xl mx-auto px-4 py-4">
+
+    <!-- ===== TAB 1: 演習セットアップ（1画面完結） ===== -->
+    <section id="tab-test" class="space-y-3 snap-in">
+      <div class="surface rounded-2xl p-4 space-y-3.5">
+        <!-- ページ範囲 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-sub tracking-wide">範囲（ページ）</span>
+            <button onclick="toggleAllPages()" class="text-[11px] text-sub hover:text-accent">全選択 / 解除</button>
+          </div>
+          <div id="page-toggles" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- フィルター -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-base" id="filter-toggles">
+          <button onclick="setFilter('all')" data-filter="all" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs">すべて</button>
+          <button onclick="setFilter('unmastered')" data-filter="unmastered" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs">未習得</button>
+          <button onclick="setFilter('weak')" data-filter="weak" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs">★苦手のみ</button>
+          <button onclick="setFilter('poly')" data-filter="poly" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs">多義語・異読</button>
+        </div>
+
+        <!-- 出題形式 -->
+        <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 pt-2 border-t border-base" id="mode-toggles">
+          <button onclick="setTestMode('mix')" data-mode="mix" class="pill-btn py-2 rounded-lg text-xs">ミックス</button>
+          <button onclick="setTestMode('w2m')" data-mode="w2m" class="pill-btn py-2 rounded-lg text-xs">意味4択</button>
+          <button onclick="setTestMode('m2w')" data-mode="m2w" class="pill-btn py-2 rounded-lg text-xs">逆引き</button>
+          <button onclick="setTestMode('read')" data-mode="read" class="pill-btn py-2 rounded-lg text-xs">読み4択</button>
+          <button onclick="setTestMode('poly')" data-mode="poly" class="pill-btn col-span-2 sm:col-span-1 py-2 rounded-lg text-xs">多義語チェック</button>
+        </div>
+
+        <!-- 問題数 & 制限時間 -->
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-base">
+          <div class="flex gap-1" id="count-toggles">
+            <button onclick="setCount(10)" data-count="10" class="pill-btn flex-1 py-1.5 rounded-lg text-xs">10</button>
+            <button onclick="setCount(20)" data-count="20" class="pill-btn flex-1 py-1.5 rounded-lg text-xs">20</button>
+            <button onclick="setCount(30)" data-count="30" class="pill-btn flex-1 py-1.5 rounded-lg text-xs">30</button>
+            <button onclick="setCount('all')" data-count="all" class="pill-btn flex-1 py-1.5 rounded-lg text-xs">全</button>
+          </div>
+          <div class="flex gap-1" id="timer-toggles">
+            <button onclick="setTimer(0)" data-timer="0" class="pill-btn flex-1 py-1.5 rounded-lg text-xs">制限OFF</button>
+            <button onclick="setTimer(5)" data-timer="5" class="pill-btn flex-1 py-1.5 rounded-lg text-xs">5秒</button>
+            <button onclick="setTimer(10)" data-timer="10" class="pill-btn flex-1 py-1.5 rounded-lg text-xs">10秒</button>
+          </div>
+        </div>
+
+        <!-- 開始ボタン -->
+        <div class="pt-2 border-t border-base flex items-center justify-between gap-3">
+          <div class="text-xs text-sub">対象 <strong id="pool-count" class="text-sm tabular-nums" style="color: var(--text);">0</strong> 語</div>
+          <button onclick="startTest()" class="flex-1 max-w-[220px] py-3 rounded-xl bg-accent font-bold text-sm tracking-wider hover:opacity-90 active:scale-[0.98] transition">
+            スタート
+          </button>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-sub text-center leading-relaxed">
+        <span class="inline-block mr-2">⚡自動送り：正解で即次問</span>
+        <span class="inline-block">ショートカット：<kbd class="px-1 rounded surface-2">1–4</kbd> <kbd class="px-1 rounded surface-2">Space</kbd> <kbd class="px-1 rounded surface-2">F</kbd>自動 <kbd class="px-1 rounded surface-2">W</kbd>苦手</span>
+      </div>
+    </section>
+
+    <!-- ===== TAB 4: 単語帳・赤シート ===== -->
+    <section id="tab-list" class="hidden space-y-3 snap-in">
+      <div class="surface rounded-xl p-3 space-y-2.5 sticky top-[92px] z-20">
+        <div class="flex gap-2">
+          <input id="list-q" type="text" oninput="renderList()" placeholder="漢字・読み・意味・番号..." class="flex-1 px-3 py-1.5 rounded-lg text-xs surface-2 focus:outline-none" style="color: var(--text);">
+          <div class="flex gap-1">
+            <button onclick="setListStatus('all')" data-lstat="all" class="pill-btn px-2 py-1 rounded-lg text-[11px]">全</button>
+            <button onclick="setListStatus('weak')" data-lstat="weak" class="pill-btn px-2 py-1 rounded-lg text-[11px]">★苦手</button>
+            <button onclick="setListStatus('unmastered')" data-lstat="unmastered" class="pill-btn px-2 py-1 rounded-lg text-[11px]">未習得</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-base">
+          <div id="list-pages" class="flex flex-wrap gap-1"></div>
+          <div class="flex items-center gap-1">
+            <button onclick="setRedMode(0)" data-red="0" class="pill-btn px-2 py-1 rounded text-[11px]">全表示</button>
+            <button onclick="setRedMode(1)" data-red="1" class="pill-btn px-2 py-1 rounded text-[11px]">読み隠</button>
+            <button onclick="setRedMode(2)" data-red="2" class="pill-btn px-2 py-1 rounded text-[11px]">意味隠</button>
+            <button onclick="setRedMode(3)" data-red="3" class="pill-btn px-2 py-1 rounded text-[11px]">両方隠</button>
+          </div>
+        </div>
+      </div>
+      <div id="list-body" class="space-y-1.5 pb-6"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 100dvh フォーカス演習画面（演習 / 暗記カード / 高速マッチ） ==================== -->
+  <div id="focus-shell" class="hidden fixed inset-0 z-40 flex flex-col" style="background: var(--bg); height: 100dvh;">
+    <!-- 極細トップバー -->
+    <div class="flex-shrink-0 border-b border-base" style="background: var(--surface);">
+      <div class="max-w-2xl mx-auto px-3 h-11 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button onclick="exitFocus()" aria-label="終了" class="p-1.5 -ml-1 rounded-lg text-sub hover:text-accent">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+          <span id="f-progress" class="text-xs font-bold tabular-nums">1/20</span>
+          <span id="f-page-badge" class="text-[11px] px-1.5 py-0.5 rounded surface-2 text-sub tabular-nums">p.58</span>
+          <span id="f-combo" class="hidden text-[11px] font-bold text-accent tabular-nums"></span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- 演習用トグル群 -->
+          <button id="btn-auto-adv" onclick="toggleAutoAdvance()" class="hidden px-2 py-1 rounded-lg text-[11px] font-semibold border transition">⚡自動</button>
+          <button id="btn-layout-grid" onclick="toggleGridLayout()" class="hidden px-2 py-1 rounded-lg text-[11px] font-semibold border transition">⊞2×2</button>
+          <!-- カード表面切替 -->
+          <button id="btn-card-face" onclick="cycleCardFace()" class="hidden px-2 py-1 rounded-lg text-[11px] font-semibold pill-btn">漢字のみ</button>
+          <!-- 苦手★ -->
+          <button id="btn-f-weak" onclick="toggleFocusWeak()" class="hidden px-2 py-1 rounded-lg text-[11px] font-semibold border transition">★</button>
+        </div>
+      </div>
+      <!-- 極細進捗＆タイマーバー -->
+      <div class="w-full h-0.5" style="background: var(--surface-2);">
+        <div id="f-prog-bar" class="h-full transition-all duration-150" style="width:0%; background: var(--accent);"></div>
+      </div>
+      <div id="f-timer-wrap" class="hidden w-full h-0.5" style="background: var(--surface-2);">
+        <div id="f-timer-bar" class="h-full" style="width:100%; background: var(--warn);"></div>
+      </div>
+    </div>
+
+    <!-- ===== FOCUS 1: 4択・多義語演習 ===== -->
+    <div id="focus-quiz" class="hidden flex-1 flex flex-col max-w-2xl w-full mx-auto overflow-hidden">
+      <!-- 中央問題エリア（タップで次へ対応） -->
+      <div id="fq-stage" onclick="onStageTap()" class="flex-1 flex flex-col justify-center items-center px-4 py-2 overflow-y-auto select-none">
+        <div id="fq-type" class="text-[11px] font-semibold tracking-wider text-sub mb-2"></div>
+        <div id="fq-prompt" class="text-center w-full"></div>
+
+        <!-- 不正解・解説インラインバナー（下部ドックを絶対に押さない） -->
+        <div id="fq-explain" class="hidden mt-4 w-full max-w-md surface rounded-xl p-3 text-left space-y-1.5 snap-in" style="border-color: var(--accent);">
+          <div class="flex items-center justify-between text-xs">
+            <span id="fq-verdict" class="font-bold"></span>
+            <span class="text-[10px] text-sub">カードタップ / Space で次へ</span>
+          </div>
+          <div id="fq-explain-body" class="text-xs leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- 下部固定サムゾーン・ドック（Zero Layout Shift） -->
+      <div class="flex-shrink-0 px-3 pt-2 safe-bottom border-t border-base" style="background: var(--bg);">
+        <div id="fq-choices" class="grid grid-cols-2 gap-2"></div>
+
+        <!-- 多義語判定 / 次へ 大型バー -->
+        <button id="fq-action-bar" onclick="onActionBarClick()" class="hidden mt-2 w-full h-12 rounded-xl font-bold text-sm tracking-wide transition active:scale-[0.99]"></button>
+      </div>
+    </div>
+
+    <!-- ===== FOCUS 1-R: 演習結果 ===== -->
+    <div id="focus-result" class="hidden flex-1 flex flex-col max-w-2xl w-full mx-auto overflow-hidden">
+      <div class="flex-1 overflow-y-auto px-4 py-5 space-y-4">
+        <div class="surface rounded-2xl p-5 text-center space-y-4">
+          <div class="text-[11px] tracking-[0.2em] uppercase text-sub">RESULT</div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="surface-2 rounded-xl p-3">
+              <div class="text-[10px] text-sub">正答</div>
+              <div class="text-xl font-bold tabular-nums"><span id="r-ok">0</span><span class="text-xs text-sub">/<span id="r-all">0</span></span></div>
+            </div>
+            <div class="surface-2 rounded-xl p-3">
+              <div class="text-[10px] text-sub">正答率</div>
+              <div id="r-rate" class="text-xl font-bold tabular-nums text-accent">0%</div>
+            </div>
+            <div class="surface-2 rounded-xl p-3">
+              <div class="text-[10px] text-sub">平均</div>
+              <div id="r-avg" class="text-xl font-bold tabular-nums">0.0s</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="r-wrong-wrap" class="hidden surface rounded-2xl p-4 space-y-2">
+          <div class="text-xs font-semibold text-sub">間違えた語句（★自動登録済）</div>
+          <div id="r-wrong-list" class="divide-y" style="border-color: var(--border);"></div>
+        </div>
+      </div>
+
+      <div class="flex-shrink-0 px-3 pt-2 safe-bottom border-t border-base space-y-2" style="background: var(--bg);">
+        <button id="btn-r-retry" onclick="retryWrong()" class="hidden w-full h-12 rounded-xl bg-accent font-bold text-sm">間違えた問題だけ再テスト（<span id="r-wrong-cnt">0</span>）</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="startTest()" class="h-12 rounded-xl font-bold text-sm" style="background: var(--text); color: var(--bg);">もう1回 (Space)</button>
+          <button onclick="exitFocus()" class="h-12 rounded-xl font-semibold text-sm pill-btn">設定へ戻る</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FOCUS 2: 超高速暗記カード（SRS） ===== -->
+    <div id="focus-cards" class="hidden flex-1 flex flex-col max-w-2xl w-full mx-auto overflow-hidden">
+      <div id="fc-tap-area" onclick="flipCard()" class="flex-1 flex flex-col justify-center items-center px-5 py-4 cursor-pointer select-none overflow-y-auto">
+        <div id="fc-body" class="text-center w-full space-y-3 snap-in"></div>
+      </div>
+
+      <!-- 固定高さ下部ドック（76px固定で一切ブレない） -->
+      <div class="flex-shrink-0 px-3 pt-2 safe-bottom border-t border-base" style="background: var(--bg);">
+        <button id="fc-btn-flip" onclick="flipCard()" class="w-full h-[76px] rounded-xl font-bold text-base tracking-wide transition active:scale-[0.99]" style="background: var(--text); color: var(--bg);">
+          答えを見る <span class="text-xs font-normal opacity-70 ml-1">(Space)</span>
+        </button>
+
+        <div id="fc-btn-rates" class="hidden grid grid-cols-3 gap-2">
+          <button onclick="rateCard(1)" class="h-[76px] rounded-xl font-bold text-sm border transition active:scale-[0.98] flex flex-col items-center justify-center" style="border-color: var(--accent); background: var(--accent-soft); color: var(--accent);">
+            <span>忘れた (1)</span>
+            <span class="text-[10px] font-normal opacity-80 mt-0.5">3枚後に再出題</span>
+          </button>
+          <button onclick="rateCard(2)" class="h-[76px] rounded-xl font-bold text-sm border transition active:scale-[0.98] flex flex-col items-center justify-center" style="border-color: var(--warn); background: var(--warn-soft); color: var(--warn);">
+            <span>あやふや (2)</span>
+            <span class="text-[10px] font-normal opacity-80 mt-0.5">6枚後に再出題</span>
+          </button>
+          <button onclick="rateCard(3)" class="h-[76px] rounded-xl font-bold text-sm border transition active:scale-[0.98] flex flex-col items-center justify-center" style="border-color: var(--ok); background: var(--ok-soft); color: var(--ok);">
+            <span>覚えた (3)</span>
+            <span class="text-[10px] font-normal opacity-80 mt-0.5">習得済にする</span>
+          </button>
+        </div>
+
+        <button id="fc-btn-done" onclick="startCards()" class="hidden w-full h-[76px] rounded-xl bg-accent font-bold text-base">
+          もう一度周回する (Space)
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== FOCUS 3: 1画面高速マッチ（6組） ===== -->
+    <div id="focus-match" class="hidden flex-1 flex flex-col max-w-2xl w-full mx-auto overflow-hidden">
+      <div class="flex-shrink-0 px-4 py-2 flex items-center justify-between text-xs">
+        <div class="flex items-baseline gap-2">
+          <span class="text-sub">TIME</span>
+          <span id="sm-timer" class="text-lg font-bold tabular-nums text-accent">0.0s</span>
+        </div>
+        <div class="text-sub tabular-nums">BEST <strong id="sm-best" style="color: var(--text);">--.-s</strong></div>
+      </div>
+
+      <div id="sm-board" class="flex-1 grid grid-cols-2 gap-2 px-3 pb-3 safe-bottom overflow-hidden">
+        <div id="sm-left" class="grid grid-rows-6 gap-1.5 h-full"></div>
+        <div id="sm-right" class="grid grid-rows-6 gap-1.5 h-full"></div>
+      </div>
+
+      <div id="sm-clear" class="hidden flex-1 flex flex-col justify-center items-center px-4 text-center space-y-3">
+        <div class="text-xs tracking-[0.2em] uppercase text-ok font-bold">CLEAR</div>
+        <div id="sm-clear-time" class="text-4xl font-bold tabular-nums">0.0s</div>
+        <div id="sm-clear-sub" class="text-xs text-sub"></div>
+        <button onclick="startSpeedMatch()" class="mt-2 px-8 h-12 rounded-xl bg-accent font-bold text-sm">もう1回 (Space)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 設定・データ管理モーダル ==================== -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeSettings()">
+    <div class="surface rounded-2xl w-full max-w-md max-h-[88dvh] overflow-y-auto p-5 space-y-4 snap-in">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-sm">進捗・データ管理</h2>
+        <button onclick="closeSettings()" class="p-1 text-sub hover:text-accent">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="settings-stats" class="space-y-2"></div>
+
+      <div class="space-y-2 pt-3 border-t border-base">
+        <div class="text-xs font-semibold text-sub">データ移行（JSON）</div>
+        <div class="flex gap-2">
+          <button onclick="exportJSON()" class="flex-1 py-2 rounded-lg text-xs font-semibold pill-btn">進捗をコピー</button>
+          <button onclick="document.getElementById('import-box').classList.toggle('hidden')" class="flex-1 py-2 rounded-lg text-xs font-semibold pill-btn">進捗を復元</button>
+        </div>
+        <div id="import-box" class="hidden space-y-2">
+          <textarea id="import-text" rows="3" placeholder="JSONを貼り付け..." class="w-full p-2 rounded-lg text-xs surface-2 focus:outline-none" style="color: var(--text);"></textarea>
+          <button onclick="importJSON()" class="w-full py-2 rounded-lg bg-accent text-xs font-semibold">復元を実行</button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-base">
+        <div id="reset-step1">
+          <button onclick="document.getElementById('reset-step1').classList.add('hidden'); document.getElementById('reset-step2').classList.remove('hidden');" class="w-full py-2 rounded-lg text-xs font-medium border" style="border-color: var(--accent); color: var(--accent);">
+            学習履歴をリセット
+          </button>
+        </div>
+        <div id="reset-step2" class="hidden surface-2 rounded-lg p-3 space-y-2 text-center">
+          <div class="text-xs font-semibold text-accent">すべての履歴を消去しますか？</div>
+          <div class="flex gap-2">
+            <button onclick="document.getElementById('reset-step2').classList.add('hidden'); document.getElementById('reset-step1').classList.remove('hidden');" class="flex-1 py-1.5 rounded text-xs pill-btn">キャンセル</button>
+            <button onclick="executeReset()" class="flex-1 py-1.5 rounded text-xs font-semibold bg-accent">リセット</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 収録データ（第四章 重要語 p.58〜p.64 全件）
+    // =========================================================================
+    const RAW = [
+      [58,1,"名詞","聖人","せいじん","最もすぐれた道徳と知恵を備えた理想的な人物",""],
+      [58,1,"名詞","君子","くんし","徳のある立派な人",""],
+      [58,1,"名詞","小人","しょうじん","徳のないつまらない人・わたし（一人称）",""],
+      [58,1,"名詞","匹夫","ひっぷ","身分の低い者・庶民・取るに足りない者",""],
+      [58,2,"名詞","丈夫","じょうふ","一人前の男",""],
+      [58,2,"名詞","大丈夫","だいじょうふ","立派な男子",""],
+      [58,3,"名詞","百姓","ひゃくせい","人民・庶民",""],
+      [58,4,"名詞","故人","こじん","昔なじみ・旧友",""],
+      [58,4,"名詞","知音","ちいん","真に自分を理解してくれる親友","故事成語23参照"],
+      [58,5,"名詞","不肖","ふしょう","愚か・愚か者",""],
+      [58,6,"名詞","上","しょう","天子・皇帝",""],
+      [58,6,"名詞","上","ほとり","水辺・岸辺・かたわら",""],
+      [58,7,"名詞","左右","さゆう","侍臣・側仕えの者",""],
+      [58,8,"名詞","白首","はくしゅ","白髪頭・（白髪頭の）老人",""],
+      [58,9,"名詞","人間","じんかん","世間・俗世間",""],
+      [58,10,"名詞","為人","ひととなり","人柄・人格",""],
+      [58,11,"名詞","字","あざな","人の呼び名","孔子は名は丘、字は仲尼"],
+      [58,12,"名詞","干戈","かんか","戦争","「干」は盾、「戈」は矛"],
+      [58,12,"名詞","兵","へい","兵士・軍隊・武器・戦争",""],
+      [58,13,"名詞","鬼","き","死者の魂・幽霊",""],
+      [58,14,"名詞","粟","ぞく","穀物・俸禄",""],
+      [58,15,"名詞","家書","かしょ","家族からの手紙・家族への手紙",""],
+      [58,16,"名詞","雁信","がんしん","手紙","故事成語17参照"],
+      [58,17,"名詞","逆旅","げきりょ","旅館","←旅人を迎える"],
+      [58,18,"名詞","光陰","こういん","歳月・時間",""],
+      [58,19,"名詞","期年","きねん","まる一年",""],
+      [58,20,"名詞","旬・旬日","じゅん・じゅんじつ","十日・十日間",""],
+      [58,21,"名詞","所以","ゆえん","原因・理由／手段・方法／目的／こと・もの",""],
+      [58,22,"名詞","命","めい","命令・運命・天命・生命",""],
+      [58,23,"名詞","客","かく","他郷から来た人・旅人／食客",""],
+      [58,24,"名詞","色","いろ","顔の表情","正色：真面目な顔になる／作色：怒って顔色を変える／失色：驚き恐れて顔面蒼白になる"],
+      [58,25,"名詞","物","もの","自分以外のあらゆる物／人・人間",""],
+      [58,26,"名詞","性","せい","生まれつき・本性",""],
+      [58,27,"名詞","理","り","物事のすじみち・道理",""],
+      [58,27,"名詞","理","おさム","治める",""],
+      [58,28,"名詞","声","せい","音・声／名声・評判・うわさ",""],
+      [58,29,"名詞","師","し","先生・手本／軍隊（師団）","「京師」：都"],
+      [58,29,"名詞","師","しとス","先生とする",""],
+      [58,30,"名詞","者","もの","もの・こと・人・場合",""],
+      [58,30,"名詞","—者","—スルは","—するのは・—する場合は",""],
+
+      [59,31,"名詞","所","ところ","場所・地位・あるべき状態",""],
+      [59,31,"名詞","所—","—スルところ","—すること・もの・人・場所",""],
+      [59,31,"名詞","所—〇","—スルところの〇","—する〇（連体修飾）",""],
+      [59,32,"名詞","裏・裡","うち","—の中で・—で",""],
+      [59,33,"名詞","朕","ちん","天子の一人称",""],
+      [59,33,"名詞","寡人","かじん","王侯の一人称","←徳の寡い人"],
+      [59,33,"名詞","孤","こ","王侯の一人称（謙称）",""],
+      [59,34,"名詞","臣","しん","（君主に対する）臣下・民の一人称",""],
+      [59,34,"名詞","妾","しょう","女性の一人称",""],
+      [59,35,"名詞","予・余・某・僕","よ・よ・ぼう・ぼく","わたし（一人称）","「予(あらかじメ)」：前もって／「某(なにがし)」は不定称"],
+      [59,36,"名詞","夫子","ふうし","あなた・先生（貴人・先生への呼称）",""],
+      [59,37,"名詞","二三子・小子","じさんし・しょうし","おまえ・おまえたち（先生が弟子を呼ぶ言葉）",""],
+      [59,38,"名詞","君・卿・公子・足下","きみ・けい・こうし・そっか","あなた（二人称の敬称）",""],
+      [59,39,"名詞","汝・女・若・爾","なんじ","おまえ（二人称）","「女(むすめ)」とも読む。「若」は仮定「もシ」・比況「ごとシ」・比較「しク」とも読む。「爾」は限定「のミ」・「しかリ(＝然)」とも読む"],
+      [59,40,"動詞","愛","あいス","かわいがる",""],
+      [59,40,"動詞","愛","をしム","惜しむ（愛惜）",""],
+      [59,41,"動詞","遺","わすル","忘れる（遺忘）",""],
+      [59,41,"動詞","遺","のこス","残す（遺産）",""],
+      [59,41,"動詞","遺","すツ","捨てる（遺棄）",""],
+      [59,41,"動詞","遺","おくル","贈る",""],
+      [59,42,"動詞","過","すグ","通り過ぎる・度を過ぎる・まさる",""],
+      [59,42,"動詞","過","よぎル","立ち寄る・訪問する",""],
+      [59,42,"動詞","過","あやまツ","間違える",""],
+      [59,42,"動詞","過","あやまチ","間違い・失敗（過失）",""],
+      [59,43,"動詞","患","うれフ","心配する・思い悩む",""],
+      [59,43,"動詞","患","わづらフ","病気になる・思い悩む",""],
+      [59,44,"動詞","挙","あグ","手をあげる・官吏として用いる",""],
+      [59,44,"動詞","挙","こぞツテ","皆で（挙国）",""],
+      [59,45,"動詞","見","みユ","目に入る・見る・会う",""],
+      [59,45,"動詞","見","まみユ","（貴人に）お目通りする",""],
+      [59,45,"動詞","見","あらはル","現れる",""],
+      [59,45,"動詞","見","あらはス","表し示す",""],
+      [59,45,"動詞","見","らル","—される（受身の助動詞「見V」）",""],
+      [59,46,"動詞","造","つくル","作る・営む（造作）",""],
+      [59,46,"動詞","造","いたル","行く・来る（造詣）",""],
+      [59,47,"動詞","事","つかフ","仕える（師事）",""],
+      [59,47,"動詞","事","こととス","専念する",""],
+      [59,48,"動詞","辞","じス","やめる（辞職）／別れを告げる（辞去）／ことわる（固辞・辞退）",""],
+      [59,48,"動詞","辞","ことば","言葉（言辞）",""],
+      [59,49,"動詞","謝","しゃス","礼を言う（感謝・謝恩）／あやまる（陳謝・謝罪）／ことわる（謝絶・辞謝）／おとろえる（代謝）",""],
+      [59,50,"動詞","釈","とク","説きあかす（解釈）／釈放する（「ゆるス」とも読む）",""],
+      [59,50,"動詞","釈","すツ","手放す",""],
+      [59,51,"動詞","坐","ざス","座る／罪に触れる（連坐）","「坐(そぞロニ)」「坐(ゐながラニ)」：何もせずに・労せずに"],
+      [59,52,"動詞","就","なル","できあがる（成就）",""],
+      [59,52,"動詞","就","なス","しあげる",""],
+      [59,52,"動詞","就","つク","おもむく・とりかかる／つき従う・就任する（去就）",""],
+      [59,53,"動詞","称","となフ","となえる（呼称）",""],
+      [59,53,"動詞","称","かなフ","つり合う・適合する（対称）",""],
+      [59,53,"動詞","称","たたフ","褒める・たたえる（称賛）",""],
+      [59,54,"動詞","勝","かツ","勝つ",""],
+      [59,54,"動詞","勝","すぐル","すぐれる・よい（景勝）",""],
+      [59,54,"動詞","勝","たフ","がまんする・耐える（＝堪）",""],
+      [59,54,"動詞","勝","あグ","ことごとく・残らず",""],
+      [59,55,"動詞","傷","きずつク","けがをする・害する",""],
+      [59,55,"動詞","傷","いたム","悲しむ（悲傷）",""],
+      [59,56,"動詞","説","とク","説明する（音読みセツ）／説明して納得させる（音読みゼイ・遊説）",""],
+      [59,56,"動詞","説","よろこブ","喜ぶ＝「悦」（音読みエツ）",""],
+
+      [60,57,"動詞","対","こたフ","（目上の人に）お答えする","「対曰(こたへていはク)」：お答えして言う"],
+      [60,58,"動詞","致","いたス","送る・持って行く（送致）／招き寄せる・来させる（誘致・招致）／成しとげる",""],
+      [60,59,"動詞","道","いフ","言う（報道）＝「言」",""],
+      [60,59,"動詞","道","みち","道理・正しい筋道／方法・手段＝「術」「法」「方」",""],
+      [60,60,"動詞","負","まク","負ける（勝負）",""],
+      [60,60,"動詞","負","そむク","そむく",""],
+      [60,60,"動詞","負","おフ","背負う・引き受ける（負担）／頼りにする・頼る（自負・「たのム」とも読む）",""],
+      [60,61,"動詞","弁","べんズ","わける・区別する（弁別）／処理する／道理を説きあかす・言う",""],
+      [60,62,"動詞","遊","あそブ","旅に出る（周遊）／他処に出かける（遊学）／つき合う（交遊）","「遊子」「客」「行人」：旅人"],
+      [60,63,"動詞","化","かス","人徳や教育によって人の心や行いをよい方に変える（教化・徳化）／変わる・姿や形を変える",""],
+      [60,64,"動詞","白","まうス","申しあげる（敬白）／告げる（告白）",""],
+      [60,64,"動詞","啓","まうス","申しあげる（啓白）",""],
+      [60,64,"動詞","啓","ひらク","開く・導く（啓発）",""],
+      [60,65,"動詞","中","あたル","あたる（中毒・命中）",""],
+      [60,65,"動詞","中","あツ","あてる",""],
+      [60,66,"動詞","長","ちょうズ","成長する・すぐれる（長所）",""],
+      [60,66,"動詞","長","ちょう","かしら（首長）",""],
+      [60,67,"動詞","習","ならフ","学ぶ・まねる（学習）／なれる・なれ親しむ（習慣）",""],
+      [60,68,"動詞","息","いク","生きる（生息）／息をする（喘息）",""],
+      [60,68,"動詞","息","やム","終わる・尽きる（終息）",""],
+      [60,68,"動詞","息","いこフ","休む（休息）",""],
+      [60,69,"動詞","絶","ぜっス","すぐれている・まさる（卓絶）／「たツ」：断ち切る・こばむ／「たユ」：絶える・死ぬ",""],
+      [60,69,"動詞","絶","たエテ","全く・決して／たいそう・きわめて（絶好）",""],
+      [60,70,"動詞","亡","ほろぼス","滅ぼす",""],
+      [60,70,"動詞","亡","ほろブ","滅びる（滅亡）",""],
+      [60,70,"動詞","亡","にグ","逃げる（逃亡）",""],
+      [60,70,"動詞","亡","うしなフ","なくす（亡失）",""],
+      [60,70,"動詞","亡","ぼっス・なシ","死ぬ（死亡）",""],
+      [60,71,"動詞","服","ふくス","着る・おびる／おとなしく従う（服従）／降伏する（屈服）／感心する（感服）／薬を飲む（服用）",""],
+      [60,72,"動詞","容","いル","受け入れる・許す（許容）",""],
+      [60,72,"動詞","容","かたち","姿・顔の表情（容姿）／立ち居ふるまい",""],
+      [60,73,"動詞","悪","にくム","にくみきらう（音読みヲ・嫌悪・憎悪・好悪）",""],
+      [60,73,"動詞","悪","あシ","わるい・醜い（音読みアク・悪人・善悪・醜悪）",""],
+      [60,74,"動詞","易","かフ・かハル","かえる・かわる（音読みエキ・交易・貿易・不易）",""],
+      [60,74,"動詞","易","やすシ","やさしい・たやすい（音読みイ・容易・難易）",""],
+      [60,75,"動詞","望","のぞム","期待する（希望）／遠くを眺める（眺望）",""],
+      [60,75,"動詞","望","ぼう","名声・人望（声望）",""],
+      [60,76,"動詞","忍","しのブ","がまんする（忍耐）／残酷である（残忍）",""],
+      [60,76,"動詞","不忍—","—にしのびズ","—をがまんできない／—をかわいそうに思う（人の不幸を見て平気でいられない）",""],
+      [60,77,"動詞","及","およブ","至る・達する",""],
+      [60,77,"動詞","及","およぼス","ゆきわたらせる（普及）",""],
+      [60,77,"動詞","及—","—におよンデ","—の時／—の状況になって",""],
+      [60,78,"副詞","果","はたシテ","思ったとおり・やはり・案の定","「果(はたス)」：成しとげる"],
+      [60,79,"副詞","蓋","けだシ","思うに（—だろう）","「蓋(おおフ)」：おおい隠す"],
+
+      [61,80,"副詞","尚","なホ","やはり・まだ・そのうえ","「尚(たかシ)」高い・「尚(たっとブ)」尊ぶとも読む"],
+      [61,80,"副詞","猶","なホ","やはり・まだ","「猶—(なホ—のごとシ)」：ちょうど—のようだ"],
+      [61,81,"副詞","倶","ともニ","一緒に・どちらもそろって","「倶(ともニ)ス」：一緒に行う"],
+      [61,81,"副詞","偕","ともニ","一緒に",""],
+      [61,82,"副詞","具","つぶさニ","くわしく・十分に","「具(そなフ)」：そろえる／「具(そなハル)」：そろっている"],
+      [61,83,"副詞","遂","つヒニ","こうして・そのまま・その結果／なしとげる（遂(とグ)）",""],
+      [61,83,"副詞","終","つヒニ","結局・とうとう＝「卒」「畢」「竟」","「卒」は「にわかニ」(急に)・「しュっス」(死ぬ)とも読む"],
+      [61,83,"副詞","終","をフ・をハル","終える・終わる＝「卒」「畢」「竟」",""],
+      [61,84,"副詞","固","もとヨリ","もちろん・言うまでもなく・もともと",""],
+      [61,84,"副詞","固","まことニ","本当に",""],
+      [61,84,"副詞","固","かたク","しっかりと",""],
+      [61,84,"副詞","素","もとヨリ","日頃・まえまえから",""],
+      [61,85,"副詞","私・窃","ひそかニ","こっそりと・心の中で＝「陰」「密」「間」","「私(わたくし)」：個人⇔「公」／「私(わたくしス)」：自分勝手にする"],
+      [61,86,"副詞","尽","ことごとク","すっかり全部・みな＝「悉」","「尽(つク)」：つきて無くなる／「尽(つくス)」：出しつくす・きわめる"],
+      [61,87,"副詞","咸","みな","全部・みな＝「皆」",""],
+      [61,87,"副詞","渾","すべテ","全部・みな（渾身）",""],
+      [61,87,"副詞","全","まったク","すべて・ほんとうに","「全(まったシ)」：そなわっている・無事である／「全(まっとうス)」：保つ・無事にやりぬく"],
+      [61,87,"副詞","都","すべテ","全部・みな",""],
+      [61,88,"副詞","凡","およソ","すべて・おしなべて／そもそも",""],
+      [61,88,"副詞","大凡","おほよソ","だいたい",""],
+      [61,89,"副詞","甚・太","はなはダ","非常に・たいそう","「甚(はなはだシ)」：度を越している・越える"],
+      [61,89,"副詞","尤","もっとモ","とりわけ",""],
+      [61,89,"副詞","殊","ことニ","とりわけ",""],
+      [61,89,"副詞","至","いたツテ","このうえなく・極めて",""],
+      [61,89,"副詞","頗","すこぶル","少し・かなり",""],
+      [61,89,"副詞","聊","いささカ","少し・しばらく",""],
+      [61,90,"副詞","遍・偏","あまねク","すみずみまで＝「普」「周」","「普」「遍」：広くゆきわたっている"],
+      [61,91,"副詞","専","もっぱラ","ひたすら・いちずに（専一）","「専(もっぱラニ)ス」：専念する・独占する"],
+      [61,92,"副詞","恣","ほしいままニ","気ままに・思うままに＝「縦」","「恣(ほしいままニ)ス」：思うままにする"],
+      [61,93,"副詞","審・詳","つまびらかニ","くわしく・明らかに",""],
+      [61,94,"副詞","妄","みだりニ","むやみに・わけもなく＝「叨」「濫」",""],
+      [61,95,"副詞","恰","あたかモ","ちょうど・まるで",""],
+      [61,96,"副詞","方","まさニ","ちょうどその時／そこでやっと（「はじメテ」とも読む）","「方—(—にあたツテ)」：—にあたって・ちょうど—する時に"],
+      [61,97,"副詞","偶・適","たまたマ","偶然に・思いがけず＝「会」",""],
+      [61,97,"副詞","愈・弥","いよいヨ","ますます",""],
+      [61,97,"副詞","益","ますまス","ますます",""],
+      [61,97,"副詞","更・交","こもごモ","かわるがわる",""],
+      [61,98,"副詞","数・屡","しばしバ","たびたび","「数(かぞフ)」：数える／「数(せム)」：責める／「数(すう)」：運命・命数"],
+
+      [62,98,"副詞","往往","おうおう","しばしば",""],
+      [62,99,"副詞","動","ややもスレバ","ともすれば・とかく",""],
+      [62,100,"副詞","漸","ようやク","次第に",""],
+      [62,100,"副詞","稍","やヤ","少し",""],
+      [62,100,"副詞","稍","ようやク","次第に",""],
+      [62,101,"副詞","暫","しばらク","一時的に・とりあえず＝「且」",""],
+      [62,101,"副詞","姑","しばらク","一時的に・とりあえず（姑息）",""],
+      [62,101,"副詞","徐","おもむろニ","ゆっくりと",""],
+      [62,102,"副詞","卒・遽","にわかニ","急に・不意に＝「暴」「驟」","「卒爾」「卒然」：急に・突然"],
+      [62,102,"副詞","俄","にわかニ","急に・不意に／やがて・間もなく",""],
+      [62,102,"副詞","俄而","にわかニシテ","やがて・間もなく",""],
+      [62,102,"副詞","立","たちどころニ","ただちに",""],
+      [62,102,"副詞","忽","たちまチ","突然・ふと","「忽(ゆるがせニ)ス」：おろそかにする"],
+      [62,102,"副詞","須臾","しゅゆニシテ","しばらくして・間もなく",""],
+      [62,102,"副詞","良久","ややひさシクシテ","しばらくして",""],
+      [62,102,"副詞","久之","ひさシクシテ","しばらくして",""],
+      [62,102,"副詞","頃之","しばらクシテ","しばらくして",""],
+      [62,103,"副詞","嘗","かつテ","以前・ある時＝「曾」","「嘗(なム)」：なめる・味わう"],
+      [62,104,"副詞","今・今者","いま","現在・今／今に（近い将来）／もしいま（仮定）／ところでいま（話題の転換）",""],
+      [62,104,"副詞","古・古者","いにしへ","昔・古代",""],
+      [62,104,"副詞","向・向者","さきニ","以前に・先ほど＝「前」",""],
+      [62,104,"副詞","頃・頃者","このごろ","この頃",""],
+      [62,104,"副詞","昔・昔者","むかし","昔",""],
+      [62,105,"副詞","一日","いちじつ","ある日",""],
+      [62,105,"副詞","一旦","いったん","ある朝・ある日","「旦」：朝"],
+      [62,105,"副詞","一夕","いっせき","ある晩",""],
+      [62,105,"副詞","他日・異日","たじつ・いじつ","（それ以前の・その後の）ある日",""],
+      [62,105,"副詞","日中","にっちゅう","正午",""],
+      [62,105,"副詞","終日","しゅうじつ","一日じゅう",""],
+      [62,105,"副詞","終歳","しゅうさい","一年じゅう",""],
+      [62,106,"副詞","相","あひ","相手を・相手に／相互に・ともに（音読みサウ）",""],
+      [62,106,"副詞","相","そう","様子・ありさま",""],
+      [62,106,"副詞","相","しょう","大臣",""],
+      [62,107,"副詞","自","みづかラ","自分で（自分を）・自分から",""],
+      [62,107,"副詞","自","おのづかラ","自然に・当然",""],
+      [62,107,"副詞","自—","—よリ","—から＝「従」「由」",""],
+      [62,107,"副詞","親","みづかラ","自分で・自分から",""],
+      [62,108,"副詞","或","あるイハ","ある人・ある時・あるもの／または・もしくは／場合によっては",""],
+      [62,108,"副詞","或","あるヒト","ある人",""],
+      [62,109,"副詞","毎—","—ごとニ","—するたびに",""],
+      [62,109,"副詞","毎—","つねニ—","いつも—",""],
+      [62,110,"副詞","反","かへツテ","逆に・反対に",""],
+      [62,110,"副詞","反","かへル","もどる",""],
+      [62,110,"副詞","反","かへス","もどす",""],
+      [62,111,"副詞","幾","ほとンど","もう少しで—しそうだ＝「殆」","「幾(ちかシ)」とも読む"],
+      [62,111,"副詞","幾","いくバク","どれほど","「未幾」「無幾」「無幾何」：まもなく／「無幾」「無幾何」：ほんの少し"],
+      [62,111,"副詞","幾","こひねがハクハ","願う・望む＝「庶幾」「希」「冀」",""],
+
+      [63,112,"副詞","善","よク","巧みに・しばしば",""],
+      [63,112,"副詞","善","よシ","正しい・好ましい・仲がよい",""],
+      [63,112,"副詞","善","よクス","巧みにする・熟練している",""],
+      [63,113,"副詞","所謂","いはゆる","言葉の引用を示す",""],
+      [63,114,"形容詞","少","すくなシ","少ない",""],
+      [63,114,"形容詞","少","わかシ","若い",""],
+      [63,114,"形容詞","鮮","すくなシ","少ない・滅多にない",""],
+      [63,115,"形容詞","寡","すくなシ","少ない",""],
+      [63,115,"形容詞","衆","おほシ","多い","「衆(しゅう)」：多くの人・民・庶民"],
+      [63,116,"形容詞","異・奇","あやし","あやしい・不思議な／抜きん出ている・すぐれている","「異・奇(あやしム)」：不思議だと思う・すぐれていると思う"],
+      [63,117,"形容詞","美","うつくシ・よシ","美しい・立派な・おいしい",""],
+      [63,117,"形容詞","美","よみス","ほめる（賛美）",""],
+      [63,118,"多様な用法","如・若","もシ","もし（仮定）","「如(ゆク)」：行く／「若(なんじ)」：おまえ"],
+      [63,118,"多様な用法","如・若","ごとシ","—のようだ（比況）・—のとおりだ＝「似」",""],
+      [63,118,"多様な用法","如・若","しク","—に及ぶ（比較）",""],
+      [63,118,"多様な用法","如此・若此・如是・若是","かくのごとシ","このようである（＝如之・若之・如斯・若斯）",""],
+      [63,119,"多様な用法","夫","そレ","そもそも・いったい（文頭で強く言い起こす）",""],
+      [63,119,"多様な用法","夫","かノ","あの（指示語）",""],
+      [63,119,"多様な用法","夫","かナ","—だなあ（文末で詠嘆の意味）",""],
+      [63,120,"多様な用法","且","かツ","その上に・また","「A且—」抑揚形／「且A且B」AしながらBする"],
+      [63,120,"多様な用法","且","しばらク","一時的に・とりあえず",""],
+      [63,120,"多様な用法","且","まさニ—ントス","いまにも—しようとする＝「将」",""],
+      [63,121,"多様な用法","非","そしル","非難する","「毀」「刺」「謗」も同様"],
+      [63,121,"多様な用法","非","あらズ","—ではない",""],
+      [63,121,"多様な用法","非","ひ","悪い・誤り⇔「是」",""],
+      [63,122,"多様な用法","之","ゆク","—に行く＝「適」「如」",""],
+      [63,122,"多様な用法","之","の","—の（格助詞）",""],
+      [63,122,"多様な用法","之","これ","これ（を・に）（指示代名詞）",""],
+      [63,123,"多様な用法","故","ゆゑ","理由",""],
+      [63,123,"多様な用法","故","ゆゑニ","だから",""],
+      [63,123,"多様な用法","故","もと","以前（から）",""],
+      [63,123,"多様な用法","故","ふるシ","古い",""],
+      [63,123,"多様な用法","故","ことさらニ","わざと",""],
+      [63,123,"多様な用法","故","こと","事件・災い",""],
+      [63,124,"多様な用法","已","すでニ","もうすでに・やがて＝「既」",""],
+      [63,124,"多様な用法","已","やム","終わる・やめる・病気が治る",""],
+      [63,124,"多様な用法","已","のミ","—だけ＝「耳」「爾」",""],
+      [63,124,"多様な用法","已而・既而","すでニシテ","その後やがて",""],
+      [63,125,"多様な用法","為","なル・なス","なる・する",""],
+      [63,125,"多様な用法","為","つくル","＝作",""],
+      [63,125,"多様な用法","為","おさム","＝治",""],
+      [63,125,"多様な用法","為","たリ","—である（断定）",""],
+      [63,125,"多様な用法","為","ためニ","（—の）ために・—に",""],
+      [63,125,"多様な用法","為","らル","—される（受身の助動詞「為V」）",""],
+      [63,126,"多様な用法","与","と","—と・—と—と・—に対して",""],
+      [63,126,"多様な用法","与","ともニス","一緒に（行う）",""],
+      [63,126,"多様な用法","与","くみス","仲間になる・賛成する",""],
+      [63,126,"多様な用法","与","あづかル","関係する・参加する（関与）",""],
+      [63,126,"多様な用法","与","あたフ","与える",""],
+      [63,126,"多様な用法","与","よリハ","—よりも（比較選択）",""],
+      [63,126,"多様な用法","与","か・ヤ","疑問・反語の助詞",""],
+      [63,127,"多様な用法","疾","やム","病気にかかる",""],
+      [63,127,"多様な用法","疾","やまひ","病気（疾病）",""],
+      [63,127,"多様な用法","疾","とシ","はやい（疾走・疾風）",""],
+      [63,127,"多様な用法","疾","にくム","にくむ（疾悪）＝「悪」",""],
+      [63,128,"多様な用法","以","もツテ","—を（目的語）／—で・—を使って（手段・方法）／—なので・—が原因で（理由・原因）／—として（資格）",""],
+      [63,128,"多様な用法","—以—","もツテ","そして・それで・そのために（接続語）",""],
+      [63,128,"多様な用法","以—","おもヘラクト","—と思う＝「以為」",""],
+
+      [64,128,"多様な用法","無以—","もツテ—スルなシ","—する手段がない・できない",""],
+      [64,128,"多様な用法","可以—","もツテ—スべシ","（…によって）—できる",""],
+      [64,128,"多様な用法","足以—","もツテ—スルニたル","—に値する／十分に—できる",""],
+      [64,129,"多様な用法","諸","もろもろ","多くの",""],
+      [64,129,"多様な用法","〇諸A","これをAに〇ス","これをAに〇する＝「〇之於A」（句中の「諸」は「之於」の合字）",""],
+      [64,129,"多様な用法","〇諸","これを〇スルか","これを〇するか＝「〇之乎」（句末の「諸」は「之乎」の合字）",""],
+      [64,130,"多様な用法","可—","—スべシ","—できる／—するのがよい・してもよい／—に値する","「可(よし)」「不可(ふか)」とも読む"],
+      [64,130,"多様な用法","能—","よク—ス","—できる／よく—できる",""],
+      [64,130,"多様な用法","不能—","—スルあたハズ","—できない",""],
+      [64,130,"多様な用法","得—","—スルをう","—できる／—してもよい",""],
+      [64,130,"多様な用法","足—","—スルニたル","十分に—できる／—に値する",""],
+    ];
+
+    const VOCAB = RAW.map((r, i) => ({
+      id: `k${i}`, page: r[0], num: r[1], cat: r[2], word: r[3], reading: r[4], meaning: r[5], note: r[6]
+    }));
+    const PAGES = [58, 59, 60, 61, 62, 63, 64];
+    const WORD_GROUPS = {};
+    VOCAB.forEach(v => { (WORD_GROUPS[v.word] ||= []).push(v); });
+    const isPolyItem = v => WORD_GROUPS[v.word].length > 1 || v.meaning.includes("／");
+
+    // =========================================================================
+    // 2. 永続化ストレージ
+    // =========================================================================
+    const STORE_KEY = "kanbun_fast_v3";
+    let store = loadStore();
+
+    function defaultStore() {
+      return {
+        theme: "dark",
+        autoAdvance: true,
+        gridLayout: true, // true: 2x2, false: 1列
+        items: {},
+        bestMatch: null,
+      };
+    }
+
+    function loadStore() {
+      try {
+        const d = JSON.parse(localStorage.getItem(STORE_KEY));
+        return d && typeof d === "object" ? { ...defaultStore(), ...d } : defaultStore();
+      } catch { return defaultStore(); }
+    }
+
+    function saveStore() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {}
+      updateHeaderProgress();
+    }
+
+    function getRec(id) {
+      return (store.items[id] ||= { status: 0, weak: false, ok: 0, ng: 0 });
+    }
+
+    function markResult(id, isOk) {
+      const r = getRec(id);
+      if (isOk) { r.ok++; r.status = 2; r.weak = false; }
+      else { r.ng++; r.status = 1; r.weak = true; }
+      saveStore();
+    }
+
+    // =========================================================================
+    // 3. 共通状態 & UIヘルパー
+    // =========================================================================
+    let activeTab = "test";
+    let focusMode = null; // null | "quiz" | "result" | "cards" | "match"
+    let selectedPages = new Set(PAGES);
+    let activeFilter = "all";
+    let testMode = "mix";
+    let timerSec = 0;
+    let qCount = 20;
+
+    const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 1800);
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", store.theme);
+      document.getElementById("icon-sun").classList.toggle("hidden", store.theme === "light");
+      document.getElementById("icon-moon").classList.toggle("hidden", store.theme === "dark");
+    }
+    function toggleTheme() {
+      store.theme = store.theme === "dark" ? "light" : "dark";
+      saveStore(); applyTheme();
+    }
+    function updateHeaderProgress() {
+      const m = VOCAB.filter(v => getRec(v.id).status === 2).length;
+      const pct = Math.round((m / VOCAB.length) * 100);
+      document.getElementById("hdr-prog-bar").style.width = `${pct}%`;
+      document.getElementById("hdr-prog-text").textContent = `${pct}%`;
+    }
+
+    function getPool() {
+      return VOCAB.filter(v => {
+        if (!selectedPages.has(v.page)) return false;
+        const r = getRec(v.id);
+        if (activeFilter === "unmastered") return r.status !== 2;
+        if (activeFilter === "weak") return r.weak;
+        if (activeFilter === "poly") return isPolyItem(v);
+        return true;
+      });
+    }
+
+    function switchTab(tab) {
+      if (tab === "cards") { startCards(); return; }
+      if (tab === "match") { startSpeedMatch(); return; }
+
+      activeTab = tab;
+      document.getElementById("tab-test").classList.toggle("hidden", tab !== "test");
+      document.getElementById("tab-list").classList.toggle("hidden", tab !== "list");
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const on = btn.dataset.tab === tab;
+        btn.style.borderColor = on ? "var(--accent)" : "transparent";
+        btn.style.color = on ? "var(--text)" : "var(--sub)";
+        btn.style.fontWeight = on ? "700" : "500";
+      });
+      if (tab === "test") updateSetupUI();
+      if (tab === "list") renderList();
+    }
+
+    // フォーカスモード制御
+    function enterFocus(mode) {
+      focusMode = mode;
+      document.body.classList.add("focus-locked");
+      document.getElementById("focus-shell").classList.remove("hidden");
+      ["focus-quiz", "focus-result", "focus-cards", "focus-match"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== `focus-${mode}`);
+      });
+
+      const isQuiz = mode === "quiz";
+      const isCards = mode === "cards";
+      document.getElementById("btn-auto-adv").classList.toggle("hidden", !isQuiz);
+      document.getElementById("btn-layout-grid").classList.toggle("hidden", !isQuiz);
+      document.getElementById("btn-card-face").classList.toggle("hidden", !isCards);
+      document.getElementById("btn-f-weak").classList.toggle("hidden", !(isQuiz || isCards));
+      document.getElementById("f-timer-wrap").classList.add("hidden");
+      syncFocusTopToggles();
+    }
+
+    function exitFocus() {
+      clearQuizTimer();
+      clearTimeout(quiz.autoTimer);
+      stopMatchTimer();
+      focusMode = null;
+      document.body.classList.remove("focus-locked");
+      document.getElementById("focus-shell").classList.add("hidden");
+      switchTab(activeTab === "list" ? "list" : "test");
+    }
+
+    function syncFocusTopToggles() {
+      const a = document.getElementById("btn-auto-adv");
+      a.textContent = store.autoAdvance ? "⚡自動ON" : "⚡自動OFF";
+      a.style.borderColor = store.autoAdvance ? "var(--accent)" : "var(--border)";
+      a.style.background = store.autoAdvance ? "var(--accent-soft)" : "transparent";
+      a.style.color = store.autoAdvance ? "var(--accent)" : "var(--sub)";
+
+      const g = document.getElementById("btn-layout-grid");
+      g.textContent = store.gridLayout ? "⊞2×2" : "☰1列";
+      g.style.borderColor = "var(--border)";
+      g.style.color = "var(--text)";
+    }
+
+    function toggleAutoAdvance() {
+      store.autoAdvance = !store.autoAdvance;
+      saveStore();
+      syncFocusTopToggles();
+      toast(store.autoAdvance ? "⚡自動送り ON（正解で即次問）" : "⚡自動送り OFF");
+    }
+
+    function toggleGridLayout() {
+      store.gridLayout = !store.gridLayout;
+      saveStore();
+      syncFocusTopToggles();
+      applyChoicesGridClass();
+    }
+
+    function applyChoicesGridClass() {
+      const el = document.getElementById("fq-choices");
+      el.className = store.gridLayout ? "grid grid-cols-2 gap-2" : "grid grid-cols-1 gap-1.5";
+    }
+
+    function updateFocusWeakBtn(id) {
+      const w = getRec(id).weak;
+      const btn = document.getElementById("btn-f-weak");
+      btn.style.borderColor = w ? "var(--accent)" : "var(--border)";
+      btn.style.background = w ? "var(--accent-soft)" : "transparent";
+      btn.style.color = w ? "var(--accent)" : "var(--sub)";
+      btn.textContent = w ? "★苦手" : "☆";
+    }
+
+    function toggleFocusWeak() {
+      let id = null;
+      if (focusMode === "quiz" && quiz.list[quiz.idx]) id = quiz.list[quiz.idx].item.id;
+      else if (focusMode === "cards" && fc.queue[0]) id = fc.queue[0].id;
+      if (!id) return;
+      const r = getRec(id);
+      r.weak = !r.weak;
+      saveStore();
+      updateFocusWeakBtn(id);
+    }
+
+    // =========================================================================
+    // 4. セットアップ画面
+    // =========================================================================
+    function togglePage(p) { selectedPages.has(p) ? selectedPages.delete(p) : selectedPages.add(p); updateSetupUI(); }
+    function toggleAllPages() {
+      if (selectedPages.size === PAGES.length) selectedPages.clear();
+      else PAGES.forEach(p => selectedPages.add(p));
+      updateSetupUI();
+    }
+    function setFilter(f) { activeFilter = f; updateSetupUI(); }
+    function setTestMode(m) { testMode = m; updateSetupUI(); }
+    function setTimer(s) { timerSec = s; updateSetupUI(); }
+    function setCount(c) { qCount = c; updateSetupUI(); }
+
+    function updateSetupUI() {
+      document.getElementById("page-toggles").innerHTML = PAGES.map(p =>
+        `<button onclick="togglePage(${p})" class="pill-btn ${selectedPages.has(p) ? "active" : ""} px-3 py-1.5 rounded-lg text-xs tabular-nums">p.${p}</button>`
+      ).join("");
+      document.querySelectorAll("#filter-toggles button").forEach(b => b.classList.toggle("active", b.dataset.filter === activeFilter));
+      document.querySelectorAll("#mode-toggles button").forEach(b => b.classList.toggle("active", b.dataset.mode === testMode));
+      document.querySelectorAll("#timer-toggles button").forEach(b => b.classList.toggle("active", Number(b.dataset.timer) === timerSec));
+      document.querySelectorAll("#count-toggles button").forEach(b => {
+        const val = b.dataset.count === "all" ? "all" : Number(b.dataset.count);
+        b.classList.toggle("active", val === qCount);
+      });
+      document.getElementById("pool-count").textContent = getPool().length;
+    }
+
+    // =========================================================================
+    // 5. 超高速4択・多義語演習エンジン
+    // =========================================================================
+    let quiz = {
+      list: [], idx: 0, answered: false, ok: 0, combo: 0, wrongItems: [],
+      choices: [], correctSet: new Set(), selectedSet: new Set(),
+      startTime: 0, totalMs: 0, timerHandle: null, autoTimer: null
+    };
+
+    function startTest(customPool = null) {
+      const pool = customPool || getPool();
+      if (!pool.length) { toast("対象語句が0件です。"); return; }
+
+      let questions = [];
+      if (testMode === "poly") {
+        const cands = buildPolyQuestions(pool);
+        if (!cands.length) { toast("選択範囲に多義語対象がありません。"); return; }
+        const lim = qCount === "all" ? cands.length : Math.min(qCount, cands.length);
+        questions = shuffle(cands).slice(0, lim);
+      } else {
+        let cands = shuffle(pool);
+        if (testMode === "read") {
+          cands = [...cands.filter(v => WORD_GROUPS[v.word].length > 1), ...cands.filter(v => WORD_GROUPS[v.word].length <= 1)];
+        }
+        const lim = qCount === "all" ? cands.length : Math.min(qCount, cands.length);
+        questions = cands.slice(0, lim).map((item, i) => ({
+          kind: testMode === "mix" ? ["w2m", "m2w", "read"][i % 3] : testMode,
+          item
+        }));
+      }
+
+      quiz = {
+        list: questions, idx: 0, answered: false, ok: 0, combo: 0, wrongItems: [],
+        choices: [], correctSet: new Set(), selectedSet: new Set(),
+        startTime: 0, totalMs: 0, timerHandle: null, autoTimer: null
+      };
+
+      enterFocus("quiz");
+      renderQuestion();
+    }
+
+    function buildPolyQuestions(pool) {
+      const byWord = {};
+      pool.forEach(v => { (byWord[v.word] ||= []).push(v); });
+      const qs = [];
+      Object.keys(byWord).forEach(w => {
+        const allForWord = WORD_GROUPS[w] || byWord[w];
+        const meanings = [];
+        allForWord.forEach(v => v.meaning.split("／").forEach(m => {
+          const t = m.trim(); if (t && !meanings.includes(t)) meanings.push(t);
+        }));
+        if (meanings.length >= 2) {
+          qs.push({ kind: qs.length % 2 === 0 ? "poly_multi" : "poly_odd", item: allForWord[0], validMeanings: meanings });
+        }
+      });
+      return qs;
+    }
+
+    function clearQuizTimer() {
+      if (quiz.timerHandle) { cancelAnimationFrame(quiz.timerHandle); quiz.timerHandle = null; }
+    }
+
+    function startQuizTimer() {
+      clearQuizTimer();
+      const wrap = document.getElementById("f-timer-wrap");
+      const bar = document.getElementById("f-timer-bar");
+      if (!timerSec) { wrap.classList.add("hidden"); return; }
+      wrap.classList.remove("hidden");
+      const limitMs = timerSec * 1000, t0 = performance.now();
+      function tick(now) {
+        if (quiz.answered) return;
+        const rem = Math.max(0, 1 - (now - t0) / limitMs);
+        bar.style.width = `${rem * 100}%`;
+        if (rem <= 0) {
+          quiz.answered = true;
+          quiz.totalMs += limitMs;
+          finishQuestion(false, quiz.list[quiz.idx].item, "時間切れ");
+          return;
+        }
+        quiz.timerHandle = requestAnimationFrame(tick);
+      }
+      quiz.timerHandle = requestAnimationFrame(tick);
+    }
+
+    function renderQuestion() {
+      clearTimeout(quiz.autoTimer);
+      const q = quiz.list[quiz.idx];
+      const item = q.item;
+      quiz.answered = false;
+      quiz.selectedSet = new Set();
+      quiz.startTime = performance.now();
+
+      document.getElementById("f-progress").textContent = `${quiz.idx + 1}/${quiz.list.length}`;
+      document.getElementById("f-page-badge").textContent = `p.${item.page} #${item.num}`;
+      document.getElementById("f-prog-bar").style.width = `${(quiz.idx / quiz.list.length) * 100}%`;
+      updateFocusWeakBtn(item.id);
+
+      const comboEl = document.getElementById("f-combo");
+      if (quiz.combo >= 2) { comboEl.textContent = `${quiz.combo}連続`; comboEl.classList.remove("hidden"); }
+      else comboEl.classList.add("hidden");
+
+      document.getElementById("fq-explain").classList.add("hidden");
+      const actionBar = document.getElementById("fq-action-bar");
+      actionBar.classList.add("hidden");
+
+      applyChoicesGridClass();
+      const promptEl = document.getElementById("fq-prompt");
+      const typeEl = document.getElementById("fq-type");
+
+      if (q.kind === "poly_multi" || q.kind === "poly_odd") {
+        const isOdd = q.kind === "poly_odd";
+        typeEl.textContent = isOdd ? "多義語・当てはまらないものを1つ" : "多義語・正しい意味をすべて選択";
+        promptEl.innerHTML = `<div class="font-mincho text-4xl sm:text-5xl font-bold">${esc(item.word)}</div>`;
+
+        const validShuf = shuffle(q.validMeanings);
+        const dists = shuffle(VOCAB.filter(v => v.word !== item.word).map(v => v.meaning.split("／")[0].trim()))
+          .filter(m => !q.validMeanings.includes(m));
+
+        let opts = [];
+        if (isOdd) {
+          const okC = Math.min(3, validShuf.length);
+          opts = shuffle([...validShuf.slice(0, okC).map(t => ({ text: t, isTarget: false })), { text: dists[0] || "該当なし", isTarget: true }]);
+        } else {
+          const okC = Math.min(validShuf.length, Math.random() < 0.5 ? 2 : 3);
+          opts = shuffle([...validShuf.slice(0, okC).map(t => ({ text: t, isTarget: true })), ...dists.slice(0, 4 - okC).map(t => ({ text: t, isTarget: false }))]);
+          actionBar.textContent = "判定する (Space)";
+          actionBar.style.background = "var(--accent)";
+          actionBar.style.color = "#fff";
+          actionBar.classList.remove("hidden");
+        }
+        quiz.choices = opts;
+        quiz.correctSet = new Set(opts.map((o, i) => o.isTarget ? i : -1).filter(i => i >= 0));
+
+        document.getElementById("fq-choices").innerHTML = opts.map((o, i) => `
+          <button id="qc-${i}" onclick="${isOdd ? `selectSingle(${i})` : `togglePolyChoice(${i})`}" class="choice-btn rounded-xl p-3 min-h-[78px] sm:min-h-[84px] text-left flex flex-col justify-between">
+            <span class="text-[10px] font-bold text-sub">${i + 1}</span>
+            <span class="text-xs sm:text-sm font-medium leading-snug line-clamp-3">${esc(o.text)}</span>
+          </button>
+        `).join("");
+      } else {
+        const tagMap = { w2m: "意味4択", m2w: "逆引き4択", read: "読み4択" };
+        typeEl.textContent = `${tagMap[q.kind]} ・ ${item.cat}`;
+
+        if (q.kind === "w2m") {
+          promptEl.innerHTML = `
+            <div class="font-mincho text-4xl sm:text-5xl font-bold tracking-wider">${esc(item.word)}</div>
+            <div class="text-sm sm:text-base text-accent font-semibold mt-1.5">${esc(item.reading)}</div>
+          `;
+        } else if (q.kind === "m2w") {
+          promptEl.innerHTML = `<div class="text-lg sm:text-xl font-bold leading-relaxed px-2">${esc(item.meaning)}</div>`;
+        } else {
+          promptEl.innerHTML = `
+            <div class="font-mincho text-4xl sm:text-5xl font-bold tracking-wider">${esc(item.word)}</div>
+            <div class="text-xs sm:text-sm text-sub mt-2 px-3 py-1 rounded-lg inline-block surface-2">${esc(item.meaning)}</div>
+          `;
+        }
+
+        const keyFn = v => q.kind === "w2m" ? v.meaning : q.kind === "m2w" ? `${v.word}|${v.reading}` : v.reading;
+        const used = new Set([keyFn(item)]);
+        const poolOrder = [...shuffle(VOCAB.filter(v => v.word === item.word && v.id !== item.id)),
+                           ...shuffle(VOCAB.filter(v => v.cat === item.cat && v.id !== item.id)),
+                           ...shuffle(VOCAB)];
+        const dist = [];
+        for (const c of poolOrder) {
+          if (dist.length >= 3) break;
+          const k = keyFn(c);
+          if (!used.has(k)) { used.add(k); dist.push(c); }
+        }
+        const opts = shuffle([item, ...dist]);
+        quiz.choices = opts;
+        quiz.correctSet = new Set([opts.findIndex(o => o.id === item.id)]);
+
+        document.getElementById("fq-choices").innerHTML = opts.map((c, i) => {
+          let body = "";
+          if (q.kind === "w2m") body = `<span class="text-xs sm:text-sm font-medium leading-snug line-clamp-3">${esc(c.meaning)}</span>`;
+          else if (q.kind === "m2w") body = `<div><span class="font-mincho font-bold text-lg mr-1.5">${esc(c.word)}</span><span class="text-[11px] text-sub">${esc(c.reading)}</span></div>`;
+          else body = `<span class="font-bold text-base sm:text-lg">${esc(c.reading)}</span>`;
+
+          return `
+            <button id="qc-${i}" onclick="selectSingle(${i})" class="choice-btn rounded-xl p-3 min-h-[78px] sm:min-h-[84px] text-left flex flex-col justify-between">
+              <span class="text-[10px] font-bold text-sub">${i + 1}</span>
+              ${body}
+            </button>
+          `;
+        }).join("");
+      }
+      startQuizTimer();
+    }
+
+    function selectSingle(idx) {
+      if (quiz.answered) return;
+      quiz.answered = true;
+      clearQuizTimer();
+      quiz.totalMs += performance.now() - quiz.startTime;
+
+      const isOk = quiz.correctSet.has(idx);
+      quiz.choices.forEach((_, i) => {
+        const btn = document.getElementById(`qc-${i}`);
+        btn.disabled = true;
+        if (quiz.correctSet.has(i)) {
+          btn.style.borderColor = "var(--ok)";
+          btn.style.background = "var(--ok-soft)";
+        } else if (i === idx && !isOk) {
+          btn.style.borderColor = "var(--accent)";
+          btn.style.background = "var(--accent-soft)";
+          btn.classList.add("shake");
+        } else {
+          btn.style.opacity = "0.35";
+        }
+      });
+      finishQuestion(isOk, quiz.list[quiz.idx].item);
+    }
+
+    function togglePolyChoice(idx) {
+      if (quiz.answered) return;
+      const btn = document.getElementById(`qc-${idx}`);
+      if (quiz.selectedSet.has(idx)) {
+        quiz.selectedSet.delete(idx);
+        btn.style.borderColor = "var(--border)";
+        btn.style.background = "var(--surface)";
+      } else {
+        quiz.selectedSet.add(idx);
+        btn.style.borderColor = "var(--accent)";
+        btn.style.background = "var(--accent-soft)";
+      }
+    }
+
+    function submitPolyMulti() {
+      if (quiz.answered) return;
+      quiz.answered = true;
+      clearQuizTimer();
+      quiz.totalMs += performance.now() - quiz.startTime;
+
+      const isOk = quiz.selectedSet.size === quiz.correctSet.size && [...quiz.correctSet].every(i => quiz.selectedSet.has(i));
+      quiz.choices.forEach((_, i) => {
+        const btn = document.getElementById(`qc-${i}`);
+        btn.disabled = true;
+        if (quiz.correctSet.has(i)) {
+          btn.style.borderColor = "var(--ok)";
+          btn.style.background = "var(--ok-soft)";
+        } else if (quiz.selectedSet.has(i)) {
+          btn.style.borderColor = "var(--accent)";
+          btn.style.background = "var(--accent-soft)";
+          btn.classList.add("shake");
+        } else {
+          btn.style.opacity = "0.35";
+        }
+      });
+      finishQuestion(isOk, quiz.list[quiz.idx].item);
+    }
+
+    function finishQuestion(isOk, item, customLabel = null) {
+      markResult(item.id, isOk);
+      updateFocusWeakBtn(item.id);
+      if (isOk) { quiz.ok++; quiz.combo++; }
+      else { quiz.combo = 0; quiz.wrongItems.push(item); }
+
+      document.getElementById("f-prog-bar").style.width = `${((quiz.idx + 1) / quiz.list.length) * 100}%`;
+
+      // ⚡自動送り ON かつ 正解 → 320ms後に自動遷移（ゼロタップ）
+      if (isOk && store.autoAdvance) {
+        quiz.autoTimer = setTimeout(() => nextQuestion(), 320);
+        return;
+      }
+
+      // 不正解 または 自動送りOFF → 中央にコンパクト解説＋下部「次へ」バー
+      const ex = document.getElementById("fq-explain");
+      ex.style.borderColor = isOk ? "var(--ok)" : "var(--accent)";
+      document.getElementById("fq-verdict").innerHTML = isOk
+        ? `<span class="text-ok">正解</span>`
+        : `<span class="text-accent">${customLabel || "不正解"}</span>`;
+
+      const sameNum = VOCAB.filter(v => v.num === item.num);
+      document.getElementById("fq-explain-body").innerHTML = sameNum.map(v => `
+        <div class="${v.id === item.id ? "font-semibold" : "text-sub"}">
+          <span class="font-mincho">${esc(v.word)}</span>（${esc(v.reading)}）：${esc(v.meaning)}
+          ${v.note ? `<div class="text-[11px] text-sub">※${esc(v.note)}</div>` : ""}
+        </div>
+      `).join("");
+      ex.classList.remove("hidden");
+
+      const bar = document.getElementById("fq-action-bar");
+      bar.textContent = quiz.idx + 1 >= quiz.list.length ? "結果を見る → (Space)" : "次へ → (Space)";
+      bar.style.background = "var(--text)";
+      bar.style.color = "var(--bg)";
+      bar.classList.remove("hidden");
+    }
+
+    function onActionBarClick() {
+      const q = quiz.list[quiz.idx];
+      if (!quiz.answered && q.kind === "poly_multi") submitPolyMulti();
+      else if (quiz.answered) nextQuestion();
+    }
+
+    function onStageTap() {
+      if (quiz.answered) nextQuestion();
+    }
+
+    function nextQuestion() {
+      clearTimeout(quiz.autoTimer);
+      if (quiz.idx + 1 >= quiz.list.length) showTestResult();
+      else { quiz.idx++; renderQuestion(); }
+    }
+
+    function showTestResult() {
+      clearQuizTimer();
+      enterFocus("result");
+      const total = quiz.list.length;
+      const rate = total ? Math.round((quiz.ok / total) * 100) : 0;
+      const avg = total ? (quiz.totalMs / total / 1000).toFixed(1) : "0.0";
+
+      document.getElementById("f-progress").textContent = "完了";
+      document.getElementById("f-page-badge").textContent = `${rate}%`;
+      document.getElementById("f-prog-bar").style.width = "100%";
+
+      document.getElementById("r-ok").textContent = quiz.ok;
+      document.getElementById("r-all").textContent = total;
+      document.getElementById("r-rate").textContent = `${rate}%`;
+      document.getElementById("r-avg").textContent = `${avg}s`;
+
+      const uniq = [], seen = new Set();
+      quiz.wrongItems.forEach(w => { if (!seen.has(w.id)) { seen.add(w.id); uniq.push(w); } });
+      quiz.wrongItems = uniq;
+
+      document.getElementById("btn-r-retry").classList.toggle("hidden", !uniq.length);
+      document.getElementById("r-wrong-wrap").classList.toggle("hidden", !uniq.length);
+      if (uniq.length) {
+        document.getElementById("r-wrong-cnt").textContent = uniq.length;
+        document.getElementById("r-wrong-list").innerHTML = uniq.map(v => `
+          <div class="py-2 text-xs">
+            <span class="font-mincho font-bold text-sm mr-1.5">${esc(v.word)}</span>
+            <span class="text-accent font-semibold mr-1.5">${esc(v.reading)}</span>
+            <span class="text-sub">${esc(v.meaning)}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    function retryWrong() { if (quiz.wrongItems.length) startTest(quiz.wrongItems); }
+
+    // =========================================================================
+    // 6. 超高速暗記カード（SRS Active Recall）
+    // =========================================================================
+    const CARD_FACES = [
+      { id: "word", label: "漢字のみ" },
+      { id: "word_read", label: "漢字＋読み" },
+      { id: "mean", label: "意味→漢字" }
+    ];
+    let fc = { queue: [], flipped: false, faceIdx: 0 };
+
+    function startCards() {
+      const pool = getPool();
+      if (!pool.length) { toast("対象語句が0件です。"); return; }
+      fc.queue = shuffle(pool);
+      fc.flipped = false;
+      enterFocus("cards");
+      document.getElementById("btn-card-face").textContent = CARD_FACES[fc.faceIdx].label;
+      renderCard();
+    }
+
+    function cycleCardFace() {
+      fc.faceIdx = (fc.faceIdx + 1) % CARD_FACES.length;
+      document.getElementById("btn-card-face").textContent = CARD_FACES[fc.faceIdx].label;
+      renderCard();
+    }
+
+    function renderCard() {
+      const rem = fc.queue.length;
+      document.getElementById("f-progress").textContent = `残り ${rem}`;
+      const flipBtn = document.getElementById("fc-btn-flip");
+      const rateBtns = document.getElementById("fc-btn-rates");
+      const doneBtn = document.getElementById("fc-btn-done");
+      const body = document.getElementById("fc-body");
+
+      if (rem === 0) {
+        document.getElementById("f-page-badge").textContent = "完了";
+        document.getElementById("f-prog-bar").style.width = "100%";
+        body.innerHTML = `<div class="font-mincho text-2xl font-bold">セッション完了</div><div class="text-xs text-sub">すべて確認しました</div>`;
+        flipBtn.classList.add("hidden");
+        rateBtns.classList.add("hidden");
+        doneBtn.classList.remove("hidden");
+        return;
+      }
+
+      doneBtn.classList.add("hidden");
+      const item = fc.queue[0];
+      document.getElementById("f-page-badge").textContent = `p.${item.page} #${item.num}`;
+      updateFocusWeakBtn(item.id);
+
+      const face = CARD_FACES[fc.faceIdx].id;
+      if (!fc.flipped) {
+        if (face === "word") body.innerHTML = `<div class="font-mincho text-5xl sm:text-6xl font-bold">${esc(item.word)}</div>`;
+        else if (face === "word_read") body.innerHTML = `<div class="font-mincho text-5xl sm:text-6xl font-bold">${esc(item.word)}</div><div class="text-lg text-accent font-semibold">${esc(item.reading)}</div>`;
+        else body.innerHTML = `<div class="text-xl sm:text-2xl font-bold leading-relaxed">${esc(item.meaning)}</div>`;
+        flipBtn.classList.remove("hidden");
+        rateBtns.classList.add("hidden");
+      } else {
+        body.innerHTML = `
+          <div class="font-mincho text-3xl sm:text-4xl font-bold">${esc(item.word)}</div>
+          <div class="text-lg text-accent font-bold">${esc(item.reading)}</div>
+          <div class="text-base sm:text-lg font-medium pt-1 leading-relaxed">${esc(item.meaning)}</div>
+          ${item.note ? `<div class="text-xs text-sub surface-2 px-3 py-2 rounded-lg inline-block mt-1">※${esc(item.note)}</div>` : ""}
+        `;
+        flipBtn.classList.add("hidden");
+        rateBtns.classList.remove("hidden");
+      }
+    }
+
+    function flipCard() {
+      if (!fc.queue.length) return;
+      fc.flipped = !fc.flipped;
+      renderCard();
+    }
+
+    function rateCard(level) {
+      if (!fc.flipped || !fc.queue.length) return;
+      const item = fc.queue.shift();
+      const r = getRec(item.id);
+      if (level === 1) { r.status = 1; r.weak = true; r.ng++; fc.queue.splice(Math.min(3, fc.queue.length), 0, item); }
+      else if (level === 2) { r.status = 1; fc.queue.splice(Math.min(6, fc.queue.length), 0, item); }
+      else { r.status = 2; r.weak = false; r.ok++; }
+      saveStore();
+      fc.flipped = false;
+      renderCard();
+    }
+
+    // =========================================================================
+    // 7. 1画面高速マッチ（6組・スクロールゼロ）
+    // =========================================================================
+    let sm = { items: [], selL: null, selR: null, done: new Set(), t0: 0, handle: null, mistakes: 0 };
+    function stopMatchTimer() { if (sm.handle) { cancelAnimationFrame(sm.handle); sm.handle = null; } }
+
+    function startSpeedMatch() {
+      stopMatchTimer();
+      const pool = getPool();
+      if (pool.length < 2) { toast("2語以上の選択が必要です。"); return; }
+      const picked = shuffle(pool).slice(0, Math.min(6, pool.length));
+      sm = { items: picked, selL: null, selR: null, done: new Set(), t0: performance.now(), handle: null, mistakes: 0 };
+
+      enterFocus("match");
+      document.getElementById("f-progress").textContent = "高速マッチ";
+      document.getElementById("f-page-badge").textContent = `${picked.length}組`;
+      document.getElementById("sm-best").textContent = store.bestMatch ? `${store.bestMatch.toFixed(1)}s` : "--.-s";
+      document.getElementById("sm-clear").classList.add("hidden");
+      document.getElementById("sm-board").classList.remove("hidden");
+
+      document.getElementById("sm-left").innerHTML = shuffle(picked).map(v => `
+        <button id="sml-${v.id}" onclick="pickMatch('L','${v.id}')" class="choice-btn rounded-xl px-3 flex flex-col justify-center text-left h-full">
+          <div class="font-mincho font-bold text-base sm:text-lg leading-tight">${esc(v.word)}</div>
+          ${WORD_GROUPS[v.word].length > 1 ? `<div class="text-[10px] text-accent leading-tight">${esc(v.reading)}</div>` : ""}
+        </button>
+      `).join("");
+
+      document.getElementById("sm-right").innerHTML = shuffle(picked).map(v => `
+        <button id="smr-${v.id}" onclick="pickMatch('R','${v.id}')" class="choice-btn rounded-xl px-3 flex items-center text-left h-full text-[11px] sm:text-xs leading-snug">
+          <span class="line-clamp-2">${esc(v.meaning)}</span>
+        </button>
+      `).join("");
+
+      function loop(now) {
+        document.getElementById("sm-timer").textContent = `${((now - sm.t0) / 1000).toFixed(1)}s`;
+        sm.handle = requestAnimationFrame(loop);
+      }
+      sm.handle = requestAnimationFrame(loop);
+    }
+
+    function pickMatch(side, id) {
+      if (sm.done.has(id)) return;
+      if (side === "L") { if (sm.selL) setMatchStyle(`sml-${sm.selL}`, false); sm.selL = id; setMatchStyle(`sml-${id}`, true); }
+      else { if (sm.selR) setMatchStyle(`smr-${sm.selR}`, false); sm.selR = id; setMatchStyle(`smr-${id}`, true); }
+
+      if (sm.selL && sm.selR) {
+        const l = sm.selL, r = sm.selR;
+        const lEl = document.getElementById(`sml-${l}`), rEl = document.getElementById(`smr-${r}`);
+        sm.selL = null; sm.selR = null;
+
+        if (l === r) {
+          sm.done.add(l);
+          [lEl, rEl].forEach(el => { el.style.borderColor = "var(--ok)"; el.style.background = "var(--ok-soft)"; el.style.opacity = "0.2"; el.disabled = true; });
+          if (sm.done.size === sm.items.length) {
+            stopMatchTimer();
+            const sec = (performance.now() - sm.t0) / 1000;
+            const isBest = !store.bestMatch || sec < store.bestMatch;
+            if (isBest) { store.bestMatch = sec; saveStore(); document.getElementById("sm-best").textContent = `${sec.toFixed(1)}s`; }
+            document.getElementById("sm-board").classList.add("hidden");
+            document.getElementById("sm-clear").classList.remove("hidden");
+            document.getElementById("sm-clear-time").textContent = `${sec.toFixed(1)}s`;
+            document.getElementById("sm-clear-sub").textContent = isBest ? `ベスト更新（ミス ${sm.mistakes}）` : `ミス ${sm.mistakes}`;
+          }
+        } else {
+          sm.mistakes++;
+          [lEl, rEl].forEach(el => {
+            el.style.borderColor = "var(--accent)"; el.style.background = "var(--accent-soft)"; el.classList.add("shake");
+            setTimeout(() => { el.classList.remove("shake"); setMatchStyle(el.id, false); }, 260);
+          });
+        }
+      }
+    }
+
+    function setMatchStyle(id, on) {
+      const el = document.getElementById(id);
+      if (!el || el.disabled) return;
+      el.style.borderColor = on ? "var(--text)" : "var(--border)";
+      el.style.background = on ? "var(--surface-2)" : "var(--surface)";
+    }
+
+    // =========================================================================
+    // 8. 単語帳・赤シート
+    // =========================================================================
+    let listPage = "all", listStatus = "all", redMode = 0;
+    function setListPage(p) { listPage = p; renderList(); }
+    function setListStatus(s) { listStatus = s; renderList(); }
+    function setRedMode(m) { redMode = m; renderList(); }
+
+    function renderList() {
+      document.getElementById("list-pages").innerHTML = [
+        `<button onclick="setListPage('all')" class="pill-btn ${listPage === "all" ? "active" : ""} px-2 py-1 rounded text-[11px]">全</button>`,
+        ...PAGES.map(p => `<button onclick="setListPage(${p})" class="pill-btn ${listPage === p ? "active" : ""} px-2 py-1 rounded text-[11px] tabular-nums">p.${p}</button>`)
+      ].join("");
+      document.querySelectorAll("[data-lstat]").forEach(b => b.classList.toggle("active", b.dataset.lstat === listStatus));
+      document.querySelectorAll("[data-red]").forEach(b => b.classList.toggle("active", Number(b.dataset.red) === redMode));
+
+      const q = (document.getElementById("list-q").value || "").trim().toLowerCase();
+      const rows = VOCAB.filter(v => {
+        if (listPage !== "all" && v.page !== listPage) return false;
+        const r = getRec(v.id);
+        if (listStatus === "weak" && !r.weak) return false;
+        if (listStatus === "unmastered" && r.status === 2) return false;
+        if (q && !(v.word.toLowerCase().includes(q) || v.reading.toLowerCase().includes(q) || v.meaning.toLowerCase().includes(q) || String(v.num) === q)) return false;
+        return true;
+      });
+
+      const hideR = redMode === 1 || redMode === 3, hideM = redMode === 2 || redMode === 3;
+      document.getElementById("list-body").innerHTML = rows.length ? rows.map(v => {
+        const r = getRec(v.id);
+        const dot = r.status === 2 ? "var(--ok)" : r.status === 1 ? "var(--warn)" : "var(--border-strong)";
+        return `
+          <div class="surface rounded-xl px-3.5 py-2.5 flex items-start justify-between gap-2.5">
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span class="w-1.5 h-1.5 rounded-full self-center" style="background:${dot};"></span>
+                <span class="text-[10px] text-sub tabular-nums">p.${v.page} #${v.num}</span>
+                <span class="font-mincho font-bold text-base">${esc(v.word)}</span>
+                <span onclick="this.classList.toggle('red-mask')" class="text-xs font-semibold text-accent px-1 ${hideR ? "red-mask" : ""}">${esc(v.reading)}</span>
+              </div>
+              <div onclick="this.classList.toggle('red-mask')" class="text-xs leading-relaxed inline-block px-0.5 ${hideM ? "red-mask" : ""}">${esc(v.meaning)}</div>
+              ${v.note ? `<div class="text-[11px] text-sub">※${esc(v.note)}</div>` : ""}
+            </div>
+            <button onclick="const r=getRec('${v.id}');r.weak=!r.weak;saveStore();renderList();" class="text-sm px-1 ${r.weak ? "text-accent" : "text-sub opacity-40"}">★</button>
+          </div>
+        `;
+      }).join("") : `<div class="surface rounded-xl p-8 text-center text-xs text-sub">該当なし</div>`;
+    }
+
+    // =========================================================================
+    // 9. 設定モーダル
+    // =========================================================================
+    function openSettings() {
+      document.getElementById("reset-step1").classList.remove("hidden");
+      document.getElementById("reset-step2").classList.add("hidden");
+      document.getElementById("import-box").classList.add("hidden");
+      document.getElementById("settings-stats").innerHTML = PAGES.map(p => {
+        const items = VOCAB.filter(v => v.page === p);
+        const m = items.filter(v => getRec(v.id).status === 2).length;
+        const w = items.filter(v => getRec(v.id).weak).length;
+        const pct = Math.round((m / items.length) * 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold tabular-nums">p.${p} <span class="text-sub font-normal">(${m}/${items.length})</span></span>
+              <span class="tabular-nums">${w ? `<span class="text-accent mr-2">★${w}</span>` : ""}<span class="text-sub">${pct}%</span></span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--surface-2);">
+              <div class="h-full" style="width:${pct}%; background: var(--ok);"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("modal-settings").classList.remove("hidden");
+    }
+    function closeSettings() { document.getElementById("modal-settings").classList.add("hidden"); }
+
+    function exportJSON() {
+      const ta = document.createElement("textarea");
+      ta.value = JSON.stringify(store);
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast("進捗JSONをコピーしました。"); } catch { toast("コピー失敗"); }
+      document.body.removeChild(ta);
+    }
+    function importJSON() {
+      try {
+        const parsed = JSON.parse(document.getElementById("import-text").value.trim());
+        if (!parsed || typeof parsed !== "object" || !parsed.items) throw 0;
+        store = { ...defaultStore(), ...parsed };
+        saveStore(); applyTheme(); closeSettings(); updateSetupUI();
+        toast("進捗を復元しました。");
+      } catch { toast("JSON形式が正しくありません。"); }
+    }
+    function executeReset() {
+      const t = store.theme;
+      store = defaultStore(); store.theme = t;
+      saveStore(); closeSettings(); updateSetupUI();
+      if (activeTab === "list") renderList();
+      toast("履歴をリセットしました。");
+    }
+
+    // =========================================================================
+    // 10. 完全キーボードショートカット
+    // =========================================================================
+    document.addEventListener("keydown", e => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (!document.getElementById("modal-settings").classList.contains("hidden")) {
+        if (e.key === "Escape") closeSettings();
+        return;
+      }
+
+      const k = e.key.toLowerCase();
+      if (focusMode && e.key === "Escape") { e.preventDefault(); exitFocus(); return; }
+
+      if (focusMode === "quiz") {
+        const q = quiz.list[quiz.idx];
+        if (k === "f") { e.preventDefault(); toggleAutoAdvance(); return; }
+        if (k === "w") { e.preventDefault(); toggleFocusWeak(); return; }
+
+        if (!quiz.answered) {
+          if (["1","2","3","4"].includes(e.key)) {
+            const idx = Number(e.key) - 1;
+            if (idx < quiz.choices.length) {
+              e.preventDefault();
+              q.kind === "poly_multi" ? togglePolyChoice(idx) : selectSingle(idx);
+            }
+          } else if (q.kind === "poly_multi" && (e.key === " " || e.key === "Enter")) {
+            e.preventDefault(); submitPolyMulti();
+          }
+        } else if (e.key === " " || e.key === "Enter") {
+          e.preventDefault(); nextQuestion();
+        }
+      } else if (focusMode === "result") {
+        if (e.key === " " || e.key === "Enter") { e.preventDefault(); startTest(); }
+      } else if (focusMode === "cards") {
+        if (k === "w") { e.preventDefault(); toggleFocusWeak(); return; }
+        if (!fc.queue.length && (e.key === " " || e.key === "Enter")) { e.preventDefault(); startCards(); return; }
+        if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
+        else if (fc.flipped && ["1","2","3"].includes(e.key)) { e.preventDefault(); rateCard(Number(e.key)); }
+      } else if (focusMode === "match") {
+        if (!document.getElementById("sm-clear").classList.contains("hidden") && (e.key === " " || e.key === "Enter")) {
+          e.preventDefault(); startSpeedMatch();
+        }
+      } else if (activeTab === "list" && k === "r") {
+        e.preventDefault(); setRedMode((redMode + 1) % 4);
+      }
+    });
+
+    window.onload = () => {
+      applyTheme();
+      updateHeaderProgress();
+      switchTab("test");
+    };
+  </script>
+</body>
+</html>
