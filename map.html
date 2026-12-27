@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>地図記号マスター｜片手爆速周回・全135種</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+          },
+          colors: {
+            bg: '#09090b',
+            card: '#141417',
+            cardHover: '#1c1c21',
+            borderSubtle: '#27272a',
+            correct: '#22c55e',
+            wrong: '#ef4444',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      background-color: #09090b;
+      color: #fafafa;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      overscroll-behavior: none;
+    }
+    .fast-tr {
+      transition: background-color 80ms ease, border-color 80ms ease, transform 80ms ease, opacity 80ms ease;
+    }
+    .fast-tr:active {
+      transform: scale(0.98);
+    }
+    /* 地図記号表示用の明るい紙色キャンバス */
+    .symbol-canvas {
+      background-color: #f8f9fa;
+      border: 1px solid #d4d4d8;
+      color: #111827;
+    }
+    .symbol-canvas svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .safe-pb {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+    .safe-pt {
+      padding-top: max(0.5rem, env(safe-area-inset-top));
+    }
+    .kbd-badge {
+      font-family: 'Inter', monospace;
+      font-size: 0.65rem;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.3rem;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      color: #a1a1aa;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-bg text-[#fafafa] antialiased selection:bg-zinc-700 selection:text-white">
+
+  <!-- アプリルート -->
+  <div id="app-root"></div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-xs font-medium text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-150"></div>
+
+  <!-- 設定・データ管理モーダル -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-card border-t sm:border border-borderSubtle rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 safe-pb shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-white">設定・データ管理</h2>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-cardHover">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 正解時オート送り速度 -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-semibold text-zinc-400">正解時の自動送り（オート送り）</div>
+        <div class="grid grid-cols-4 gap-1.5 bg-bg p-1 rounded-xl border border-borderSubtle" id="setting-autospeed-group"></div>
+      </div>
+
+      <!-- 4択ボタンレイアウト -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-semibold text-zinc-400">4択ボタン配置（親指ゾーン）</div>
+        <div class="grid grid-cols-2 gap-1.5 bg-bg p-1 rounded-xl border border-borderSubtle" id="setting-layout-group"></div>
+      </div>
+
+      <!-- トグル設定 -->
+      <div class="space-y-2">
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-bg border border-borderSubtle cursor-pointer">
+          <div>
+            <div class="text-xs font-semibold text-zinc-200">ミス再出題ループ（鬼周回）</div>
+            <div class="text-[11px] text-zinc-500">間違えた問題を末尾に再追加し全問正解まで継続</div>
+          </div>
+          <input type="checkbox" id="setting-loop-wrong" onchange="toggleSetting('loopWrong', this.checked)" class="w-4 h-4 accent-white rounded" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-bg border border-borderSubtle cursor-pointer">
+          <div>
+            <div class="text-xs font-semibold text-zinc-200">出題中に「旧図式」バッジ表示</div>
+            <div class="text-[11px] text-zinc-500">オフにすると解答後のみ表示</div>
+          </div>
+          <input type="checkbox" id="setting-show-old-hint" onchange="toggleSetting('showOldHint', this.checked)" class="w-4 h-4 accent-white rounded" />
+        </label>
+      </div>
+
+      <!-- JSONバックアップ -->
+      <div class="border-t border-borderSubtle pt-3 space-y-2">
+        <div class="text-xs font-semibold text-zinc-400">学習データ バックアップ（JSON）</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportProgress()" class="px-3 py-2.5 rounded-xl bg-bg hover:bg-cardHover border border-borderSubtle text-xs font-medium text-zinc-200 fast-tr">
+            エクスポート
+          </button>
+          <label class="px-3 py-2.5 rounded-xl bg-bg hover:bg-cardHover border border-borderSubtle text-xs font-medium text-zinc-200 text-center cursor-pointer fast-tr">
+            インポート
+            <input type="file" accept=".json" onchange="importProgress(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- リセット -->
+      <div class="border-t border-borderSubtle pt-3" id="reset-confirm-area"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. カテゴリ定義（全11分類）
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'road', name: '道路', short: '道路' },
+      { id: 'rail', name: '鉄道', short: '鉄道' },
+      { id: 'traffic', name: '交通関係', short: '交通関係' },
+      { id: 'building', name: '建物', short: '建物' },
+      { id: 'terrain', name: '地形', short: '地形' },
+      { id: 'water', name: '河川・湖沼及び海', short: '河川・海' },
+      { id: 'facility', name: '建物記号', short: '建物記号' },
+      { id: 'vegetation', name: '植生', short: '植生' },
+      { id: 'landmark', name: '史跡・港湾・比高等', short: '史跡・港湾' },
+      { id: 'boundary', name: '境界', short: '境界' },
+      { id: 'control', name: '基準点・種々の目標物', short: '基準点・目標物' },
+    ];
+
+    // =========================================================================
+    // 2. 全135種 地図記号データ（viewBox="0 0 120 72" 統一）
+    // =========================================================================
+    const SYMBOLS = [
+      // -------------------- 1. 道路（13種） --------------------
+      {
+        id: 'road_4lane', name: '4車線以上の道路', reading: '', category: 'road', isOld: false,
+        note: '太い二重線の中央に実線（3本線構造）が入る。',
+        svg: `<line x1="12" y1="29" x2="108" y2="29" stroke="#111" stroke-width="2"/>
+              <line x1="12" y1="36" x2="108" y2="36" stroke="#111" stroke-width="1.3"/>
+              <line x1="12" y1="43" x2="108" y2="43" stroke="#111" stroke-width="2"/>`
+      },
+      {
+        id: 'road_2lane_sidewalk', name: '歩道のある2車線道路', reading: '', category: 'road', isOld: false,
+        note: '車道（内側2本）の外側に細い歩道線が左右につく4本線。',
+        svg: `<line x1="12" y1="26" x2="108" y2="26" stroke="#111" stroke-width="1"/>
+              <line x1="12" y1="31" x2="108" y2="31" stroke="#111" stroke-width="1.8"/>
+              <line x1="12" y1="41" x2="108" y2="41" stroke="#111" stroke-width="1.8"/>
+              <line x1="12" y1="46" x2="108" y2="46" stroke="#111" stroke-width="1"/>`
+      },
+      {
+        id: 'road_2lane_no_sidewalk', name: '歩道のない2車線道路', reading: '', category: 'road', isOld: false,
+        note: 'シンプルな細い二重線。1車線道路（1本実線）と区別。',
+        svg: `<line x1="12" y1="32" x2="108" y2="32" stroke="#111" stroke-width="1.8"/>
+              <line x1="12" y1="40" x2="108" y2="40" stroke="#111" stroke-width="1.8"/>`
+      },
+      {
+        id: 'road_1lane', name: '1車線道路', reading: '', category: 'road', isOld: false,
+        note: '幅員3〜5.5m未満。軽車道よりやや太い1本の実線。',
+        svg: `<line x1="12" y1="36" x2="108" y2="36" stroke="#111" stroke-width="2.8"/>`
+      },
+      {
+        id: 'road_light', name: '軽車道', reading: 'けいしゃどう', category: 'road', isOld: false,
+        note: '幅員1.5〜3m未満。1車線道路より細い1本の実線。',
+        svg: `<line x1="12" y1="36" x2="108" y2="36" stroke="#111" stroke-width="1.2"/>`
+      },
+      {
+        id: 'road_footpath', name: '徒歩道', reading: 'とほどう', category: 'road', isOld: false,
+        note: '幅員1.5m未満の歩道・登山道。細い破線1本で表す。',
+        svg: `<line x1="12" y1="36" x2="108" y2="36" stroke="#111" stroke-width="1.5" stroke-dasharray="6,4"/>`
+      },
+      {
+        id: 'road_expressway', name: '高速道路', reading: '', category: 'road', isOld: false,
+        note: '緑色の太い帯の上下を黒線で挟む。',
+        svg: `<rect x="12" y="29" width="96" height="14" fill="#4d7c4f"/>
+              <line x1="12" y1="29" x2="108" y2="29" stroke="#111" stroke-width="1.6"/>
+              <line x1="12" y1="43" x2="108" y2="43" stroke="#111" stroke-width="1.6"/>`
+      },
+      {
+        id: 'road_national', name: '国道・国道番号', reading: '', category: 'road', isOld: false,
+        note: '赤い太線（上下黒線）の途中に白抜きの角丸枠で番号。',
+        svg: `<rect x="12" y="30" width="96" height="12" fill="#dc2626"/>
+              <line x1="12" y1="30" x2="108" y2="30" stroke="#111" stroke-width="1.5"/>
+              <line x1="12" y1="42" x2="108" y2="42" stroke="#111" stroke-width="1.5"/>
+              <rect x="49" y="27" width="22" height="18" rx="4" fill="#fff" stroke="#111" stroke-width="1.5"/>
+              <text x="60" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#111">14</text>`
+      },
+      {
+        id: 'road_prefectural', name: '都道府県道', reading: '', category: 'road', isOld: false,
+        note: '黄/橙色の太い帯の上下を黒線で挟む。国道は赤、高速は緑。',
+        svg: `<rect x="12" y="30" width="96" height="12" fill="#eab308"/>
+              <line x1="12" y1="30" x2="108" y2="30" stroke="#111" stroke-width="1.5"/>
+              <line x1="12" y1="42" x2="108" y2="42" stroke="#111" stroke-width="1.5"/>`
+      },
+      {
+        id: 'road_toll', name: '有料道路・料金所', reading: '', category: 'road', isOld: false,
+        note: '二重線の途中に料金所を示す長方形ボックスが入る。',
+        svg: `<rect x="12" y="31" width="96" height="10" fill="#d1d5db"/>
+              <line x1="12" y1="31" x2="108" y2="31" stroke="#111" stroke-width="1.5"/>
+              <line x1="12" y1="41" x2="108" y2="41" stroke="#111" stroke-width="1.5"/>
+              <rect x="52" y="26" width="16" height="20" fill="#fff" stroke="#111" stroke-width="1.8"/>
+              <line x1="56" y1="36" x2="64" y2="36" stroke="#111" stroke-width="1.5"/>`
+      },
+      {
+        id: 'road_median', name: '分離帯', reading: 'ぶんりたい', category: 'road', isOld: false,
+        note: '二重線の内側に中央分離帯を示す細い二重線が入る。',
+        svg: `<line x1="12" y1="25" x2="108" y2="25" stroke="#111" stroke-width="1.8"/>
+              <line x1="12" y1="33" x2="108" y2="33" stroke="#111" stroke-width="1.1"/>
+              <line x1="12" y1="39" x2="108" y2="39" stroke="#111" stroke-width="1.1"/>
+              <line x1="12" y1="47" x2="108" y2="47" stroke="#111" stroke-width="1.8"/>`
+      },
+      {
+        id: 'road_construction', name: '建設中（道路）', reading: '', category: 'road', isOld: false,
+        note: '道路の建設中は二重の破線。徒歩道は1本の破線。',
+        svg: `<line x1="12" y1="31" x2="108" y2="31" stroke="#111" stroke-width="1.6" stroke-dasharray="7,4"/>
+              <line x1="12" y1="41" x2="108" y2="41" stroke="#111" stroke-width="1.6" stroke-dasharray="7,4"/>`
+      },
+      {
+        id: 'road_old_express_nat', name: '高速・国道（番号）', reading: '', category: 'road', isOld: true,
+        note: '旧図式では赤と緑の帯が上下に並ぶ表現＋番号枠が使われた。',
+        svg: `<rect x="12" y="29" width="96" height="7" fill="#dc2626"/>
+              <rect x="12" y="36" width="96" height="7" fill="#4d7c4f"/>
+              <line x1="12" y1="29" x2="108" y2="29" stroke="#111" stroke-width="1.4"/>
+              <line x1="12" y1="43" x2="108" y2="43" stroke="#111" stroke-width="1.4"/>
+              <rect x="49" y="27" width="22" height="18" rx="2" fill="#fff" stroke="#111" stroke-width="1.5"/>
+              <text x="60" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#111">1</text>`
+      },
+
+      // -------------------- 2. 鉄道（7種） --------------------
+      {
+        id: 'rail_jr', name: 'JR線', reading: '', category: 'rail', isOld: false,
+        note: '白黒交互の旗竿線。単線は細め、駅は白抜き枠、複線以上は太め、建設中は破線。',
+        svg: `<text x="20" y="18" font-size="7" fill="#555" text-anchor="middle">単線</text>
+              <text x="47" y="18" font-size="7" fill="#555" text-anchor="middle">駅</text>
+              <text x="73" y="18" font-size="7" fill="#555" text-anchor="middle">複線</text>
+              <text x="100" y="18" font-size="7" fill="#555" text-anchor="middle">建設中</text>
+              <rect x="8" y="34" width="24" height="4" fill="#fff" stroke="#111" stroke-width="1"/>
+              <rect x="8" y="34" width="8" height="4" fill="#111"/>
+              <rect x="24" y="34" width="8" height="4" fill="#111"/>
+              <line x1="34" y1="36" x2="60" y2="36" stroke="#111" stroke-width="1.5"/>
+              <rect x="40" y="31" width="14" height="10" fill="#fff" stroke="#111" stroke-width="1.6"/>
+              <rect x="62" y="32" width="24" height="8" fill="#fff" stroke="#111" stroke-width="1.2"/>
+              <rect x="62" y="32" width="8" height="8" fill="#111"/>
+              <rect x="78" y="32" width="8" height="8" fill="#111"/>
+              <line x1="89" y1="34" x2="112" y2="34" stroke="#111" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <line x1="89" y1="38" x2="112" y2="38" stroke="#111" stroke-width="1.2" stroke-dasharray="4,3"/>`
+      },
+      {
+        id: 'rail_private', name: 'JR線以外', reading: '', category: 'rail', isOld: false,
+        note: '私鉄など。黒実線に等間隔の短い横線（ケバ）が入る。',
+        svg: `<text x="23" y="18" font-size="7" fill="#555" text-anchor="middle">単線</text>
+              <text x="60" y="18" font-size="7" fill="#555" text-anchor="middle">駅</text>
+              <text x="96" y="18" font-size="7" fill="#555" text-anchor="middle">複線以上</text>
+              <line x1="10" y1="36" x2="36" y2="36" stroke="#111" stroke-width="1.6"/>
+              <line x1="17" y1="32" x2="17" y2="40" stroke="#111" stroke-width="1.4"/>
+              <line x1="29" y1="32" x2="29" y2="40" stroke="#111" stroke-width="1.4"/>
+              <line x1="44" y1="36" x2="76" y2="36" stroke="#111" stroke-width="1.6"/>
+              <rect x="53" y="32" width="14" height="8" fill="#111"/>
+              <line x1="82" y1="34" x2="110" y2="34" stroke="#111" stroke-width="1.4"/>
+              <line x1="82" y1="38" x2="110" y2="38" stroke="#111" stroke-width="1.4"/>
+              <line x1="90" y1="30" x2="90" y2="42" stroke="#111" stroke-width="1.4"/>
+              <line x1="102" y1="30" x2="102" y2="42" stroke="#111" stroke-width="1.4"/>`
+      },
+      {
+        id: 'rail_subway', name: '地下鉄及び地下式鉄道と駅', reading: '', category: 'rail', isOld: false,
+        note: '太い破線で表し、駅の部分は両側を括弧で挟む。',
+        svg: `<line x1="12" y1="36" x2="44" y2="36" stroke="#111" stroke-width="3" stroke-dasharray="8,5"/>
+              <path d="M50,28 L46,28 L46,44 L50,44" fill="none" stroke="#111" stroke-width="2"/>
+              <line x1="51" y1="36" x2="69" y2="36" stroke="#111" stroke-width="3" stroke-dasharray="6,3"/>
+              <path d="M70,28 L74,28 L74,44 L70,44" fill="none" stroke="#111" stroke-width="2"/>
+              <line x1="78" y1="36" x2="108" y2="36" stroke="#111" stroke-width="3" stroke-dasharray="8,5"/>`
+      },
+      {
+        id: 'rail_siding', name: '側線', reading: 'そくせん', category: 'rail', isOld: false,
+        note: '本線から分岐して並行する細い実線（引き込み線など）。',
+        svg: `<rect x="12" y="24" width="96" height="5" fill="#fff" stroke="#111" stroke-width="1.2"/>
+              <rect x="12" y="24" width="16" height="5" fill="#111"/>
+              <rect x="44" y="24" width="16" height="5" fill="#111"/>
+              <rect x="76" y="24" width="16" height="5" fill="#111"/>
+              <path d="M40,29 L56,43 L106,43" fill="none" stroke="#111" stroke-width="1.6"/>
+              <path d="M52,39 L62,50 L106,50" fill="none" stroke="#111" stroke-width="1.6"/>`
+      },
+      {
+        id: 'rail_special', name: '特殊鉄道', reading: '', category: 'rail', isOld: false,
+        note: 'モノレールやケーブルカーなど。黒実線に黒点が等間隔に並ぶ。',
+        svg: `<line x1="12" y1="36" x2="108" y2="36" stroke="#111" stroke-width="2"/>
+              <circle cx="26" cy="36" r="2.6" fill="#111"/>
+              <circle cx="48" cy="36" r="2.6" fill="#111"/>
+              <circle cx="72" cy="36" r="2.6" fill="#111"/>
+              <circle cx="94" cy="36" r="2.6" fill="#111"/>`
+      },
+      {
+        id: 'rail_lift', name: 'リフト等（索道）', reading: 'さくどう', category: 'rail', isOld: false,
+        note: 'ロープウェイやリフト。細い実線上に小さな白抜き四角が等間隔に並ぶ。',
+        svg: `<line x1="12" y1="36" x2="108" y2="36" stroke="#111" stroke-width="1.4"/>
+              <rect x="26" y="32" width="8" height="8" fill="#f8f9fa" stroke="#111" stroke-width="1.5"/>
+              <rect x="56" y="32" width="8" height="8" fill="#f8f9fa" stroke="#111" stroke-width="1.5"/>
+              <rect x="86" y="32" width="8" height="8" fill="#f8f9fa" stroke="#111" stroke-width="1.5"/>`
+      },
+      {
+        id: 'rail_tram', name: '路面の鉄道', reading: '', category: 'rail', isOld: false,
+        note: '路面電車。道路の二重線の中に鉄道記号（短い縦線）が入る。',
+        svg: `<line x1="12" y1="28" x2="108" y2="28" stroke="#111" stroke-width="1.5"/>
+              <line x1="12" y1="44" x2="108" y2="44" stroke="#111" stroke-width="1.5"/>
+              <line x1="12" y1="36" x2="108" y2="36" stroke="#111" stroke-width="1.5"/>
+              <line x1="28" y1="32" x2="28" y2="40" stroke="#111" stroke-width="1.5"/>
+              <line x1="52" y1="32" x2="52" y2="40" stroke="#111" stroke-width="1.5"/>
+              <line x1="76" y1="32" x2="76" y2="40" stroke="#111" stroke-width="1.5"/>
+              <line x1="96" y1="32" x2="96" y2="40" stroke="#111" stroke-width="1.5"/>`
+      },
+
+      // -------------------- 3. 交通関係（9種） --------------------
+      {
+        id: 'tr_road_bridge', name: '道路橋', reading: '', category: 'traffic', isOld: false,
+        note: '道路の二重線の両端に、外向きに開いた橋台記号がつく。',
+        svg: `<line x1="10" y1="32" x2="110" y2="32" stroke="#111" stroke-width="1.6"/>
+              <line x1="10" y1="40" x2="110" y2="40" stroke="#111" stroke-width="1.6"/>
+              <path d="M32,26 L38,32 M32,46 L38,40" stroke="#111" stroke-width="1.8" fill="none"/>
+              <path d="M88,26 L82,32 M88,46 L82,40" stroke="#111" stroke-width="1.8" fill="none"/>`
+      },
+      {
+        id: 'tr_rail_bridge', name: '鉄道橋', reading: '', category: 'traffic', isOld: false,
+        note: '白黒の鉄道線の両端に、外向きに開いた橋台記号がつく。',
+        svg: `<rect x="10" y="33" width="100" height="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+              <rect x="10" y="33" width="16" height="6" fill="#111"/>
+              <rect x="42" y="33" width="18" height="6" fill="#111"/>
+              <rect x="78" y="33" width="18" height="6" fill="#111"/>
+              <path d="M32,25 L38,31 L82,31 L88,25" stroke="#111" stroke-width="1.8" fill="none"/>
+              <path d="M32,47 L38,41 L82,41 L88,47" stroke="#111" stroke-width="1.8" fill="none"/>`
+      },
+      {
+        id: 'tr_road_tunnel', name: 'トンネル（道路）', reading: '', category: 'traffic', isOld: false,
+        note: '道路の二重線が坑口の括弧を経て破線になり、再び実線に戻る。',
+        svg: `<line x1="10" y1="32" x2="36" y2="32" stroke="#111" stroke-width="1.6"/>
+              <line x1="10" y1="40" x2="36" y2="40" stroke="#111" stroke-width="1.6"/>
+              <path d="M34,27 Q40,36 34,45" fill="none" stroke="#111" stroke-width="1.8"/>
+              <line x1="40" y1="32" x2="80" y2="32" stroke="#111" stroke-width="1.6" stroke-dasharray="5,4"/>
+              <line x1="40" y1="40" x2="80" y2="40" stroke="#111" stroke-width="1.6" stroke-dasharray="5,4"/>
+              <path d="M86,27 Q80,36 86,45" fill="none" stroke="#111" stroke-width="1.8"/>
+              <line x1="84" y1="32" x2="110" y2="32" stroke="#111" stroke-width="1.6"/>
+              <line x1="84" y1="40" x2="110" y2="40" stroke="#111" stroke-width="1.6"/>`
+      },
+      {
+        id: 'tr_rail_tunnel', name: 'トンネル（鉄道）', reading: '', category: 'traffic', isOld: false,
+        note: '鉄道線が坑口の括弧を経て破線になり、再び鉄道線に戻る。',
+        svg: `<rect x="10" y="33" width="26" height="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+              <rect x="10" y="33" width="13" height="6" fill="#111"/>
+              <path d="M35,27 Q41,36 35,45" fill="none" stroke="#111" stroke-width="1.8"/>
+              <line x1="41" y1="33" x2="79" y2="33" stroke="#111" stroke-width="1.5" stroke-dasharray="5,4"/>
+              <line x1="41" y1="39" x2="79" y2="39" stroke="#111" stroke-width="1.5" stroke-dasharray="5,4"/>
+              <path d="M85,27 Q79,36 85,45" fill="none" stroke="#111" stroke-width="1.8"/>
+              <rect x="84" y="33" width="26" height="6" fill="#fff" stroke="#111" stroke-width="1.2"/>
+              <rect x="97" y="33" width="13" height="6" fill="#111"/>`
+      },
+      {
+        id: 'tr_cut', name: '切取部', reading: 'きりとりぶ', category: 'traffic', isOld: false,
+        note: '地面を掘り下げた区間。外側から道路側へ向かう「内向きのケバ」。',
+        svg: `<line x1="12" y1="33" x2="108" y2="33" stroke="#111" stroke-width="1.6"/>
+              <line x1="12" y1="39" x2="108" y2="39" stroke="#111" stroke-width="1.6"/>
+              <line x1="20" y1="22" x2="100" y2="22" stroke="#111" stroke-width="1.4"/>
+              <line x1="20" y1="50" x2="100" y2="50" stroke="#111" stroke-width="1.4"/>
+              <path d="M26,22 v6 M34,22 v6 M42,22 v6 M50,22 v6 M58,22 v6 M66,22 v6 M74,22 v6 M82,22 v6 M90,22 v6" stroke="#111" stroke-width="1.3"/>
+              <path d="M26,50 v-6 M34,50 v-6 M42,50 v-6 M50,50 v-6 M58,50 v-6 M66,50 v-6 M74,50 v-6 M82,50 v-6 M90,50 v-6" stroke="#111" stroke-width="1.3"/>`
+      },
+      {
+        id: 'tr_embankment', name: '盛土部', reading: 'もりどぶ', category: 'traffic', isOld: false,
+        note: '土を盛って高くした区間。道路脇から外側へ向かう「外向きのケバ」。',
+        svg: `<line x1="12" y1="32" x2="108" y2="32" stroke="#111" stroke-width="1.8"/>
+              <line x1="12" y1="40" x2="108" y2="40" stroke="#111" stroke-width="1.8"/>
+              <path d="M24,32 v-9 M32,32 v-9 M40,32 v-9 M48,32 v-9 M56,32 v-9 M64,32 v-9 M72,32 v-9 M80,32 v-9 M88,32 v-9 M96,32 v-9" stroke="#111" stroke-width="1.3"/>
+              <path d="M24,40 v9 M32,40 v9 M40,40 v9 M48,40 v9 M56,40 v9 M64,40 v9 M72,40 v9 M80,40 v9 M88,40 v9 M96,40 v9" stroke="#111" stroke-width="1.3"/>`
+      },
+      {
+        id: 'tr_stairs', name: '石段', reading: 'いしだん', category: 'traffic', isOld: false,
+        note: '2本の平行線の間に細かい横線が梯子状に連続する。',
+        svg: `<line x1="16" y1="30" x2="104" y2="30" stroke="#111" stroke-width="1.6"/>
+              <line x1="16" y1="42" x2="104" y2="42" stroke="#111" stroke-width="1.6"/>
+              <path d="M22,30 v12 M30,30 v12 M38,30 v12 M46,30 v12 M54,30 v12 M62,30 v12 M70,30 v12 M78,30 v12 M86,30 v12 M94,30 v12" stroke="#111" stroke-width="1.4"/>`
+      },
+      {
+        id: 'tr_ferry', name: '渡船（フェリー）', reading: 'とせん', category: 'traffic', isOld: false,
+        note: '船型の中に縦線が入るのがフェリー（自動車航送）。',
+        svg: `<path d="M60,14 L70,32 L70,56 L50,56 L50,32 Z" fill="none" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/>
+              <line x1="60" y1="22" x2="60" y2="56" stroke="#111" stroke-width="2"/>`
+      },
+      {
+        id: 'tr_passenger_boat', name: '渡船（その他の旅客船）', reading: 'とせん', category: 'traffic', isOld: false,
+        note: '船型の輪郭のみ。中の縦線がないのがフェリーとの違い。',
+        svg: `<path d="M60,14 L70,32 L70,56 L50,56 L50,32 Z" fill="none" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/>`
+      },
+
+      // -------------------- 4. 建物（13種） --------------------
+      {
+        id: 'bld_normal', name: '普通建物', reading: '', category: 'building', isOld: false,
+        note: '赤茶色（朱色）の小さな長方形・L字の建物群。',
+        svg: `<rect x="28" y="34" width="14" height="10" fill="#d97757" stroke="#9a3412" stroke-width="1.2"/>
+              <rect x="48" y="24" width="12" height="16" fill="#d97757" stroke="#9a3412" stroke-width="1.2"/>
+              <polygon points="68,26 88,26 88,36 78,36 78,46 68,46" fill="#d97757" stroke="#9a3412" stroke-width="1.2"/>`
+      },
+      {
+        id: 'bld_solid', name: '堅ろう建物', reading: 'けんろうたてもの', category: 'building', isOld: false,
+        note: '鉄筋コンクリート造などの頑丈な建物。やや大きめで太めの輪郭。',
+        svg: `<polygon points="32,20 88,20 88,52 64,52 64,36 32,36" fill="#e08b6e" stroke="#9a3412" stroke-width="2.2"/>`
+      },
+      {
+        id: 'bld_highrise', name: '高層建物', reading: '', category: 'building', isOld: false,
+        note: '濃い赤茶色の大きな四角形で、太い濃い枠線で強調される。',
+        svg: `<rect x="34" y="18" width="52" height="36" fill="#c2593f" stroke="#7c2d12" stroke-width="2.8"/>`
+      },
+      {
+        id: 'bld_open', name: '無壁舎', reading: 'むへきしゃ', category: 'building', isOld: false,
+        note: '屋根だけで壁がない建物（ホーム屋根等）。赤茶色の斜線ハッチング。',
+        svg: `<defs><pattern id="hatchRed" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="6" stroke="#b45309" stroke-width="1.6"/></pattern></defs>
+              <rect x="28" y="22" width="64" height="28" fill="url(#hatchRed)" stroke="#9a3412" stroke-width="1.8"/>`
+      },
+      {
+        id: 'bld_tank', name: 'タンク', reading: '', category: 'building', isOld: false,
+        note: '石油・ガス・貯水タンクなど。赤茶色の塗りつぶし円。',
+        svg: `<circle cx="60" cy="36" r="16" fill="#d97757" stroke="#9a3412" stroke-width="1.8"/>`
+      },
+      {
+        id: 'bld_cemetery', name: '墓地', reading: 'ぼち', category: 'building', isOld: false,
+        note: '墓石を表す「⊥」マークが3つ並んだ記号。',
+        svg: `<path d="M36,42 h14 M43,42 v-12" stroke="#111" stroke-width="2"/>
+              <path d="M53,32 h14 M60,32 v-12" stroke="#111" stroke-width="2"/>
+              <path d="M70,48 h14 M77,48 v-12" stroke="#111" stroke-width="2"/>`
+      },
+      {
+        id: 'bld_old_small', name: '独立建物（小）', reading: '', category: 'building', isOld: true,
+        note: '旧図式の小さな建物。黒塗りの小さな四角やL字で表現。',
+        svg: `<rect x="30" y="34" width="12" height="9" fill="#111"/>
+              <rect x="50" y="24" width="10" height="14" fill="#111"/>
+              <polygon points="68,26 86,26 86,34 76,34 76,44 68,44" fill="#111"/>`
+      },
+      {
+        id: 'bld_old_large', name: '独立建物（大）', reading: '', category: 'building', isOld: true,
+        note: '旧図式の大型建物。黒枠に斜線ハッチングの四角。',
+        svg: `<defs><pattern id="hatchBlk" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="6" stroke="#111" stroke-width="1.4"/></pattern></defs>
+              <rect x="32" y="20" width="56" height="32" fill="url(#hatchBlk)" stroke="#111" stroke-width="2"/>`
+      },
+      {
+        id: 'bld_old_midhigh', name: '中高層建物街', reading: '', category: 'building', isOld: true,
+        note: '旧図式。黒枠に濃い格子（クロスハッチ）が密に引かれた四角。',
+        svg: `<defs><pattern id="crossBlk" width="5" height="5" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="5" stroke="#111" stroke-width="1.3"/><line x1="0" y1="0" x2="5" y2="0" stroke="#111" stroke-width="1.3"/></pattern></defs>
+              <rect x="32" y="20" width="56" height="32" fill="url(#crossBlk)" stroke="#111" stroke-width="2.2"/>`
+      },
+      {
+        id: 'bld_old_gen_small', name: '総描建物（小）', reading: 'そうびょうたてもの', category: 'building', isOld: true,
+        note: '旧図式。密集した小建物をまとめて黒く細長い帯状ブロックで表す。',
+        svg: `<rect x="20" y="28" width="80" height="16" fill="#111"/>`
+      },
+      {
+        id: 'bld_old_gen_large', name: '総描建物（大）', reading: 'そうびょうたてもの', category: 'building', isOld: true,
+        note: '旧図式。市街地の密集建物を灰色の網掛け長方形で表す。',
+        svg: `<rect x="24" y="20" width="72" height="32" fill="#9ca3af" stroke="#111" stroke-width="1.8"/>`
+      },
+      {
+        id: 'bld_old_similar', name: '建物類似の構築物', reading: '', category: 'building', isOld: true,
+        note: '旧図式。黒点線の枠や小さな丸の組み合わせで表現。',
+        svg: `<rect x="30" y="22" width="60" height="28" fill="none" stroke="#111" stroke-width="1.8" stroke-dasharray="3,3"/>
+              <circle cx="44" cy="36" r="4" fill="none" stroke="#111" stroke-width="1.5"/>
+              <circle cx="60" cy="36" r="4" fill="none" stroke="#111" stroke-width="1.5"/>
+              <circle cx="76" cy="36" r="4" fill="none" stroke="#111" stroke-width="1.5"/>`
+      },
+      {
+        id: 'bld_old_trees_res', name: '樹木に囲まれた居住地', reading: '', category: 'building', isOld: true,
+        note: '旧図式。屋敷林などに囲まれた家屋。黒塗り建物の周囲に点・木を配置。',
+        svg: `<rect x="34" y="20" width="52" height="32" fill="none" stroke="#111" stroke-width="1.4" stroke-dasharray="2,3"/>
+              <rect x="48" y="30" width="22" height="12" fill="#111"/>
+              <circle cx="40" cy="26" r="2.2" fill="#111"/><circle cx="80" cy="26" r="2.2" fill="#111"/>
+              <circle cx="40" cy="46" r="2.2" fill="#111"/><circle cx="80" cy="46" r="2.2" fill="#111"/>`
+      },
+
+      // -------------------- 5. 地形（6種） --------------------
+      {
+        id: 'ter_dep_small', name: '陸上の凹地（小）', reading: 'おうち', category: 'terrain', isOld: false,
+        note: '茶色の丸い等高線の内側に、低い方向を示す短い矢印が1本入る。',
+        svg: `<ellipse cx="60" cy="36" rx="22" ry="16" fill="none" stroke="#92400e" stroke-width="1.8"/>
+              <line x1="60" y1="20" x2="60" y2="29" stroke="#92400e" stroke-width="1.8"/>
+              <path d="M56,26 L60,30 L64,26" fill="none" stroke="#92400e" stroke-width="1.6"/>`
+      },
+      {
+        id: 'ter_dep_large', name: '陸上の凹地（大）', reading: 'おうち', category: 'terrain', isOld: false,
+        note: '茶色の二重の等高線の内側に、複数の短いケバが内側を向いて並ぶ。',
+        svg: `<ellipse cx="60" cy="36" rx="30" ry="21" fill="none" stroke="#92400e" stroke-width="1.8"/>
+              <ellipse cx="60" cy="36" rx="18" ry="12" fill="none" stroke="#92400e" stroke-width="1.6"/>
+              <line x1="60" y1="24" x2="60" y2="29" stroke="#92400e" stroke-width="1.6"/>
+              <line x1="60" y1="48" x2="60" y2="43" stroke="#92400e" stroke-width="1.6"/>
+              <line x1="42" y1="36" x2="47" y2="36" stroke="#92400e" stroke-width="1.6"/>
+              <line x1="78" y1="36" x2="73" y2="36" stroke="#92400e" stroke-width="1.6"/>`
+      },
+      {
+        id: 'ter_dep_lake', name: '湖底の凹地', reading: 'こていのおうち', category: 'terrain', isOld: false,
+        note: '青（水色）の丸い等高線の内側に短いケバ。陸上は茶色、湖底は青色。',
+        svg: `<ellipse cx="60" cy="36" rx="24" ry="17" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+              <line x1="60" y1="19" x2="60" y2="28" stroke="#0284c7" stroke-width="1.8"/>
+              <path d="M56,25 L60,29 L64,25" fill="none" stroke="#0284c7" stroke-width="1.6"/>`
+      },
+      {
+        id: 'ter_rock', name: '岩', reading: '', category: 'terrain', isOld: false,
+        note: '斜めに重なる岩肌のひだ模様で表す。',
+        svg: `<path d="M26,48 Q42,20 64,26 Q82,30 94,48" fill="#e5e7eb" stroke="#57534e" stroke-width="1.6"/>
+              <path d="M36,48 L48,28 M48,48 L60,26 M60,48 L72,30 M72,48 L82,36" stroke="#57534e" stroke-width="1.6"/>
+              <path d="M40,36 L58,34 M56,42 L78,40" stroke="#57534e" stroke-width="1.4"/>`
+      },
+      {
+        id: 'ter_rock_cliff', name: '岩がけ', reading: '', category: 'terrain', isOld: false,
+        note: '太い線に沿って丸みのある波型（歯型）が連続する。土がけの細いケバと区別。',
+        svg: `<path d="M18,46 Q55,36 102,20" fill="none" stroke="#57534e" stroke-width="2"/>
+              <path d="M22,45 Q28,53 34,43 Q40,51 46,41 Q52,49 58,38 Q65,45 71,34 Q78,41 84,29 Q91,35 97,23" fill="none" stroke="#57534e" stroke-width="1.8"/>`
+      },
+      {
+        id: 'ter_earth_cliff', name: '土がけ', reading: 'どがけ', category: 'terrain', isOld: false,
+        note: '線に沿って細かい直線のケバ（櫛の歯）が並列に並ぶ崖。',
+        svg: `<path d="M18,44 Q60,24 102,44" fill="none" stroke="#78350f" stroke-width="2"/>
+              <path d="M24,41 l4,8 M32,37 l4,9 M41,34 l3,9 M50,32 l1,9 M60,31 l0,9 M70,32 l-1,9 M79,34 l-3,9 M88,37 l-4,9 M96,41 l-4,8" stroke="#78350f" stroke-width="1.4"/>`
+      },
+
+      // -------------------- 6. 河川・湖沼及び海（11種） --------------------
+      {
+        id: 'wat_dry_river', name: '涸れ川', reading: 'かれかわ', category: 'water', isOld: false,
+        note: '普段は水が流れていない川。青い点線・破線の流れと川原の点。',
+        svg: `<path d="M14,36 Q38,26 60,36 T106,36" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="5,4"/>
+              <circle cx="34" cy="38" r="1.3" fill="#0284c7"/><circle cx="48" cy="31" r="1.3" fill="#0284c7"/>
+              <circle cx="62" cy="41" r="1.3" fill="#0284c7"/><circle cx="76" cy="33" r="1.3" fill="#0284c7"/>
+              <circle cx="88" cy="40" r="1.3" fill="#0284c7"/>`
+      },
+      {
+        id: 'wat_underground', name: '地下の水路', reading: '', category: 'water', isOld: false,
+        note: '暗渠など。青い破線の両端に括弧がつく（トンネルの水路版）。',
+        svg: `<line x1="12" y1="36" x2="34" y2="36" stroke="#0284c7" stroke-width="2.5"/>
+              <path d="M33,28 Q39,36 33,44" fill="none" stroke="#0284c7" stroke-width="2"/>
+              <line x1="40" y1="36" x2="80" y2="36" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5,4"/>
+              <path d="M87,28 Q81,36 87,44" fill="none" stroke="#0284c7" stroke-width="2"/>
+              <line x1="86" y1="36" x2="108" y2="36" stroke="#0284c7" stroke-width="2.5"/>`
+      },
+      {
+        id: 'wat_flow', name: '流水方向', reading: '', category: 'water', isOld: false,
+        note: '川の水が上流から下流へ流れる向きを青い矢印で示す。',
+        svg: `<rect x="14" y="26" width="92" height="20" fill="#bae6fd"/>
+              <line x1="34" y1="36" x2="84" y2="36" stroke="#0369a1" stroke-width="2.2"/>
+              <path d="M75,30 L86,36 L75,42" fill="none" stroke="#0369a1" stroke-width="2.2" stroke-linejoin="round"/>`
+      },
+      {
+        id: 'wat_sluice', name: '水門', reading: 'すいもん', category: 'water', isOld: false,
+        note: '川を横切る黒い横線の中央に点が入る。',
+        svg: `<rect x="46" y="10" width="28" height="52" fill="#bae6fd"/>
+              <line x1="38" y1="36" x2="82" y2="36" stroke="#111" stroke-width="2.4"/>
+              <circle cx="60" cy="36" r="3.2" fill="#111"/>`
+      },
+      {
+        id: 'wat_tidalf', name: '干潟', reading: 'ひがた', category: 'water', isOld: false,
+        note: '陸と海の境界に水色背景と青い点々が広がる領域。',
+        svg: `<path d="M18,54 Q52,50 62,16 L102,16 L102,54 Z" fill="#bae6fd"/>
+              <path d="M18,54 Q52,50 62,16" fill="none" stroke="#0284c7" stroke-width="1.8"/>
+              <circle cx="56" cy="46" r="1.4" fill="#0369a1"/><circle cx="66" cy="38" r="1.4" fill="#0369a1"/>
+              <circle cx="72" cy="47" r="1.4" fill="#0369a1"/><circle cx="76" cy="28" r="1.4" fill="#0369a1"/>
+              <circle cx="84" cy="42" r="1.4" fill="#0369a1"/><circle cx="90" cy="30" r="1.4" fill="#0369a1"/>`
+      },
+      {
+        id: 'wat_reef', name: '隠顕岩', reading: 'いんけんがん', category: 'water', isOld: false,
+        note: '満潮で隠れ干潮で現れる岩。水色領域に波線と小さな岩の点。',
+        svg: `<rect x="26" y="18" width="68" height="36" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="1.4"/>
+              <path d="M36,36 Q42,30 48,36 T60,36 T72,36 T84,36" fill="none" stroke="#0369a1" stroke-width="1.8"/>
+              <circle cx="48" cy="29" r="2.2" fill="#111"/><circle cx="68" cy="43" r="2.2" fill="#111"/>`
+      },
+      {
+        id: 'wat_weir', name: 'せき（小・大）', reading: '', category: 'water', isOld: false,
+        note: '川を横切る短い縦線（小）と、二重線＋ケバ付きのせき（大）。',
+        svg: `<rect x="14" y="28" width="38" height="16" fill="#bae6fd"/>
+              <line x1="33" y1="26" x2="33" y2="46" stroke="#111" stroke-width="2.4"/>
+              <text x="33" y="58" font-size="8" text-anchor="middle" fill="#555">小</text>
+              <rect x="64" y="24" width="42" height="24" fill="#bae6fd"/>
+              <line x1="82" y1="22" x2="82" y2="50" stroke="#111" stroke-width="2"/>
+              <line x1="87" y1="22" x2="87" y2="50" stroke="#111" stroke-width="2"/>
+              <path d="M87,27 h5 M87,33 h5 M87,39 h5 M87,45 h5" stroke="#111" stroke-width="1.3"/>
+              <text x="85" y="58" font-size="8" text-anchor="middle" fill="#555">大</text>`
+      },
+      {
+        id: 'wat_waterfall', name: '滝（小・大・滝つぼ）', reading: 'たき', category: 'water', isOld: false,
+        note: '（小）流れを横切る線、（大）青い帯の先に丸い滝つぼ。',
+        svg: `<line x1="16" y1="22" x2="48" y2="22" stroke="#0284c7" stroke-width="2"/>
+              <line x1="34" y1="16" x2="34" y2="28" stroke="#111" stroke-width="2"/>
+              <text x="32" y="13" font-size="8" text-anchor="middle" fill="#555">小</text>
+              <rect x="18" y="42" width="52" height="14" fill="#bae6fd" stroke="#0284c7" stroke-width="1.4"/>
+              <line x1="70" y1="40" x2="70" y2="58" stroke="#111" stroke-width="2.4"/>
+              <circle cx="84" cy="49" r="10" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.6"/>
+              <text x="84" y="34" font-size="8" text-anchor="middle" fill="#555">滝つぼ(大)</text>`
+      },
+      {
+        id: 'wat_dam', name: 'ダム', reading: '', category: 'water', isOld: false,
+        note: '川をせき止める堤体（壁）と貯水側の表現。',
+        svg: `<path d="M16,20 L56,26 L56,46 L16,52 Z" fill="#bae6fd"/>
+              <path d="M56,18 L66,24 L66,48 L56,54 Z" fill="#9ca3af" stroke="#111" stroke-width="1.8"/>
+              <line x1="66" y1="36" x2="104" y2="36" stroke="#0284c7" stroke-width="3"/>`
+      },
+      {
+        id: 'wat_groin', name: '水制（小・大）', reading: 'すいせい', category: 'water', isOld: false,
+        note: '川岸の浸食を防ぐため、川岸から川の中へ突き出た短い線の列。',
+        svg: `<rect x="14" y="24" width="92" height="24" fill="#bae6fd"/>
+              <line x1="14" y1="24" x2="106" y2="24" stroke="#0284c7" stroke-width="1.8"/>
+              <path d="M28,24 v10 M44,24 v10 M60,24 v10 M76,24 v10 M92,24 v10" stroke="#111" stroke-width="2"/>`
+      },
+      {
+        id: 'wat_breakwater', name: '防波堤等', reading: 'ぼうはていとう', category: 'water', isOld: false,
+        note: '海へ突き出た黒い太い堤防。',
+        svg: `<rect x="14" y="14" width="92" height="44" fill="#bae6fd"/>
+              <path d="M14,58 L38,58 L46,42 L14,42 Z" fill="#e5e7eb" stroke="#111" stroke-width="1.4"/>
+              <path d="M44,44 L78,44 L88,28" fill="none" stroke="#111" stroke-width="4.5" stroke-linecap="square"/>`
+      },
+
+      // -------------------- 7. 建物記号（24種） --------------------
+      {
+        id: 'fac_cityhall', name: '市役所', reading: '', category: 'facility', isOld: false,
+        note: '二重丸（◎）。町村役場は一重丸（○）。',
+        svg: `<circle cx="60" cy="36" r="16" fill="none" stroke="#111" stroke-width="2.4"/>
+              <circle cx="60" cy="36" r="8" fill="none" stroke="#111" stroke-width="2.2"/>`
+      },
+      {
+        id: 'fac_townhall', name: '町村役場', reading: '', category: 'facility', isOld: false,
+        note: '一重丸（○）。市役所は二重丸（◎）。',
+        svg: `<circle cx="60" cy="36" r="15" fill="none" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'fac_gov', name: '官公署', reading: 'かんこうしょ', category: 'facility', isOld: false,
+        note: '丸の上に短い縦線と小さなひげ（カギ）が乗る記号。',
+        svg: `<circle cx="60" cy="42" r="12" fill="none" stroke="#111" stroke-width="2.2"/>
+              <line x1="60" y1="30" x2="60" y2="16" stroke="#111" stroke-width="2.2"/>
+              <path d="M60,21 L68,18" fill="none" stroke="#111" stroke-width="2.2"/>`
+      },
+      {
+        id: 'fac_court', name: '裁判所', reading: '', category: 'facility', isOld: false,
+        note: '中央の縦線に左右へ開く羽と上の尖り（法冠・天秤の形）。',
+        svg: `<line x1="60" y1="14" x2="60" y2="58" stroke="#111" stroke-width="2.4"/>
+              <path d="M60,16 L46,38 L74,38 Z" fill="none" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/>`
+      },
+      {
+        id: 'fac_tax', name: '税務署', reading: '', category: 'facility', isOld: false,
+        note: 'そろばんの玉（菱形）から上下左右に線が伸びる形。',
+        svg: `<polygon points="60,24 72,36 60,48 48,36" fill="none" stroke="#111" stroke-width="2.2"/>
+              <line x1="60" y1="14" x2="60" y2="24" stroke="#111" stroke-width="2.2"/>
+              <line x1="60" y1="48" x2="60" y2="58" stroke="#111" stroke-width="2.2"/>
+              <line x1="38" y1="36" x2="48" y2="36" stroke="#111" stroke-width="2.2"/>
+              <line x1="72" y1="36" x2="82" y2="36" stroke="#111" stroke-width="2.2"/>`
+      },
+      {
+        id: 'fac_fire', name: '消防署', reading: '', category: 'facility', isOld: false,
+        note: '江戸時代の消火道具「さすまた」の形（Y字）。',
+        svg: `<line x1="60" y1="36" x2="60" y2="58" stroke="#111" stroke-width="2.8"/>
+              <path d="M46,16 Q46,36 60,36 Q74,36 74,16" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round"/>`
+      },
+      {
+        id: 'fac_health', name: '保健所', reading: '', category: 'facility', isOld: false,
+        note: '丸の中に十字（⊕）。病院は盾型の中に十字、警察署は丸の中に×。',
+        svg: `<circle cx="60" cy="36" r="16" fill="none" stroke="#111" stroke-width="2.4"/>
+              <line x1="60" y1="25" x2="60" y2="47" stroke="#111" stroke-width="2.6"/>
+              <line x1="49" y1="36" x2="71" y2="36" stroke="#111" stroke-width="2.6"/>`
+      },
+      {
+        id: 'fac_police', name: '警察署', reading: '', category: 'facility', isOld: false,
+        note: '丸の中に×（⊗）。交番は丸なしの×。',
+        svg: `<circle cx="60" cy="36" r="16" fill="none" stroke="#111" stroke-width="2.4"/>
+              <line x1="49" y1="25" x2="71" y2="47" stroke="#111" stroke-width="2.4"/>
+              <line x1="71" y1="25" x2="49" y2="47" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'fac_koban', name: '交番', reading: '', category: 'facility', isOld: false,
+        note: '警棒を交差させた×印のみ。警察署は丸で囲む。',
+        svg: `<line x1="46" y1="22" x2="74" y2="50" stroke="#111" stroke-width="2.8"/>
+              <line x1="74" y1="22" x2="46" y2="50" stroke="#111" stroke-width="2.8"/>`
+      },
+      {
+        id: 'fac_post', name: '郵便局', reading: '', category: 'facility', isOld: false,
+        note: '丸の中に〒マーク。',
+        svg: `<circle cx="60" cy="36" r="16" fill="none" stroke="#111" stroke-width="2.4"/>
+              <line x1="50" y1="28" x2="70" y2="28" stroke="#111" stroke-width="2.4"/>
+              <line x1="50" y1="34" x2="70" y2="34" stroke="#111" stroke-width="2.4"/>
+              <line x1="60" y1="34" x2="60" y2="47" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'fac_school', name: '小・中学校', reading: '', category: 'facility', isOld: false,
+        note: '漢字の「文」。高等学校はこれを丸で囲む。',
+        svg: `<text x="60" y="48" text-anchor="middle" font-size="34" font-weight="600" fill="#111">文</text>`
+      },
+      {
+        id: 'fac_highschool', name: '高等学校', reading: '', category: 'facility', isOld: false,
+        note: '丸の中に「文」。小・中学校は丸なし。',
+        svg: `<circle cx="60" cy="36" r="17" fill="none" stroke="#111" stroke-width="2.2"/>
+              <text x="60" y="44" text-anchor="middle" font-size="22" font-weight="600" fill="#111">文</text>`
+      },
+      {
+        id: 'fac_hospital', name: '病院', reading: '', category: 'facility', isOld: false,
+        note: 'ホームベース型（盾型）の中に十字。保健所は丸の中に十字。',
+        svg: `<path d="M46,20 L74,20 L74,40 L60,54 L46,40 Z" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>
+              <line x1="60" y1="27" x2="60" y2="43" stroke="#111" stroke-width="2.6"/>
+              <line x1="52" y1="35" x2="68" y2="35" stroke="#111" stroke-width="2.6"/>`
+      },
+      {
+        id: 'fac_shrine', name: '神社', reading: '', category: 'facility', isOld: false,
+        note: '鳥居の形。',
+        svg: `<line x1="42" y1="22" x2="78" y2="22" stroke="#111" stroke-width="2.8"/>
+              <line x1="46" y1="30" x2="74" y2="30" stroke="#111" stroke-width="2.2"/>
+              <line x1="51" y1="22" x2="51" y2="54" stroke="#111" stroke-width="2.4"/>
+              <line x1="69" y1="22" x2="69" y2="54" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'fac_temple', name: '寺院', reading: '', category: 'facility', isOld: false,
+        note: '仏教の象徴である卍（まんじ）。',
+        svg: `<path d="M60,20 v32 M44,36 h32 M60,20 h14 M60,52 h-14 M44,36 v-14 M76,36 v14" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="square"/>`
+      },
+      {
+        id: 'fac_museum', name: '博物館', reading: '', category: 'facility', isOld: false,
+        note: '三角屋根と3本の柱の西洋建築型。',
+        svg: `<polygon points="60,18 40,30 80,30" fill="none" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/>
+              <line x1="48" y1="30" x2="48" y2="50" stroke="#111" stroke-width="2.2"/>
+              <line x1="60" y1="30" x2="60" y2="50" stroke="#111" stroke-width="2.2"/>
+              <line x1="72" y1="30" x2="72" y2="50" stroke="#111" stroke-width="2.2"/>
+              <line x1="40" y1="50" x2="80" y2="50" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'fac_library', name: '図書館', reading: '', category: 'facility', isOld: false,
+        note: '見開きの本を正面から見た形。',
+        svg: `<path d="M60,24 Q48,20 38,24 L38,50 Q48,46 60,50 Q72,46 82,50 L82,24 Q72,20 60,24 Z" fill="none" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/>
+              <line x1="60" y1="24" x2="60" y2="50" stroke="#111" stroke-width="2"/>`
+      },
+      {
+        id: 'fac_power', name: '発電所等', reading: '', category: 'facility', isOld: false,
+        note: '歯車の下からハの字に2本足（台座）が伸びているのが発電所等。',
+        svg: `<circle cx="60" cy="31" r="10" fill="none" stroke="#111" stroke-width="2.2"/>
+              <path d="M60,15 v6 M60,41 v6 M44,31 h6 M70,31 h6 M49,20 l4,4 M67,38 l4,4 M71,20 l-4,4 M53,38 l-4,4" stroke="#111" stroke-width="2.2"/>
+              <line x1="53" y1="40" x2="46" y2="55" stroke="#111" stroke-width="2.4"/>
+              <line x1="67" y1="40" x2="74" y2="55" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'fac_nursing', name: '老人ホーム', reading: '', category: 'facility', isOld: false,
+        note: '家型の五角形の中に「人」と「杖」をモチーフにした記号。',
+        svg: `<polygon points="60,16 40,32 40,54 80,54 80,32" fill="none" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/>
+              <circle cx="55" cy="31" r="2.8" fill="#111"/>
+              <path d="M55,35 v13 M50,48 l5,-7 l5,7" fill="none" stroke="#111" stroke-width="2"/>
+              <path d="M66,36 v12 M66,36 q3,-3 5,0" fill="none" stroke="#111" stroke-width="2"/>`
+      },
+      {
+        id: 'fac_old_forest', name: '森林管理署', reading: '', category: 'facility', isOld: true,
+        note: '旧図式。縦線に×が重なる6本放射の米印（木をモチーフ）型。',
+        svg: `<line x1="60" y1="16" x2="60" y2="56" stroke="#111" stroke-width="2.4"/>
+              <line x1="45" y1="24" x2="75" y2="48" stroke="#111" stroke-width="2.4"/>
+              <line x1="75" y1="24" x2="45" y2="48" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'fac_old_weather', name: '気象台', reading: '', category: 'facility', isOld: true,
+        note: '旧図式。風向計を模したシンプルなT字型。',
+        svg: `<line x1="42" y1="22" x2="78" y2="22" stroke="#111" stroke-width="2.8"/>
+              <line x1="60" y1="22" x2="60" y2="54" stroke="#111" stroke-width="2.8"/>`
+      },
+      {
+        id: 'fac_old_univ', name: '大学等', reading: '', category: 'facility', isOld: true,
+        note: '旧図式。「文」の上に小さく「大」が乗る。',
+        svg: `<text x="60" y="29" text-anchor="middle" font-size="14" font-weight="700" fill="#111">大</text>
+              <text x="60" y="54" text-anchor="middle" font-size="26" font-weight="600" fill="#111">文</text>`
+      },
+      {
+        id: 'fac_old_sdf', name: '自衛隊', reading: '', category: 'facility', isOld: true,
+        note: '旧図式。縦棒の右上に2本の横線がある旗の記号。',
+        svg: `<line x1="48" y1="18" x2="48" y2="56" stroke="#111" stroke-width="2.6"/>
+              <rect x="48" y="19" width="26" height="16" fill="none" stroke="#111" stroke-width="2.2"/>
+              <line x1="48" y1="27" x2="74" y2="27" stroke="#111" stroke-width="2"/>`
+      },
+      {
+        id: 'fac_old_factory', name: '工場', reading: '', category: 'facility', isOld: true,
+        note: '旧図式（現行では廃止）。歯車の形。下に足がつくと発電所等。',
+        svg: `<circle cx="60" cy="36" r="11" fill="none" stroke="#111" stroke-width="2.4"/>
+              <path d="M60,18 v7 M60,47 v7 M42,36 h7 M71,36 h7 M47,23 l5,5 M68,44 l5,5 M73,23 l-5,5 M52,44 l-5,5" stroke="#111" stroke-width="2.4"/>`
+      },
+
+      // -------------------- 8. 植生（13種） --------------------
+      {
+        id: 'veg_rice', name: '田', reading: '', category: 'vegetation', isOld: false,
+        note: '稲の刈り株を表す2本の短い縦線（‖）。荒地は3本。',
+        svg: `<line x1="53" y1="22" x2="53" y2="50" stroke="#111" stroke-width="2.6"/>
+              <line x1="67" y1="22" x2="67" y2="50" stroke="#111" stroke-width="2.6"/>`
+      },
+      {
+        id: 'veg_field', name: '畑', reading: '', category: 'vegetation', isOld: false,
+        note: '芽が出た形を表すV字。ハイマツ地はVの中に縦線が入る。',
+        svg: `<path d="M46,22 L60,50 L74,22" fill="none" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/>`
+      },
+      {
+        id: 'veg_orchard', name: '果樹園', reading: '', category: 'vegetation', isOld: false,
+        note: '丸の上に短い縦線＝りんごの形。広葉樹林は丸の下に縦線。',
+        svg: `<circle cx="60" cy="40" r="12" fill="none" stroke="#111" stroke-width="2.4"/>
+              <line x1="60" y1="28" x2="60" y2="17" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'veg_tea', name: '茶畑', reading: '', category: 'vegetation', isOld: false,
+        note: '茶の実を表す逆三角形の3点（∵）。史跡・名勝は正三角形（∴）。',
+        svg: `<circle cx="51" cy="29" r="3.5" fill="#111"/>
+              <circle cx="69" cy="29" r="3.5" fill="#111"/>
+              <circle cx="60" cy="45" r="3.5" fill="#111"/>`
+      },
+      {
+        id: 'veg_broadleaf', name: '広葉樹林', reading: '', category: 'vegetation', isOld: false,
+        note: '丸の下に短い縦線＝丸い木の形。果樹園と上下が逆。',
+        svg: `<circle cx="60" cy="30" r="12" fill="none" stroke="#111" stroke-width="2.4"/>
+              <line x1="60" y1="42" x2="60" y2="55" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'veg_conifer', name: '針葉樹林', reading: '', category: 'vegetation', isOld: false,
+        note: '上が尖り左縦線が下に伸びた杉の木型。',
+        svg: `<path d="M51,54 L51,18 L70,46 L51,46" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>`
+      },
+      {
+        id: 'veg_pine', name: 'ハイマツ地', reading: '', category: 'vegetation', isOld: false,
+        note: 'V字の中に縦線＝下向き矢印（↓）。笹地は上向き矢印（↑）。',
+        svg: `<line x1="60" y1="18" x2="60" y2="52" stroke="#111" stroke-width="2.4"/>
+              <path d="M46,34 L60,52 L74,34" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>`
+      },
+      {
+        id: 'veg_bamboo', name: '竹林', reading: '', category: 'vegetation', isOld: false,
+        note: '上向きの丸いアーチの下に縦棒＝傘型。笹地は上が尖る。',
+        svg: `<path d="M44,36 Q60,16 76,36" fill="none" stroke="#111" stroke-width="2.4"/>
+              <line x1="60" y1="26" x2="60" y2="54" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'veg_sasa', name: '笹地', reading: 'ささち', category: 'vegetation', isOld: false,
+        note: '上向きの尖った∧の下に縦棒＝上向き矢印（↑）。竹林は丸いアーチ。',
+        svg: `<path d="M46,36 L60,18 L74,36" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>
+              <line x1="60" y1="18" x2="60" y2="54" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'veg_palm', name: 'ヤシ科樹林', reading: '', category: 'vegetation', isOld: false,
+        note: 'T字の上横棒の両端が下に垂れたヤシの木型。',
+        svg: `<line x1="60" y1="22" x2="60" y2="54" stroke="#111" stroke-width="2.4"/>
+              <path d="M42,32 Q42,22 60,22 Q78,22 78,32" fill="none" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'veg_wasteland', name: '荒地', reading: 'あれち', category: 'vegetation', isOld: false,
+        note: '中央が少し長い3本の短い縦線。田は2本。',
+        svg: `<line x1="48" y1="30" x2="48" y2="50" stroke="#111" stroke-width="2.4"/>
+              <line x1="60" y1="20" x2="60" y2="50" stroke="#111" stroke-width="2.4"/>
+              <line x1="72" y1="30" x2="72" y2="50" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'veg_old_mulberry', name: '桑畑', reading: 'くわばたけ', category: 'vegetation', isOld: true,
+        note: '旧図式。Y字の下に短い横棒がつく。',
+        svg: `<path d="M47,20 L60,36 L73,20" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>
+              <line x1="60" y1="36" x2="60" y2="52" stroke="#111" stroke-width="2.4"/>
+              <line x1="50" y1="52" x2="70" y2="52" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'veg_old_other_tree', name: 'その他の樹木畑', reading: '', category: 'vegetation', isOld: true,
+        note: '旧図式。小さな丸（○）で表す。',
+        svg: `<circle cx="60" cy="36" r="9" fill="none" stroke="#111" stroke-width="2.4"/>`
+      },
+
+      // -------------------- 9. 史跡・港湾・比高等（15種） --------------------
+      {
+        id: 'lm_castle', name: '城跡', reading: 'しろあと', category: 'landmark', isOld: false,
+        note: '上が凹んだ城郭（お城の石垣・天守）の記号。',
+        svg: `<path d="M40,50 L40,24 L52,24 L52,34 L68,34 L68,24 L80,24 L80,50" fill="none" stroke="#111" stroke-width="2.6" stroke-linejoin="miter"/>`
+      },
+      {
+        id: 'lm_historic', name: '史跡・名勝・天然記念物', reading: '', category: 'landmark', isOld: false,
+        note: '正三角形に並んだ3つの点（∴）。茶畑は逆三角形（∵）。',
+        svg: `<circle cx="60" cy="25" r="3.5" fill="#111"/>
+              <circle cx="50" cy="43" r="3.5" fill="#111"/>
+              <circle cx="70" cy="43" r="3.5" fill="#111"/>`
+      },
+      {
+        id: 'lm_crater', name: '噴火口・噴気口', reading: '', category: 'landmark', isOld: false,
+        note: '火口の楕円から煙の波線が立ち上る記号。',
+        svg: `<ellipse cx="60" cy="48" rx="14" ry="6" fill="none" stroke="#111" stroke-width="2.2"/>
+              <path d="M56,42 Q50,32 58,24 Q64,18 60,12" fill="none" stroke="#111" stroke-width="2"/>
+              <path d="M64,42 Q70,34 64,26" fill="none" stroke="#111" stroke-width="2"/>`
+      },
+      {
+        id: 'lm_onsen', name: '温泉', reading: '', category: 'landmark', isOld: false,
+        note: '湯気3本の下に皿（♨）。',
+        svg: `<ellipse cx="60" cy="48" rx="16" ry="7" fill="none" stroke="#111" stroke-width="2.2"/>
+              <path d="M50,38 Q46,30 50,22" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M60,36 Q56,26 60,18" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M70,38 Q66,30 70,22" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"/>`
+      },
+      {
+        id: 'lm_mine', name: '採鉱地', reading: 'さいこうち', category: 'landmark', isOld: false,
+        note: 'つるはしを2本交差させた×型。',
+        svg: `<line x1="46" y1="52" x2="74" y2="20" stroke="#111" stroke-width="2.4"/>
+              <line x1="74" y1="52" x2="46" y2="20" stroke="#111" stroke-width="2.4"/>
+              <path d="M42,24 Q48,16 54,22" fill="none" stroke="#111" stroke-width="2.6"/>
+              <path d="M78,24 Q72,16 66,22" fill="none" stroke="#111" stroke-width="2.6"/>`
+      },
+      {
+        id: 'lm_fishing_port', name: '漁港', reading: '', category: 'landmark', isOld: false,
+        note: '上に小丸、縦棒、下に湾曲した弧（横棒なしのシンプルな錨）。港湾は横棒あり。',
+        svg: `<circle cx="60" cy="20" r="4" fill="none" stroke="#111" stroke-width="2.2"/>
+              <line x1="60" y1="24" x2="60" y2="52" stroke="#111" stroke-width="2.4"/>
+              <path d="M44,42 Q60,58 76,42" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>`
+      },
+      {
+        id: 'lm_port', name: '港湾', reading: 'こうわん', category: 'landmark', isOld: false,
+        note: '上に小丸、横棒あり、縦棒、下に湾曲と矢じり。漁港は横棒なし。',
+        svg: `<circle cx="60" cy="18" r="4" fill="none" stroke="#111" stroke-width="2.2"/>
+              <line x1="50" y1="28" x2="70" y2="28" stroke="#111" stroke-width="2.4"/>
+              <line x1="60" y1="22" x2="60" y2="52" stroke="#111" stroke-width="2.4"/>
+              <path d="M44,42 Q60,58 76,42" fill="none" stroke="#111" stroke-width="2.4"/>
+              <path d="M44,42 L48,40 M44,42 L46,47 M76,42 L72,40 M76,42 L74,47" stroke="#111" stroke-width="2"/>`
+      },
+      {
+        id: 'lm_old_quarry', name: '採石地', reading: 'さいせきち', category: 'landmark', isOld: true,
+        note: '旧図式。斜線のあるひし形・石が重なった記号。',
+        svg: `<polygon points="60,22 76,34 60,46 44,34" fill="none" stroke="#111" stroke-width="2"/>
+              <line x1="52" y1="28" x2="68" y2="40" stroke="#111" stroke-width="1.6"/>
+              <line x1="48" y1="36" x2="62" y2="25" stroke="#111" stroke-width="1.6"/>`
+      },
+      {
+        id: 'lm_old_major_port', name: '重要港', reading: '', category: 'landmark', isOld: true,
+        note: '旧図式。錨の上の輪の下に横棒あり＋錨爪を強調した表現。',
+        svg: `<circle cx="60" cy="17" r="4.5" fill="none" stroke="#111" stroke-width="2.4"/>
+              <line x1="47" y1="27" x2="73" y2="27" stroke="#111" stroke-width="2.6"/>
+              <line x1="60" y1="22" x2="60" y2="53" stroke="#111" stroke-width="2.8"/>
+              <path d="M41,40 Q60,60 79,40" fill="none" stroke="#111" stroke-width="2.8"/>
+              <polygon points="41,40 46,38 44,45" fill="#111"/>
+              <polygon points="79,40 74,38 76,45" fill="#111"/>`
+      },
+      {
+        id: 'lm_old_local_port', name: '地方港', reading: '', category: 'landmark', isOld: true,
+        note: '旧図式。錨の上の輪の下に横棒なし＋錨爪がつく。',
+        svg: `<circle cx="60" cy="18" r="4" fill="none" stroke="#111" stroke-width="2.2"/>
+              <line x1="60" y1="22" x2="60" y2="52" stroke="#111" stroke-width="2.4"/>
+              <path d="M43,41 Q60,58 77,41" fill="none" stroke="#111" stroke-width="2.4"/>
+              <polygon points="43,41 48,39 46,45" fill="#111"/>
+              <polygon points="77,41 72,39 74,45" fill="#111"/>`
+      },
+      {
+        id: 'lm_wetland', name: '湿地', reading: 'しっち', category: 'landmark', isOld: false,
+        note: '青い短い横線と点線が交互に並んだ四角領域。',
+        svg: `<path d="M24,24 h22 M54,24 h16 M78,24 h18" stroke="#0284c7" stroke-width="2"/>
+              <path d="M30,32 h18 M56,32 h22 M84,32 h12" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,3"/>
+              <path d="M22,40 h26 M56,40 h18 M80,40 h16" stroke="#0284c7" stroke-width="2"/>
+              <path d="M28,48 h20 M54,48 h24 M84,48 h10" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,3"/>`
+      },
+      {
+        id: 'lm_gravel', name: '砂れき地', reading: 'されきち', category: 'landmark', isOld: false,
+        note: '大小の不規則な小石・点の集合。河原や海岸の砂利を表す。',
+        svg: `<circle cx="32" cy="28" r="2.2" fill="#111"/><circle cx="44" cy="24" r="1.4" fill="#111"/>
+              <circle cx="56" cy="30" r="2.6" fill="#111"/><circle cx="68" cy="24" r="1.6" fill="#111"/>
+              <circle cx="82" cy="29" r="2.2" fill="#111"/><circle cx="38" cy="40" r="1.6" fill="#111"/>
+              <circle cx="50" cy="44" r="2.4" fill="#111"/><circle cx="64" cy="40" r="1.5" fill="#111"/>
+              <circle cx="76" cy="45" r="2.5" fill="#111"/><circle cx="88" cy="38" r="1.5" fill="#111"/>`
+      },
+      {
+        id: 'lm_bank_height', name: '岸高', reading: 'きしだか', category: 'landmark', isOld: false,
+        note: '水面から岸までの高さ。数字「4.5」の下に下線が引かれる。',
+        svg: `<text x="60" y="40" text-anchor="middle" font-size="22" font-weight="600" fill="#111">4.5</text>
+              <line x1="40" y1="45" x2="80" y2="45" stroke="#111" stroke-width="2.2"/>`
+      },
+      {
+        id: 'lm_rel_height', name: '比高', reading: 'ひこう', category: 'landmark', isOld: false,
+        note: '周囲との高低差。符号付き数字「+6.0」で表す。',
+        svg: `<text x="60" y="44" text-anchor="middle" font-size="22" font-weight="600" fill="#111">+6.0</text>`
+      },
+      {
+        id: 'lm_water_elev', name: '水面標高', reading: '', category: 'landmark', isOld: false,
+        note: '湖沼などの水面の標高。両側にハイフンが付いた「-52-」で表す。',
+        svg: `<text x="60" y="44" text-anchor="middle" font-size="22" font-weight="600" fill="#0369a1">-52-</text>`
+      },
+
+      // -------------------- 10. 境界（6種） --------------------
+      {
+        id: 'bnd_pref', name: '都府県境', reading: 'とふけんざかい', category: 'boundary', isOld: false,
+        note: '太めの長線と点が交互に並ぶ「一点鎖線」。',
+        svg: `<line x1="12" y1="36" x2="36" y2="36" stroke="#111" stroke-width="2.8"/>
+              <circle cx="44" cy="36" r="2" fill="#111"/>
+              <line x1="52" y1="36" x2="76" y2="36" stroke="#111" stroke-width="2.8"/>
+              <circle cx="84" cy="36" r="2" fill="#111"/>
+              <line x1="92" y1="36" x2="108" y2="36" stroke="#111" stroke-width="2.8"/>`
+      },
+      {
+        id: 'bnd_hokkaido', name: '北海道の振興局界', reading: '', category: 'boundary', isOld: false,
+        note: '細長い線と点が交互に並ぶ鎖線（都府県境より細く長い）。',
+        svg: `<line x1="10" y1="36" x2="42" y2="36" stroke="#111" stroke-width="1.6"/>
+              <circle cx="49" cy="36" r="1.4" fill="#111"/>
+              <line x1="56" y1="36" x2="88" y2="36" stroke="#111" stroke-width="1.6"/>
+              <circle cx="95" cy="36" r="1.4" fill="#111"/>
+              <line x1="102" y1="36" x2="112" y2="36" stroke="#111" stroke-width="1.6"/>`
+      },
+      {
+        id: 'bnd_muni', name: '市区町村界', reading: '', category: 'boundary', isOld: false,
+        note: '長線と「点2つ」が交互に並ぶ「二点鎖線」。都府県境は点1つ。',
+        svg: `<line x1="10" y1="36" x2="34" y2="36" stroke="#111" stroke-width="2.2"/>
+              <circle cx="41" cy="36" r="1.7" fill="#111"/><circle cx="48" cy="36" r="1.7" fill="#111"/>
+              <line x1="55" y1="36" x2="79" y2="36" stroke="#111" stroke-width="2.2"/>
+              <circle cx="86" cy="36" r="1.7" fill="#111"/><circle cx="93" cy="36" r="1.7" fill="#111"/>
+              <line x1="100" y1="36" x2="110" y2="36" stroke="#111" stroke-width="2.2"/>`
+      },
+      {
+        id: 'bnd_special', name: '特定地区界', reading: '', category: 'boundary', isOld: false,
+        note: '公園や空港などの区域を示す破線。',
+        svg: `<line x1="12" y1="36" x2="108" y2="36" stroke="#111" stroke-width="2" stroke-dasharray="7,5"/>`
+      },
+      {
+        id: 'bnd_old_ward', name: '町村・政令市の区界', reading: '', category: 'boundary', isOld: true,
+        note: '旧図式。細めの一点鎖線。',
+        svg: `<line x1="12" y1="36" x2="32" y2="36" stroke="#111" stroke-width="1.4"/>
+              <circle cx="39" cy="36" r="1.2" fill="#111"/>
+              <line x1="46" y1="36" x2="66" y2="36" stroke="#111" stroke-width="1.4"/>
+              <circle cx="73" cy="36" r="1.2" fill="#111"/>
+              <line x1="80" y1="36" x2="100" y2="36" stroke="#111" stroke-width="1.4"/>`
+      },
+      {
+        id: 'bnd_old_veg', name: '植生界', reading: 'しょくせいかい', category: 'boundary', isOld: true,
+        note: '旧図式。田畑や森林の境界を示す細かい点線。',
+        svg: `<line x1="12" y1="36" x2="108" y2="36" stroke="#111" stroke-width="1.8" stroke-dasharray="2,4"/>`
+      },
+
+      // -------------------- 11. 基準点・種々の目標物（18種） --------------------
+      {
+        id: 'ctl_triang', name: '三角点', reading: '', category: 'control', isOld: false,
+        note: '三角形の中に点。水準点は四角の中に点。',
+        svg: `<polygon points="60,16 78,50 42,50" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>
+              <circle cx="60" cy="39" r="2.8" fill="#111"/>`
+      },
+      {
+        id: 'ctl_bench', name: '水準点', reading: 'すいじゅんてん', category: 'control', isOld: false,
+        note: '四角の中に点。三角点は三角形の中に点。',
+        svg: `<rect x="44" y="20" width="32" height="32" fill="none" stroke="#111" stroke-width="2.4"/>
+              <circle cx="60" cy="36" r="2.8" fill="#111"/>`
+      },
+      {
+        id: 'ctl_gnss', name: '電子基準点', reading: '', category: 'control', isOld: false,
+        note: '三角点の上に電波の波線がつく。',
+        svg: `<polygon points="60,26 73,50 47,50" fill="none" stroke="#111" stroke-width="2"/>
+              <circle cx="60" cy="42" r="2.2" fill="#111"/>
+              <path d="M60,26 L60,16 L67,19 L72,14" fill="none" stroke="#111" stroke-width="1.8"/>`
+      },
+      {
+        id: 'ctl_elev_field', name: '現地測量による標高点', reading: '', category: 'control', isOld: false,
+        note: '黒点＋小数点第1位までの数値（例：・130.6）。写真測量は整数のみ。',
+        svg: `<circle cx="32" cy="36" r="3" fill="#111"/>
+              <text x="42" y="43" font-size="20" font-weight="600" fill="#111">130.6</text>`
+      },
+      {
+        id: 'ctl_elev_photo', name: '写真測量による標高点', reading: '', category: 'control', isOld: false,
+        note: '黒点＋整数のみの数値（例：・140）。現地測量は小数点第1位まで。',
+        svg: `<circle cx="38" cy="36" r="3" fill="#111"/>
+              <text x="48" y="43" font-size="20" font-weight="600" fill="#111">140</text>`
+      },
+      {
+        id: 'ctl_tower', name: '高塔', reading: 'こうとう', category: 'control', isOld: false,
+        note: '上下が横に少し突き出た縦長の四角形。',
+        svg: `<rect x="52" y="20" width="16" height="32" fill="none" stroke="#111" stroke-width="2.2"/>
+              <line x1="46" y1="20" x2="74" y2="20" stroke="#111" stroke-width="2.4"/>
+              <line x1="46" y1="52" x2="74" y2="52" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'ctl_monument', name: '記念碑', reading: '', category: 'control', isOld: false,
+        note: '下辺が少し広い縦長の石碑型。',
+        svg: `<path d="M52,52 L54,20 Q60,16 66,20 L68,52 Z" fill="none" stroke="#111" stroke-width="2.2"/>
+              <line x1="46" y1="52" x2="74" y2="52" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'ctl_chimney', name: '煙突', reading: 'えんとつ', category: 'control', isOld: false,
+        note: '細長い縦四角の上から煙の波線が立ち上る。',
+        svg: `<rect x="53" y="30" width="10" height="24" fill="none" stroke="#111" stroke-width="2.2"/>
+              <path d="M58,28 Q54,20 62,16 Q68,14 72,18" fill="none" stroke="#111" stroke-width="2"/>`
+      },
+      {
+        id: 'ctl_radio', name: '電波塔', reading: '', category: 'control', isOld: false,
+        note: '丸の右上に斜め線と電波の波線がつく。',
+        svg: `<circle cx="52" cy="44" r="9" fill="none" stroke="#111" stroke-width="2.2"/>
+              <path d="M58,37 L68,24 L74,28 L80,18" fill="none" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/>`
+      },
+      {
+        id: 'ctl_oilwell', name: '油井・ガス井', reading: 'ゆせい・がすせい', category: 'control', isOld: false,
+        note: '漢字の「井」の字型。',
+        svg: `<line x1="44" y1="28" x2="76" y2="28" stroke="#111" stroke-width="2.4"/>
+              <line x1="44" y1="44" x2="76" y2="44" stroke="#111" stroke-width="2.4"/>
+              <line x1="52" y1="20" x2="52" y2="52" stroke="#111" stroke-width="2.4"/>
+              <line x1="68" y1="20" x2="68" y2="52" stroke="#111" stroke-width="2.4"/>`
+      },
+      {
+        id: 'ctl_lighthouse', name: '灯台', reading: '', category: 'control', isOld: false,
+        note: '丸の中に点＋周囲に8本の長い光線。工場は中心の点がない。',
+        svg: `<circle cx="60" cy="36" r="8" fill="none" stroke="#111" stroke-width="2"/>
+              <circle cx="60" cy="36" r="2.2" fill="#111"/>
+              <path d="M60,14 v11 M60,47 v11 M38,36 h11 M71,36 h11 M45,21 l7,7 M68,44 l7,7 M75,21 l-7,7 M52,44 l-7,7" stroke="#111" stroke-width="2"/>`
+      },
+      {
+        id: 'ctl_mine_entrance', name: '坑口', reading: 'こうこう', category: 'control', isOld: false,
+        note: '鉱山の入り口を表す、上向きの太い半円アーチ。',
+        svg: `<path d="M42,46 A18,18 0 0,1 78,46" fill="none" stroke="#111" stroke-width="3.6" stroke-linecap="round"/>`
+      },
+      {
+        id: 'ctl_windmill', name: '風車', reading: '', category: 'control', isOld: false,
+        note: '発電用風車など。丸の周囲に羽根が伸びる形。',
+        svg: `<circle cx="60" cy="34" r="5" fill="none" stroke="#111" stroke-width="2"/>
+              <line x1="60" y1="39" x2="60" y2="56" stroke="#111" stroke-width="2.2"/>
+              <line x1="60" y1="29" x2="60" y2="15" stroke="#111" stroke-width="2.2"/>
+              <line x1="55" y1="36" x2="43" y2="43" stroke="#111" stroke-width="2.2"/>
+              <line x1="65" y1="36" x2="77" y2="43" stroke="#111" stroke-width="2.2"/>`
+      },
+      {
+        id: 'ctl_powerline', name: '送電線', reading: '', category: 'control', isOld: false,
+        note: '実線上に一定間隔で上下に点対（鉄塔を表す）が並ぶ。',
+        svg: `<line x1="12" y1="36" x2="108" y2="36" stroke="#111" stroke-width="1.6"/>
+              <circle cx="38" cy="31" r="2" fill="#111"/><circle cx="38" cy="41" r="2" fill="#111"/>
+              <circle cx="82" cy="31" r="2" fill="#111"/><circle cx="82" cy="41" r="2" fill="#111"/>`
+      },
+      {
+        id: 'ctl_pipeline', name: '輸送管', reading: '', category: 'control', isOld: false,
+        note: '実線の途中に白抜きの細長い長方形が入る。',
+        svg: `<line x1="12" y1="36" x2="108" y2="36" stroke="#111" stroke-width="1.8"/>
+              <rect x="42" y="31" width="36" height="10" fill="#f8f9fa" stroke="#111" stroke-width="1.8"/>`
+      },
+      {
+        id: 'ctl_old_fence', name: 'へい', reading: '', category: 'control', isOld: true,
+        note: '旧図式。実線の下側に短いケバが等間隔に並ぶ。',
+        svg: `<line x1="14" y1="34" x2="106" y2="34" stroke="#111" stroke-width="2"/>
+              <path d="M22,34 v6 M36,34 v6 M50,34 v6 M64,34 v6 M78,34 v6 M92,34 v6" stroke="#111" stroke-width="1.8"/>`
+      },
+      {
+        id: 'ctl_old_levee', name: '土堤', reading: 'どてい', category: 'control', isOld: true,
+        note: '旧図式。「比高+40」などが添えられ、線の両側に短いケバが並ぶ。',
+        svg: `<text x="60" y="24" text-anchor="middle" font-size="11" font-weight="600" fill="#111">比高+40</text>
+              <line x1="14" y1="40" x2="106" y2="40" stroke="#111" stroke-width="2"/>
+              <path d="M22,35 v10 M32,35 v10 M42,35 v10 M52,35 v10 M62,35 v10 M72,35 v10 M82,35 v10 M92,35 v10" stroke="#111" stroke-width="1.4"/>`
+      },
+      {
+        id: 'ctl_old_wall', name: '擁壁', reading: 'ようへき', category: 'control', isOld: true,
+        note: '旧図式。台形・斜面の枠内に平行線の壁表現が入る。',
+        svg: `<polygon points="20,24 100,24 100,48 34,48" fill="#d1d5db" stroke="#111" stroke-width="2"/>
+              <line x1="25" y1="32" x2="100" y2="32" stroke="#111" stroke-width="1.2"/>
+              <line x1="30" y1="40" x2="100" y2="40" stroke="#111" stroke-width="1.2"/>`
+      },
+    ];
+
+    // =========================================================================
+    // 3. 状態管理 & localStorage
+    // =========================================================================
+    const STORAGE_KEY = 'map_symbols_master_v2';
+
+    let progress = {}; // { [id]: { correct, wrong, weak, lastWrong } }
+    let settings = {
+      mode: 'quiz_s2n',     // 'quiz_s2n' | 'quiz_n2s' | 'flashcard'
+      oldFilter: 'include', // 'include' | 'exclude' | 'only'
+      targetFilter: 'all',  // 'all' | 'weak_unanswered' | 'last_wrong'
+      countLimit: 'all',    // '10' | '20' | 'all'
+      autoSpeed: 250,       // 150 | 250 | 400 | 0 (手動)
+      quizLayout: 'grid',   // 'grid' (2x2) | 'list' (縦4段)
+      loopWrong: true,      // ミス再出題ループ（鬼周回）
+      showOldHint: false,
+    };
+
+    let selectedCategories = new Set(CATEGORIES.map(c => c.id));
+    let currentView = 'home'; // 'home' | 'quiz' | 'flashcard' | 'result' | 'encyclopedia'
+    let autoNextTimer = null;
+
+    // セッション状態
+    let session = {
+      mode: 'quiz_s2n',
+      queue: [],
+      index: 0,
+      streak: 0,
+      answered: false,
+      selectedChoiceId: null,
+      choices: [],
+      results: [], // { symbol, correct, chosenSymbol }
+      history: [], // Undo用スナップショット
+      fcFlipped: false,
+    };
+
+    // 図鑑状態
+    let encFilter = {
+      category: 'all',
+      search: '',
+      oldFilter: 'include',
+      onlyWeak: false,
+      hideNames: false,
+      revealedIds: new Set(),
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('map_symbols_master_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.progress) progress = parsed.progress;
+          if (parsed.settings) settings = { ...settings, ...parsed.settings };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ progress, settings }));
+      } catch (e) {}
+    }
+
+    function getRecord(id) {
+      if (!progress[id]) progress[id] = { correct: 0, wrong: 0, weak: false, lastWrong: false };
+      return progress[id];
+    }
+
+    function renderSvg(symbol, extraClass = '') {
+      return `<div class="symbol-canvas rounded-xl overflow-hidden flex items-center justify-center ${extraClass}">
+        <svg viewBox="0 0 120 72" xmlns="http://www.w3.org/2000/svg">${symbol.svg}</svg>
+      </div>`;
+    }
+
+    function getCategoryName(catId) {
+      const c = CATEGORIES.find(x => x.id === catId);
+      return c ? c.name : '';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('opacity-0'), 1800);
+    }
+
+    function clearAutoTimer() {
+      if (autoNextTimer) {
+        clearTimeout(autoNextTimer);
+        autoNextTimer = null;
+      }
+    }
+
+    function navigate(view) {
+      clearAutoTimer();
+      currentView = view;
+      render();
+      if (view === 'home' || view === 'encyclopedia' || view === 'result') {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    }
+
+    function render() {
+      const root = document.getElementById('app-root');
+      if (currentView === 'home') renderHome(root);
+      else if (currentView === 'quiz') renderQuiz(root);
+      else if (currentView === 'flashcard') renderFlashcard(root);
+      else if (currentView === 'result') renderResult(root);
+      else if (currentView === 'encyclopedia') renderEncyclopedia(root);
+    }
+
+    // =========================================================================
+    // 4. ホーム画面（下部スティッキー操作ドックで片手完結）
+    // =========================================================================
+    function getFilteredPool(catIds) {
+      return SYMBOLS.filter(s => {
+        if (!catIds.includes(s.category)) return false;
+        if (settings.oldFilter === 'exclude' && s.isOld) return false;
+        if (settings.oldFilter === 'only' && !s.isOld) return false;
+        const rec = getRecord(s.id);
+        if (settings.targetFilter === 'weak_unanswered') {
+          if (!rec.weak && (rec.correct + rec.wrong) > 0) return false;
+        } else if (settings.targetFilter === 'last_wrong') {
+          if (!rec.lastWrong) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderHome(root) {
+      const pool = getFilteredPool([...selectedCategories]);
+      const mastered = SYMBOLS.filter(s => getRecord(s.id).correct > 0 && !getRecord(s.id).lastWrong).length;
+      const weakCount = SYMBOLS.filter(s => getRecord(s.id).weak).length;
+
+      root.innerHTML = `
+        <div class="min-h-[100dvh] flex flex-col max-w-xl mx-auto">
+          <!-- コンパクトヘッダー -->
+          <header class="sticky top-0 z-20 bg-bg/95 backdrop-blur border-b border-borderSubtle px-4 h-12 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded bg-[#f8f9fa] border border-zinc-400 flex items-center justify-center">
+                <svg viewBox="0 0 32 32" class="w-4 h-4">
+                  <polygon points="16,5 27,25 5,25" fill="none" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/>
+                  <circle cx="16" cy="19" r="2.4" fill="#111"/>
+                </svg>
+              </div>
+              <span class="text-sm font-bold tracking-tight">地図記号マスター</span>
+              <span class="text-[11px] text-zinc-500">${mastered}/${SYMBOLS.length}習得</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-amber-400">★${weakCount}</span>
+              <button onclick="openSettingsModal()" class="p-1.5 rounded-lg bg-card border border-borderSubtle text-zinc-300 hover:text-white fast-tr" title="設定">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <!-- 分類リスト（スクロール領域） -->
+          <div class="flex-1 px-3 pt-3 pb-52 space-y-2">
+            <div class="flex items-center justify-between px-1 pb-1">
+              <span class="text-xs font-semibold text-zinc-400">分類を選択（タップで切替 / ▶で即開始）</span>
+              <div class="flex items-center gap-2 text-xs">
+                <button onclick="selectAllCategories(true)" class="text-zinc-400 hover:text-white">全選択</button>
+                <span class="text-zinc-700">|</span>
+                <button onclick="selectAllCategories(false)" class="text-zinc-400 hover:text-white">解除</button>
+              </div>
+            </div>
+
+            ${CATEGORIES.map(cat => {
+              const items = SYMBOLS.filter(s => s.category === cat.id);
+              const checked = selectedCategories.has(cat.id);
+              let catMastered = 0;
+              items.forEach(s => {
+                const r = getRecord(s.id);
+                if (r.correct > 0 && !r.lastWrong) catMastered++;
+              });
+              const pct = Math.round((catMastered / items.length) * 100);
+              const catPool = getFilteredPool([cat.id]).length;
+
+              return `
+                <div class="flex items-center gap-2 bg-card border ${checked ? 'border-zinc-500' : 'border-borderSubtle'} rounded-xl p-2.5 fast-tr">
+                  <button onclick="toggleCategory('${cat.id}')" class="flex-1 flex items-center gap-3 text-left min-w-0 py-0.5">
+                    <div class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${checked ? 'bg-white border-white text-black' : 'border-zinc-600'}">
+                      ${checked ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-semibold text-white truncate">${cat.name}</span>
+                        <span class="text-[11px] text-zinc-400 shrink-0">${catMastered}/${items.length}</span>
+                      </div>
+                      <div class="h-1 bg-bg rounded-full overflow-hidden mt-1.5">
+                        <div class="h-full bg-zinc-200 rounded-full" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                  </button>
+                  <button onclick="startSingleCategory('${cat.id}')" ${catPool === 0 ? 'disabled' : ''} class="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 fast-tr ${catPool > 0 ? 'bg-bg hover:bg-white hover:text-black border-borderSubtle text-zinc-200' : 'bg-bg border-borderSubtle text-zinc-700 cursor-not-allowed'}" title="この分類だけ即テスト">
+                    <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 最下部スティッキー親指操作ドック -->
+          <div class="fixed bottom-0 left-0 right-0 z-30 bg-[#0d0d10]/95 backdrop-blur border-t border-borderSubtle">
+            <div class="max-w-xl mx-auto px-3 pt-2.5 safe-pb space-y-2">
+              <!-- モード切替（4択 / 逆4択 / カード / 図鑑） -->
+              <div class="grid grid-cols-4 gap-1 bg-card p-1 rounded-xl border border-borderSubtle">
+                ${[
+                  ['quiz_s2n', '4択'],
+                  ['quiz_n2s', '逆4択'],
+                  ['flashcard', '爆速カード'],
+                  ['encyclopedia', '図鑑']
+                ].map(([val, label]) => `
+                  <button onclick="${val === 'encyclopedia' ? "navigate('encyclopedia')" : `setSetting('mode','${val}')`}" class="py-1.5 rounded-lg text-xs font-semibold fast-tr ${settings.mode === val && val !== 'encyclopedia' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'}">${label}</button>
+                `).join('')}
+              </div>
+
+              <!-- フィルタ行（対象 + 旧図式） -->
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <div class="flex items-center gap-1 bg-card p-0.5 rounded-lg border border-borderSubtle">
+                  ${[['all','全件'],['weak_unanswered','未・苦'],['last_wrong','ミス']].map(([v,l]) => `
+                    <button onclick="setSetting('targetFilter','${v}')" class="px-2 py-1 rounded-md font-medium fast-tr ${settings.targetFilter === v ? 'bg-zinc-700 text-white' : 'text-zinc-400'}">${l}</button>
+                  `).join('')}
+                </div>
+                <div class="flex items-center gap-1 bg-card p-0.5 rounded-lg border border-borderSubtle">
+                  <span class="text-zinc-500 pl-1.5 pr-0.5">旧:</span>
+                  ${[['include','含'],['exclude','除'],['only','のみ']].map(([v,l]) => `
+                    <button onclick="setSetting('oldFilter','${v}')" class="px-2 py-1 rounded-md font-medium fast-tr ${settings.oldFilter === v ? 'bg-zinc-700 text-white' : 'text-zinc-400'}">${l}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- 巨大スタートボタン -->
+              <button onclick="startSelectedSession()" ${pool.length === 0 ? 'disabled' : ''} class="w-full h-12 rounded-xl font-bold text-sm fast-tr flex items-center justify-center gap-2 ${pool.length > 0 ? 'bg-white text-black active:bg-zinc-200' : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'}">
+                <span>スタート</span>
+                <span class="text-xs px-2 py-0.5 rounded-md bg-black/15">${pool.length}問</span>
+                ${settings.loopWrong ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-black/10">鬼周回</span>` : ''}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setSetting(key, val) {
+      settings[key] = val;
+      saveState();
+      render();
+    }
+
+    function toggleCategory(catId) {
+      if (selectedCategories.has(catId)) selectedCategories.delete(catId);
+      else selectedCategories.add(catId);
+      render();
+    }
+
+    function selectAllCategories(all) {
+      if (all) selectedCategories = new Set(CATEGORIES.map(c => c.id));
+      else selectedCategories.clear();
+      render();
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startSingleCategory(catId) {
+      const pool = getFilteredPool([catId]);
+      if (pool.length === 0) {
+        showToast('条件に一致する記号がありません');
+        return;
+      }
+      launchSession(pool);
+    }
+
+    function startSelectedSession() {
+      const pool = getFilteredPool([...selectedCategories]);
+      if (pool.length === 0) {
+        showToast('条件に一致する記号がありません');
+        return;
+      }
+      launchSession(pool);
+    }
+
+    function launchSession(pool, forceMode = null) {
+      clearAutoTimer();
+      const shuffled = shuffle(pool);
+      const limit = settings.countLimit === 'all' ? shuffled.length : Math.min(shuffled.length, Number(settings.countLimit));
+      const queue = shuffled.slice(0, limit);
+
+      session = {
+        mode: forceMode || settings.mode,
+        queue,
+        index: 0,
+        streak: 0,
+        answered: false,
+        selectedChoiceId: null,
+        choices: [],
+        results: [],
+        history: [],
+        fcFlipped: false,
+      };
+
+      if (session.mode === 'flashcard') {
+        navigate('flashcard');
+      } else {
+        prepareQuizChoices();
+        navigate('quiz');
+      }
+    }
+
+    // =========================================================================
+    // 5. 4択テスト画面（100dvh固定・スクロールゼロ・親指ゾーン完全最適化）
+    // =========================================================================
+    function prepareQuizChoices() {
+      const current = session.queue[session.index];
+      const sameCat = shuffle(SYMBOLS.filter(s => s.category === current.category && s.id !== current.id));
+      const otherCat = shuffle(SYMBOLS.filter(s => s.category !== current.category && s.id !== current.id));
+      const distractors = [...sameCat, ...otherCat].slice(0, 3);
+      session.choices = shuffle([current, ...distractors]);
+      session.answered = false;
+      session.selectedChoiceId = null;
+    }
+
+    function renderQuiz(root) {
+      const q = session.queue[session.index];
+      const rec = getRecord(q.id);
+      const isS2N = session.mode === 'quiz_s2n';
+      const pct = Math.round(((session.index + (session.answered ? 1 : 0)) / session.queue.length) * 100);
+      const chosenObj = session.selectedChoiceId ? session.choices.find(c => c.id === session.selectedChoiceId) : null;
+      const isCorrect = chosenObj && chosenObj.id === q.id;
+      const isGrid = settings.quizLayout === 'grid' || !isS2N;
+
+      root.innerHTML = `
+        <div class="h-[100dvh] overflow-hidden flex flex-col max-w-xl mx-auto bg-bg select-none">
+          <!-- 極薄進捗バー -->
+          <div class="h-1 bg-card shrink-0">
+            <div class="h-full bg-white transition-all duration-150" style="width:${pct}%"></div>
+          </div>
+
+          <!-- 上部最小ヘッダー -->
+          <div class="px-3 py-2 flex items-center justify-between text-xs shrink-0 safe-pt">
+            <button onclick="navigate('home')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white bg-card border border-borderSubtle fast-tr">✕ 終了</button>
+            <div class="flex items-center gap-2.5 font-medium">
+              <span class="text-zinc-300">${session.index + 1} / ${session.queue.length}</span>
+              ${session.streak >= 2 ? `<span class="text-correct font-bold">🔥${session.streak}</span>` : ''}
+            </div>
+            <button onclick="openSettingsModal()" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white bg-card border border-borderSubtle fast-tr">設定</button>
+          </div>
+
+          <!-- 上部：問題表示エリア（表示専用） -->
+          <div class="flex-1 min-h-0 px-3 pb-2 flex flex-col items-center justify-center">
+            <div class="w-full h-full bg-card border border-borderSubtle rounded-2xl p-4 flex flex-col items-center justify-center relative">
+              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-bg border border-borderSubtle text-zinc-400">${getCategoryName(q.category)}</span>
+                ${q.isOld && (settings.showOldHint || session.answered) ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">旧図式</span>` : ''}
+              </div>
+
+              ${isS2N ? `
+                ${renderSvg(q, 'w-52 sm:w-64 max-w-full aspect-[5/3]')}
+                ${session.answered && isCorrect ? `
+                  <div class="mt-3 text-base font-bold text-correct">✓ ${q.name}</div>
+                ` : ''}
+              ` : `
+                <div class="text-center space-y-1 px-2">
+                  <div class="text-2xl sm:text-3xl font-bold text-white leading-tight">${q.name}</div>
+                  ${q.reading ? `<div class="text-xs text-zinc-400">${q.reading}</div>` : ''}
+                  ${session.answered && isCorrect ? `<div class="text-sm font-bold text-correct pt-1">✓ 正解！</div>` : ''}
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- 親指が届くサブアクションバー -->
+          <div class="px-3 pb-2 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-1.5">
+              <button onclick="undoAction()" ${session.history.length === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-medium border fast-tr ${session.history.length > 0 ? 'bg-card border-borderSubtle text-zinc-300 hover:text-white' : 'bg-bg border-zinc-900 text-zinc-700'}">↩ 戻る</button>
+              <button onclick="toggleWeak('${q.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border fast-tr ${rec.weak ? 'bg-amber-500/15 border-amber-500/50 text-amber-300' : 'bg-card border-borderSubtle text-zinc-400'}">${rec.weak ? '★ 苦手' : '☆ 苦手'}</button>
+            </div>
+            <button onclick="toggleSetting('loopWrong', !settings.loopWrong)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border fast-tr ${settings.loopWrong ? 'bg-zinc-800 border-zinc-500 text-white' : 'bg-card border-borderSubtle text-zinc-500'}">
+              鬼周回: ${settings.loopWrong ? 'ON' : 'OFF'}
+            </button>
+          </div>
+
+          <!-- 下部45〜50%：親指操作ゾーン -->
+          <div class="shrink-0 px-3 safe-pb">
+            ${session.answered && !isCorrect ? `
+              <!-- 誤答時：横並び比較＋巨大タップ送り -->
+              <div onclick="nextQuiz()" class="bg-card border border-wrong/60 rounded-2xl p-3.5 space-y-3 cursor-pointer fast-tr">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="bg-bg rounded-xl p-2 border border-correct/40 space-y-1.5">
+                    <div class="text-[10px] font-bold text-correct">✓ 正解</div>
+                    ${renderSvg(q, 'w-full aspect-[5/3]')}
+                    <div class="text-xs font-bold text-white leading-tight">${q.name}</div>
+                  </div>
+                  <div class="bg-bg rounded-xl p-2 border border-wrong/40 space-y-1.5">
+                    <div class="text-[10px] font-bold text-wrong">✕ あなたの選択</div>
+                    ${chosenObj ? renderSvg(chosenObj, 'w-full aspect-[5/3]') : ''}
+                    <div class="text-xs font-bold text-zinc-300 leading-tight">${chosenObj ? chosenObj.name : ''}</div>
+                  </div>
+                </div>
+                <p class="text-[11px] text-zinc-300 leading-snug">${q.note}</p>
+                <div class="w-full py-3.5 rounded-xl bg-white text-black font-bold text-sm text-center">
+                  タップして次へ <span class="kbd-badge !bg-black/10 !border-black/20 !text-zinc-700 hidden sm:inline-block ml-1">Enter</span>
+                </div>
+              </div>
+            ` : `
+              <!-- 4択ボタン群 -->
+              <div class="${isGrid ? 'grid grid-cols-2 gap-2' : 'flex flex-col gap-2'}">
+                ${session.choices.map((c, idx) => {
+                  let cls = 'bg-card border-borderSubtle text-white hover:bg-cardHover';
+                  if (session.answered) {
+                    if (c.id === q.id) cls = 'bg-correct/20 border-correct text-white ring-1 ring-correct';
+                    else if (c.id === session.selectedChoiceId) cls = 'bg-wrong/20 border-wrong text-red-200';
+                    else cls = 'bg-card/40 border-borderSubtle text-zinc-600 opacity-50';
+                  }
+
+                  if (isS2N) {
+                    return `
+                      <button onclick="answerQuiz('${c.id}')" ${session.answered ? 'disabled' : ''} class="${isGrid ? 'min-h-[76px]' : 'min-h-[58px]'} px-3 py-2 rounded-2xl border font-semibold text-sm leading-snug text-center flex items-center justify-center relative fast-tr ${cls}">
+                        <span>${c.name}</span>
+                        <span class="kbd-badge hidden sm:inline-block absolute top-2 right-2">${idx + 1}</span>
+                      </button>
+                    `;
+                  } else {
+                    return `
+                      <button onclick="answerQuiz('${c.id}')" ${session.answered ? 'disabled' : ''} class="p-2 rounded-2xl border flex flex-col items-center justify-center relative fast-tr ${cls}">
+                        ${renderSvg(c, 'w-full aspect-[5/3] max-h-[84px]')}
+                        <span class="kbd-badge hidden sm:inline-block absolute top-2 right-2">${idx + 1}</span>
+                      </button>
+                    `;
+                  }
+                }).join('')}
+              </div>
+
+              ${session.answered && isCorrect && settings.autoSpeed === 0 ? `
+                <button onclick="nextQuiz()" class="w-full mt-2 py-3.5 rounded-xl bg-white text-black font-bold text-sm fast-tr">
+                  次へ
+                </button>
+              ` : ''}
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function answerQuiz(choiceId) {
+      if (session.answered) return;
+      const q = session.queue[session.index];
+      const rec = getRecord(q.id);
+      const isCorrect = choiceId === q.id;
+      const chosenObj = session.choices.find(c => c.id === choiceId);
+
+      // Undo用スナップショット保存
+      session.history.push({
+        index: session.index,
+        streak: session.streak,
+        queueLen: session.queue.length,
+        resultsLen: session.results.length,
+        recId: q.id,
+        prevRec: { ...rec },
+      });
+
+      session.answered = true;
+      session.selectedChoiceId = choiceId;
+
+      if (isCorrect) {
+        rec.correct++;
+        rec.lastWrong = false;
+        session.streak++;
+      } else {
+        rec.wrong++;
+        rec.lastWrong = true;
+        session.streak = 0;
+        if (settings.loopWrong) {
+          session.queue.push(q);
+        }
+      }
+      saveState();
+      session.results.push({ symbol: q, correct: isCorrect, chosenSymbol: chosenObj });
+      render();
+
+      // 正解時の爆速オート送り
+      if (isCorrect && settings.autoSpeed > 0) {
+        clearAutoTimer();
+        autoNextTimer = setTimeout(() => {
+          nextQuiz();
+        }, settings.autoSpeed);
+      }
+    }
+
+    function nextQuiz() {
+      clearAutoTimer();
+      if (session.index + 1 < session.queue.length) {
+        session.index++;
+        prepareQuizChoices();
+        render();
+      } else {
+        navigate('result');
+      }
+    }
+
+    function undoAction() {
+      clearAutoTimer();
+      if (session.history.length === 0) return;
+      const last = session.history.pop();
+      progress[last.recId] = last.prevRec;
+      saveState();
+
+      session.index = last.index;
+      session.streak = last.streak;
+      session.queue.length = last.queueLen;
+      session.results.length = last.resultsLen;
+      session.fcFlipped = false;
+
+      if (currentView === 'quiz') {
+        prepareQuizChoices();
+      }
+      showToast('1つ戻しました');
+      render();
+    }
+
+    // =========================================================================
+    // 6. 爆速フラッシュカード（片手タップ＆左右スワイプ対応）
+    // =========================================================================
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+
+    function renderFlashcard(root) {
+      const q = session.queue[session.index];
+      const rec = getRecord(q.id);
+      const pct = Math.round((session.index / session.queue.length) * 100);
+
+      root.innerHTML = `
+        <div class="h-[100dvh] overflow-hidden flex flex-col max-w-xl mx-auto bg-bg select-none"
+             ontouchstart="onCardTouchStart(event)" ontouchend="onCardTouchEnd(event)">
+          <!-- 極薄進捗バー -->
+          <div class="h-1 bg-card shrink-0">
+            <div class="h-full bg-white transition-all duration-150" style="width:${pct}%"></div>
+          </div>
+
+          <!-- 上部最小ヘッダー -->
+          <div class="px-3 py-2 flex items-center justify-between text-xs shrink-0 safe-pt">
+            <button onclick="navigate('home')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white bg-card border border-borderSubtle fast-tr">✕ 終了</button>
+            <div class="flex items-center gap-2 font-medium">
+              <span class="text-zinc-300">${session.index + 1} / ${session.queue.length}</span>
+              ${session.streak >= 2 ? `<span class="text-correct font-bold">🔥${session.streak}</span>` : ''}
+            </div>
+            <button onclick="openSettingsModal()" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white bg-card border border-borderSubtle fast-tr">設定</button>
+          </div>
+
+          <!-- カード表示エリア -->
+          <div onclick="flipFlashcard()" class="flex-1 min-h-0 px-3 pb-2 flex flex-col cursor-pointer">
+            <div class="w-full h-full bg-card border border-borderSubtle rounded-2xl p-5 flex flex-col items-center justify-center text-center relative gap-4">
+              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[11px] bg-bg border border-borderSubtle text-zinc-400">${getCategoryName(q.category)}</span>
+                ${q.isOld && (settings.showOldHint || session.fcFlipped) ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300">旧図式</span>` : ''}
+              </div>
+
+              ${renderSvg(q, 'w-56 sm:w-64 max-w-full aspect-[5/3]')}
+
+              ${session.fcFlipped ? `
+                <div class="space-y-1.5 pt-3 border-t border-borderSubtle w-full">
+                  <div class="text-2xl font-bold text-white">${q.name}</div>
+                  ${q.reading ? `<div class="text-xs text-zinc-400">${q.reading}</div>` : ''}
+                  <p class="text-xs text-zinc-300 leading-relaxed pt-1">${q.note}</p>
+                </div>
+              ` : `
+                <div class="text-xs text-zinc-500">タップで答え表示（左右スワイプで判定）</div>
+              `}
+            </div>
+          </div>
+
+          <!-- 親指サブアクションバー -->
+          <div class="px-3 pb-2 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-1.5">
+              <button onclick="undoAction()" ${session.history.length === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-medium border fast-tr ${session.history.length > 0 ? 'bg-card border-borderSubtle text-zinc-300' : 'bg-bg border-zinc-900 text-zinc-700'}">↩ 戻る</button>
+              <button onclick="toggleWeak('${q.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border fast-tr ${rec.weak ? 'bg-amber-500/15 border-amber-500/50 text-amber-300' : 'bg-card border-borderSubtle text-zinc-400'}">${rec.weak ? '★ 苦手' : '☆ 苦手'}</button>
+            </div>
+            <button onclick="toggleSetting('loopWrong', !settings.loopWrong)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border fast-tr ${settings.loopWrong ? 'bg-zinc-800 border-zinc-500 text-white' : 'bg-card border-borderSubtle text-zinc-500'}">
+              鬼周回: ${settings.loopWrong ? 'ON' : 'OFF'}
+            </button>
+          </div>
+
+          <!-- 下部特大親指ボタンエリア -->
+          <div class="shrink-0 px-3 safe-pb">
+            ${session.fcFlipped ? `
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="gradeFlashcard(false)" class="h-20 rounded-2xl bg-wrong/15 active:bg-wrong/30 border border-wrong/50 text-red-300 font-bold text-base fast-tr flex flex-col items-center justify-center">
+                  <span>× まだ</span>
+                  <span class="text-[10px] font-normal text-red-400/80 mt-0.5">← スワイプ</span>
+                </button>
+                <button onclick="gradeFlashcard(true)" class="h-20 rounded-2xl bg-correct/15 active:bg-correct/30 border border-correct/50 text-green-300 font-bold text-base fast-tr flex flex-col items-center justify-center">
+                  <span>○ 覚えた</span>
+                  <span class="text-[10px] font-normal text-green-400/80 mt-0.5">スワイプ →</span>
+                </button>
+              </div>
+            ` : `
+              <button onclick="flipFlashcard()" class="w-full h-20 rounded-2xl bg-white active:bg-zinc-200 text-black font-bold text-base fast-tr">
+                答えを見る
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function flipFlashcard() {
+      session.fcFlipped = !session.fcFlipped;
+      render();
+    }
+
+    function onCardTouchStart(e) {
+      swipeStartX = e.changedTouches[0].clientX;
+      swipeStartY = e.changedTouches[0].clientY;
+    }
+
+    function onCardTouchEnd(e) {
+      const dx = e.changedTouches[0].clientX - swipeStartX;
+      const dy = e.changedTouches[0].clientY - swipeStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx > 0) gradeFlashcard(true);
+        else gradeFlashcard(false);
+      }
+    }
+
+    function gradeFlashcard(ok) {
+      const q = session.queue[session.index];
+      const rec = getRecord(q.id);
+
+      session.history.push({
+        index: session.index,
+        streak: session.streak,
+        queueLen: session.queue.length,
+        resultsLen: session.results.length,
+        recId: q.id,
+        prevRec: { ...rec },
+      });
+
+      if (ok) {
+        rec.correct++;
+        rec.lastWrong = false;
+        session.streak++;
+      } else {
+        rec.wrong++;
+        rec.lastWrong = true;
+        session.streak = 0;
+        if (settings.loopWrong) {
+          session.queue.push(q);
+        }
+      }
+      saveState();
+      session.results.push({ symbol: q, correct: ok, chosenSymbol: null });
+
+      if (session.index + 1 < session.queue.length) {
+        session.index++;
+        session.fcFlipped = false;
+        render();
+      } else {
+        navigate('result');
+      }
+    }
+
+    // =========================================================================
+    // 7. リザルト画面
+    // =========================================================================
+    function renderResult(root) {
+      const total = session.results.length;
+      const correctCount = session.results.filter(r => r.correct).length;
+      const rate = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      const wrongMap = new Map();
+      session.results.filter(r => !r.correct).forEach(r => wrongMap.set(r.symbol.id, r));
+      const wrongs = [...wrongMap.values()];
+
+      root.innerHTML = `
+        <div class="min-h-[100dvh] max-w-xl mx-auto px-3 py-5 safe-pb space-y-5">
+          <div class="bg-card border border-borderSubtle rounded-2xl p-6 text-center space-y-3">
+            <div class="text-xs font-semibold text-zinc-400">セッション完了</div>
+            <div class="text-5xl font-bold text-white">${rate}<span class="text-lg text-zinc-400 ml-1">%</span></div>
+            <div class="text-sm text-zinc-300">${total}回中 <span class="text-correct font-bold">${correctCount}回</span> 正解</div>
+
+            <div class="grid grid-cols-1 gap-2 pt-3">
+              ${wrongs.length > 0 ? `
+                <button onclick="retryWrongs()" class="w-full py-3.5 rounded-xl bg-white text-black font-bold text-sm fast-tr">
+                  間違えた${wrongs.length}種だけ即リトライ
+                </button>
+              ` : ''}
+              <button onclick="navigate('home')" class="w-full py-3.5 rounded-xl bg-bg border border-borderSubtle text-zinc-200 font-semibold text-sm fast-tr">
+                ホームに戻る
+              </button>
+            </div>
+          </div>
+
+          ${wrongs.length > 0 ? `
+            <div class="space-y-2.5">
+              <div class="text-xs font-semibold text-zinc-400 px-1">間違えた記号（${wrongs.length}種）</div>
+              ${wrongs.map(w => `
+                <div class="bg-card border border-borderSubtle rounded-xl p-3 flex items-center gap-3">
+                  ${renderSvg(w.symbol, 'w-24 aspect-[5/3] shrink-0')}
+                  <div class="min-w-0 flex-1">
+                    <div class="text-sm font-bold text-white flex items-center gap-1.5">
+                      <span class="truncate">${w.symbol.name}</span>
+                      ${w.symbol.isOld ? `<span class="text-[10px] px-1 rounded bg-amber-500/15 text-amber-300 shrink-0">旧</span>` : ''}
+                    </div>
+                    <p class="text-[11px] text-zinc-400 mt-0.5 leading-snug">${w.symbol.note}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function retryWrongs() {
+      const unique = [];
+      const seen = new Set();
+      session.results.filter(r => !r.correct).forEach(r => {
+        if (!seen.has(r.symbol.id)) {
+          seen.add(r.symbol.id);
+          unique.push(r.symbol);
+        }
+      });
+      launchSession(unique, session.mode);
+    }
+
+    // =========================================================================
+    // 8. 図鑑モード（赤シート隠し暗記対応）
+    // =========================================================================
+    function renderEncyclopedia(root) {
+      const list = SYMBOLS.filter(s => {
+        if (encFilter.category !== 'all' && s.category !== encFilter.category) return false;
+        if (encFilter.oldFilter === 'exclude' && s.isOld) return false;
+        if (encFilter.oldFilter === 'only' && !s.isOld) return false;
+        if (encFilter.onlyWeak && !getRecord(s.id).weak) return false;
+        if (encFilter.search.trim()) {
+          const q = encFilter.search.trim().toLowerCase();
+          if (!s.name.toLowerCase().includes(q) && !(s.reading || '').toLowerCase().includes(q) && !s.note.toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+
+      root.innerHTML = `
+        <div class="min-h-[100dvh] max-w-2xl mx-auto flex flex-col">
+          <header class="sticky top-0 z-20 bg-bg/95 backdrop-blur border-b border-borderSubtle px-3 py-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="navigate('home')" class="px-2.5 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs font-medium text-zinc-200 fast-tr">← ホーム</button>
+              <span class="text-xs font-bold text-white">図鑑一覧（${list.length}種）</span>
+              <button onclick="toggleHideNames()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border fast-tr ${encFilter.hideNames ? 'bg-red-500/20 border-red-500/60 text-red-300' : 'bg-card border-borderSubtle text-zinc-300'}">
+                ${encFilter.hideNames ? '赤シート ON' : '赤シート OFF'}
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" value="${encFilter.search}" oninput="updateEncFilter('search', this.value)" placeholder="記号名・解説を検索..." class="flex-1 px-3 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500" />
+              <select onchange="updateEncFilter('category', this.value)" class="px-2 py-1.5 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-200">
+                <option value="all" ${encFilter.category === 'all' ? 'selected' : ''}>全分類</option>
+                ${CATEGORIES.map(c => `<option value="${c.id}" ${encFilter.category === c.id ? 'selected' : ''}>${c.short}</option>`).join('')}
+              </select>
+              <button onclick="updateEncFilter('onlyWeak', ${!encFilter.onlyWeak})" class="px-2.5 py-1.5 rounded-lg text-xs border fast-tr ${encFilter.onlyWeak ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-card border-borderSubtle text-zinc-400'}">★</button>
+            </div>
+          </header>
+
+          <div class="p-3 safe-pb grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            ${list.map(s => {
+              const rec = getRecord(s.id);
+              const hidden = encFilter.hideNames && !encFilter.revealedIds.has(s.id);
+              return `
+                <div class="bg-card border border-borderSubtle rounded-xl p-2.5 flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[10px] text-zinc-500 truncate">${getCategoryName(s.category)}</span>
+                    <button onclick="toggleWeak('${s.id}')" class="text-xs ${rec.weak ? 'text-amber-400' : 'text-zinc-600'}">${rec.weak ? '★' : '☆'}</button>
+                  </div>
+                  ${renderSvg(s, 'w-full aspect-[5/3]')}
+                  <button onclick="revealEncItem('${s.id}')" class="text-left rounded-lg p-1.5 transition ${hidden ? 'bg-zinc-800 text-transparent select-none' : ''}">
+                    <div class="text-xs font-bold ${hidden ? 'text-transparent' : 'text-white'} leading-snug">
+                      ${s.name} ${s.isOld ? '<span class="text-[9px] text-amber-300">[旧]</span>' : ''}
+                    </div>
+                    <div class="text-[10px] ${hidden ? 'text-transparent' : 'text-zinc-400'} leading-snug mt-0.5">${s.note}</div>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateEncFilter(key, val) {
+      encFilter[key] = val;
+      render();
+    }
+
+    function toggleHideNames() {
+      encFilter.hideNames = !encFilter.hideNames;
+      encFilter.revealedIds.clear();
+      render();
+    }
+
+    function revealEncItem(id) {
+      if (!encFilter.hideNames) return;
+      if (encFilter.revealedIds.has(id)) encFilter.revealedIds.delete(id);
+      else encFilter.revealedIds.add(id);
+      render();
+    }
+
+    function toggleWeak(id) {
+      const rec = getRecord(id);
+      rec.weak = !rec.weak;
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 9. 設定モーダル & JSONエクスポート／インポート
+    // =========================================================================
+    function openSettingsModal() {
+      renderSettingsControls();
+      const m = document.getElementById('settings-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const m = document.getElementById('settings-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function renderSettingsControls() {
+      document.getElementById('setting-autospeed-group').innerHTML = [
+        [150, '爆速'], [250, '速い'], [400, '標準'], [0, '手動']
+      ].map(([v, l]) => `
+        <button onclick="setModalSetting('autoSpeed', ${v})" class="py-1.5 rounded-lg text-xs font-semibold fast-tr ${settings.autoSpeed === v ? 'bg-white text-black' : 'text-zinc-400'}">${l}</button>
+      `).join('');
+
+      document.getElementById('setting-layout-group').innerHTML = [
+        ['grid', '2×2 グリッド'], ['list', '縦4段']
+      ].map(([v, l]) => `
+        <button onclick="setModalSetting('quizLayout', '${v}')" class="py-1.5 rounded-lg text-xs font-semibold fast-tr ${settings.quizLayout === v ? 'bg-white text-black' : 'text-zinc-400'}">${l}</button>
+      `).join('');
+
+      document.getElementById('setting-loop-wrong').checked = settings.loopWrong;
+      document.getElementById('setting-show-old-hint').checked = settings.showOldHint;
+
+      document.getElementById('reset-confirm-area').innerHTML = `
+        <button onclick="showResetConfirm()" class="w-full py-2.5 rounded-xl bg-red-950/40 border border-red-900/60 text-xs font-semibold text-red-400 fast-tr">
+          学習履歴をすべてリセット
+        </button>
+      `;
+    }
+
+    function setModalSetting(key, val) {
+      settings[key] = val;
+      saveState();
+      renderSettingsControls();
+      render();
+    }
+
+    function toggleSetting(key, checked) {
+      settings[key] = checked;
+      saveState();
+      render();
+    }
+
+    function showResetConfirm() {
+      document.getElementById('reset-confirm-area').innerHTML = `
+        <div class="p-3 rounded-xl bg-red-950/40 border border-red-900/70 space-y-2">
+          <div class="text-xs text-red-300">すべての履歴と苦手マークを消去しますか？</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="renderSettingsControls()" class="py-2 rounded-lg bg-card border border-borderSubtle text-xs text-zinc-300">キャンセル</button>
+            <button onclick="executeReset()" class="py-2 rounded-lg bg-red-600 text-xs font-bold text-white">実行</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function executeReset() {
+      progress = {};
+      saveState();
+      closeSettingsModal();
+      showToast('学習履歴をリセットしました');
+      render();
+    }
+
+    function exportProgress() {
+      const dataStr = JSON.stringify({ progress, settings, exportedAt: new Date().toISOString() }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `map_symbols_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('エクスポートしました');
+    }
+
+    function importProgress(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && typeof parsed.progress === 'object') {
+            progress = parsed.progress;
+            if (parsed.settings) settings = { ...settings, ...parsed.settings };
+            saveState();
+            closeSettingsModal();
+            showToast('インポートしました');
+            render();
+          } else {
+            showToast('無効なJSON形式です');
+          }
+        } catch (err) {
+          showToast('読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 10. キーボード高速操作（PC・iPad対応）
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key.toLowerCase() === 'z' && (currentView === 'quiz' || currentView === 'flashcard')) {
+        undoAction();
+        return;
+      }
+      if (currentView === 'quiz') {
+        if (!session.answered && ['1', '2', '3', '4'].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          if (session.choices[idx]) answerQuiz(session.choices[idx].id);
+        } else if (session.answered && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          nextQuiz();
+        }
+      } else if (currentView === 'flashcard') {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          flipFlashcard();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          gradeFlashcard(false);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          gradeFlashcard(true);
+        }
+      }
+    });
+
+    // 初期化
+    loadState();
+    render();
+  </script>
+</body>
+</html>
