@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>白地図マスター｜エリア一括＆1国指定（共通テスト地理）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+JP:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'Noto Sans JP', 'sans-serif'] },
+          colors: {
+            bg: '#0b0d10',
+            surface: '#14181f',
+            surfaceHover: '#1c222c',
+            borderSubtle: '#262c36',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      background-color: #0b0d10;
+      color: #f4f4f5;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      overscroll-behavior: none;
+    }
+    .fast-tr {
+      transition: background-color 80ms ease, border-color 80ms ease, transform 70ms ease, opacity 80ms ease;
+    }
+    .fast-tr:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .safe-pb { padding-bottom: max(0.7rem, env(safe-area-inset-bottom)); }
+    .safe-pt { padding-top: max(0.45rem, env(safe-area-inset-top)); }
+
+    /* 白地図テーマ（標準：印刷風・白地黒線） */
+    .map-light {
+      background-color: #ffffff;
+      color: #111827;
+    }
+    .map-light .land-base {
+      fill: #f8fafc;
+      stroke: #334155;
+      stroke-width: 0.7;
+    }
+    .map-light .land-bg {
+      fill: #f1f5f9;
+      stroke: #94a3b8;
+      stroke-width: 0.5;
+    }
+    .map-light .map-label {
+      fill: #0f172a;
+      stroke: #ffffff;
+      stroke-width: 2.6px;
+      paint-order: stroke;
+      pointer-events: none;
+    }
+
+    /* ダーク白地図テーマ */
+    .map-dark {
+      background-color: #10141b;
+      color: #e2e8f0;
+    }
+    .map-dark .land-base {
+      fill: #1e2532;
+      stroke: #64748b;
+      stroke-width: 0.7;
+    }
+    .map-dark .land-bg {
+      fill: #151a23;
+      stroke: #334155;
+      stroke-width: 0.5;
+    }
+    .map-dark .map-label {
+      fill: #f8fafc;
+      stroke: #0b0d10;
+      stroke-width: 2.6px;
+      paint-order: stroke;
+      pointer-events: none;
+    }
+
+    .land-target {
+      fill: #ef4444 !important;
+      stroke: #991b1b !important;
+      stroke-width: 1.15 !important;
+    }
+    .land-correct {
+      fill: #22c55e !important;
+      stroke: #14532d !important;
+      stroke-width: 1.15 !important;
+    }
+    .land-clickable {
+      cursor: pointer;
+    }
+    .land-clickable:hover {
+      filter: brightness(0.93);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.95; }
+      50% { transform: scale(1.1); opacity: 0.55; }
+      100% { transform: scale(0.92); opacity: 0.95; }
+    }
+    .target-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-bg text-zinc-100 antialiased">
+
+  <div id="app-root"></div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-xs font-bold text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-150"></div>
+
+  <!-- 設定モーダル -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" onclick="if(event.target===this)closeModal('settings-modal')">
+    <div class="bg-surface border-t sm:border border-borderSubtle rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 safe-pb shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-white">設定・データ管理</h2>
+        <button onclick="closeModal('settings-modal')" class="px-2.5 py-1 rounded-lg bg-bg border border-borderSubtle text-xs text-zinc-300">✕</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-zinc-400">正解時の自動送り速度</div>
+        <div class="grid grid-cols-4 gap-1.5 bg-bg p-1 rounded-xl border border-borderSubtle" id="set-speed-group"></div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-bg border border-borderSubtle cursor-pointer">
+          <div>
+            <div class="text-xs font-bold text-zinc-200">鬼周回モード（ミス再出題）</div>
+            <div class="text-[11px] text-zinc-500">間違えた問題を末尾に再投入し全問正解まで継続</div>
+          </div>
+          <input type="checkbox" id="set-loop" onchange="updateSetting('loopWrong', this.checked)" class="w-4 h-4 accent-white" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-bg border border-borderSubtle cursor-pointer">
+          <div>
+            <div class="text-xs font-bold text-zinc-200">ダーク白地図モード</div>
+            <div class="text-[11px] text-zinc-500">暗所での学習向け（OFFで標準の白地・黒線）</div>
+          </div>
+          <input type="checkbox" id="set-mapdark" onchange="updateSetting('mapDark', this.checked)" class="w-4 h-4 accent-white" />
+        </label>
+      </div>
+
+      <div class="border-t border-borderSubtle pt-3 space-y-2">
+        <div class="text-xs font-bold text-zinc-400">学習データ バックアップ（JSON）</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportData()" class="py-2.5 rounded-xl bg-bg border border-borderSubtle text-xs font-bold text-zinc-200 fast-tr">エクスポート</button>
+          <label class="py-2.5 rounded-xl bg-bg border border-borderSubtle text-xs font-bold text-zinc-200 text-center cursor-pointer fast-tr">
+            インポート
+            <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="border-t border-borderSubtle pt-3" id="reset-area"></div>
+    </div>
+  </div>
+
+  <!-- 国詳細モーダル -->
+  <div id="country-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" onclick="if(event.target===this)closeModal('country-modal')">
+    <div id="country-modal-body" class="bg-surface border-t sm:border border-borderSubtle rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 safe-pb shadow-2xl space-y-3 max-h-[88dvh] overflow-y-auto"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. グループ・凡例・ISO名称辞書
+    // =========================================================================
+    const GROUPS = [
+      { id: 'af_lang', name: 'アフリカの公用語', short: 'アフリカ公用語', mapType: 'africa', sub: '分布6エリア＋主要国（北＝アラビア語／中南＝旧宗主国言語）' },
+      { id: 'af_col', name: 'アフリカの旧宗主国（1914年）', short: 'アフリカ宗主国', mapType: 'africa', sub: '分布8エリア＋主要国（英・仏・独・葡・白・伊・西・独立国）' },
+      { id: 'eu_lang', name: 'ヨーロッパの言語（語派）', short: '欧州言語', mapType: 'europe', sub: '分布4語派＋主要国（ゲルマン・ラテン・スラブ・その他）' },
+      { id: 'be_ch', name: 'ベルギー・スイスの言語', short: '白・瑞言語', mapType: 'belgium', sub: '専用拡大白地図（フラマン・ワロン・4公用語）' },
+      { id: 'eu_rel', name: 'ヨーロッパの宗教', short: '欧州宗教', mapType: 'europe', sub: '分布4宗教＋主要国（独・蘭・瑞の国内境界も再現）' },
+      { id: 'yugo', name: '旧ユーゴスラビアの変遷・宗教', short: '旧ユーゴ', mapType: 'yugo', sub: '分布6エリア＋7地域（宗教分布・独立の流れ・首都）' },
+    ];
+
+    const LEGEND_COLORS = {
+      af_lang: {
+        'アラビア語': '#f87171',
+        'フランス語': '#facc15',
+        '英語': '#84cc16',
+        'ポルトガル語': '#a78bfa',
+        'スペイン語': '#38bdf8',
+        'その他': '#fb923c',
+      },
+      af_col: {
+        'イギリス領': '#84cc16',
+        'フランス領': '#facc15',
+        'ドイツ領': '#a78bfa',
+        'ポルトガル領': '#64748b',
+        'イタリア領': '#16a34a',
+        'ベルギー領': '#60a5fa',
+        'スペイン領': '#0284c7',
+        '独立国': '#f43f5e',
+      },
+      eu_lang: {
+        'ゲルマン語派': '#f59e0b',
+        'ラテン語派': '#84cc16',
+        'スラブ語派': '#3b82f6',
+        'その他': '#94a3b8',
+      },
+      be_ch: {
+        'オランダ語（フラマン語）': '#f59e0b',
+        'フランス語（ワロン語）': '#f87171',
+        'オランダ語・フランス語併用': '#38bdf8',
+        'ドイツ語': '#84cc16',
+        'フランス語': '#f87171',
+        'イタリア語': '#fb923c',
+        'ロマンシュ語': '#a78bfa',
+      },
+      eu_rel: {
+        'プロテスタント': '#84cc16',
+        'カトリック': '#f87171',
+        '東方正教': '#facc15',
+        'その他': '#64748b',
+      },
+      yugo: {
+        'カトリック': '#f87171',
+        '東方正教': '#facc15',
+        'イスラム教': '#38bdf8',
+        '3宗教混在（イスラム教も信仰）': '#a78bfa',
+      }
+    };
+
+    const GROUP_CHOICES = {
+      af_lang: ['アラビア語', 'フランス語', '英語', 'ポルトガル語', 'スペイン語', 'その他'],
+      af_col: ['イギリス領', 'フランス領', 'ドイツ領', 'ポルトガル領', 'イタリア領', 'ベルギー領', 'スペイン領', '独立国'],
+      eu_lang: ['ゲルマン語派', 'ラテン語派', 'スラブ語派', 'その他'],
+      eu_rel: ['プロテスタント', 'カトリック', '東方正教', 'その他'],
+      yugo_rel: ['カトリック', '東方正教', 'イスラム教', '3宗教混在（イスラム教も信仰）'],
+    };
+
+    const ISO_NAMES = {
+      '504':'モロッコ','732':'西サハラ','478':'モーリタニア','012':'アルジェリア','788':'チュニジア','434':'リビア','818':'エジプト','729':'スーダン',
+      '686':'セネガル','466':'マリ','562':'ニジェール','148':'チャド','324':'ギニア','854':'ブルキナファソ','384':'コートジボワール','768':'トーゴ',
+      '204':'ベナン','120':'カメルーン','140':'中央アフリカ','266':'ガボン','178':'コンゴ共和国','180':'コンゴ民主共和国','108':'ブルンジ','646':'ルワンダ','450':'マダガスカル',
+      '270':'ガンビア','694':'シエラレオネ','430':'リベリア','288':'ガーナ','566':'ナイジェリア','728':'南スーダン','800':'ウガンダ','404':'ケニア','834':'タンザニア',
+      '454':'マラウイ','894':'ザンビア','716':'ジンバブエ','072':'ボツワナ','516':'ナミビア','710':'南アフリカ','426':'レソト','748':'エスワティニ',
+      '624':'ギニアビサウ','024':'アンゴラ','508':'モザンビーク','226':'赤道ギニア','231':'エチオピア','232':'エリトリア','706':'ソマリア','262':'ジブチ',
+      '352':'アイスランド','578':'ノルウェー','752':'スウェーデン','208':'デンマーク','826':'イギリス','528':'オランダ','276':'ドイツ','040':'オーストリア','756':'スイス','442':'ルクセンブルク',
+      '620':'ポルトガル','724':'スペイン','250':'フランス','380':'イタリア','642':'ルーマニア','498':'モルドバ',
+      '643':'ロシア','112':'ベラルーシ','804':'ウクライナ','616':'ポーランド','203':'チェコ','703':'スロバキア','705':'スロベニア','191':'クロアチア','070':'ボスニア・ヘルツェゴビナ',
+      '688':'セルビア','499':'モンテネグロ','807':'北マケドニア','100':'ブルガリア','XKX':'コソボ',
+      '372':'アイルランド','246':'フィンランド','233':'エストニア','428':'ラトビア','440':'リトアニア','348':'ハンガリー','008':'アルバニア','300':'ギリシャ','792':'トルコ','056':'ベルギー',
+    };
+
+    // 小さい国（赤い破線サークルを自動付与）
+    const TINY_ISOS = new Set(['226', '624', '270', '232', '262', '430', '768', '646', '108', '426', '748', 'XKX', '499', '705', '807', '008', '442', '056']);
+
+    // =========================================================================
+    // 2. エリア一括（分布→属性）データ（全36問）
+    // =========================================================================
+    const CLUSTER_QUESTIONS = [
+      // --- 1. アフリカの公用語 (6) ---
+      {
+        id: 'cl_afl_ar', kind: 'cluster', group: 'af_lang', mapType: 'africa',
+        isos: ['504','732','478','012','788','434','818','729'],
+        prompt: '赤く塗られたエリア全体の主な公用語は？',
+        answer: 'アラビア語', choices: GROUP_CHOICES.af_lang,
+        note: 'モロッコ・アルジェリア・チュニジア・リビア・エジプト・スーダン・モーリタニア・西サハラ。北アフリカのアラブ諸国一帯！',
+        isTricky: false
+      },
+      {
+        id: 'cl_afl_fr', kind: 'cluster', group: 'af_lang', mapType: 'africa',
+        isos: ['686','466','562','148','324','854','384','768','204','120','140','266','178','180','108','646','450'],
+        prompt: '赤く塗られたエリア全体の主な公用語は？',
+        answer: 'フランス語', choices: GROUP_CHOICES.af_lang,
+        note: '西〜中部アフリカの内陸部＋コンゴ民主共和国（旧ベルギー領）＋マダガスカル。アフリカ大陸の西〜中央を大きく覆う！',
+        isTricky: false
+      },
+      {
+        id: 'cl_afl_en', kind: 'cluster', group: 'af_lang', mapType: 'africa',
+        isos: ['270','694','430','288','566','728','800','404','834','454','894','716','072','516','710','426','748'],
+        prompt: '赤く塗られたエリア全体の主な公用語は？',
+        answer: '英語', choices: GROUP_CHOICES.af_lang,
+        note: '東〜南部アフリカ（ケニア・タンザニア・ナミビア・南ア等）＋西アフリカの一部（ナイジェリア・ガーナ・リベリア）。旧独領のタンザニア・ナミビアも含む！',
+        isTricky: true
+      },
+      {
+        id: 'cl_afl_pt', kind: 'cluster', group: 'af_lang', mapType: 'africa',
+        isos: ['624','024','508'], callouts: ['624'],
+        prompt: '赤く塗られたエリア全体の主な公用語は？',
+        answer: 'ポルトガル語', choices: GROUP_CHOICES.af_lang,
+        note: 'アンゴラ（南西）・モザンビーク（南東）・ギニアビサウ（西）。南部アフリカの両岸を挟む2大国が目印！',
+        isTricky: true
+      },
+      {
+        id: 'cl_afl_es', kind: 'cluster', group: 'af_lang', mapType: 'africa',
+        isos: ['226'], callouts: ['226'],
+        prompt: '赤く塗られたエリア（丸印）の主な公用語は？',
+        answer: 'スペイン語', choices: GROUP_CHOICES.af_lang,
+        note: '赤道ギニア。アフリカで唯一のスペイン語公用語国！カメルーンとガボンの間に挟まれた小国。',
+        isTricky: true
+      },
+      {
+        id: 'cl_afl_ot', kind: 'cluster', group: 'af_lang', mapType: 'africa',
+        isos: ['231','232','706'],
+        prompt: '赤く塗られたエリア（アフリカの角）の公用語区分は？',
+        answer: 'その他', choices: GROUP_CHOICES.af_lang,
+        note: 'エチオピア（アムハラ語等）・エリトリア・ソマリア。独立を保ったエチオピア周辺は旧宗主国言語ではない！',
+        isTricky: true
+      },
+
+      // --- 2. アフリカの旧宗主国（1914年） (8) ---
+      {
+        id: 'cl_afc_uk', kind: 'cluster', group: 'af_col', mapType: 'africa',
+        isos: ['818','729','728','800','404','566','288','694','270','894','716','454','072','426','748'],
+        prompt: '1914年、赤く塗られたエリアの旧宗主国は？',
+        answer: 'イギリス領', choices: GROUP_CHOICES.af_col,
+        note: 'エジプト〜スーダン〜ケニア〜ザンビア〜ボツワナの「縦断政策」ライン＋西アフリカのナイジェリア・ガーナ！',
+        isTricky: false
+      },
+      {
+        id: 'cl_afc_fr', kind: 'cluster', group: 'af_col', mapType: 'africa',
+        isos: ['504','012','788','478','686','466','562','148','324','854','384','204','140','266','178','262','450'],
+        prompt: '1914年、赤く塗られたエリアの旧宗主国は？',
+        answer: 'フランス領', choices: GROUP_CHOICES.af_col,
+        note: '北西アフリカ〜サハラ・西アフリカ全域＋マダガスカルの「横断政策」エリア！',
+        isTricky: false
+      },
+      {
+        id: 'cl_afc_pt', kind: 'cluster', group: 'af_col', mapType: 'africa',
+        isos: ['624','024','508'], callouts: ['624'],
+        prompt: '1914年、赤く塗られたエリアの旧宗主国は？',
+        answer: 'ポルトガル領', choices: GROUP_CHOICES.af_col,
+        note: 'アンゴラ・モザンビーク・ギニアビサウ。現在もそのままポルトガル語が公用語。',
+        isTricky: false
+      },
+      {
+        id: 'cl_afc_es', kind: 'cluster', group: 'af_col', mapType: 'africa',
+        isos: ['732','226'], callouts: ['226'],
+        prompt: '1914年、赤く塗られたエリアの旧宗主国は？',
+        answer: 'スペイン領', choices: GROUP_CHOICES.af_col,
+        note: '西サハラ（未独立）と赤道ギニア。',
+        isTricky: true
+      },
+      {
+        id: 'cl_afc_it', kind: 'cluster', group: 'af_col', mapType: 'africa',
+        isos: ['434','232','706'],
+        prompt: '1914年、赤く塗られたエリアの旧宗主国は？',
+        answer: 'イタリア領', choices: GROUP_CHOICES.af_col,
+        note: 'リビア・エリトリア・ソマリア南部。地中海対岸のリビアと紅海・インド洋岸のエリトリア・ソマリアが目印！',
+        isTricky: true
+      },
+      {
+        id: 'cl_afc_be', kind: 'cluster', group: 'af_col', mapType: 'africa',
+        isos: ['180'],
+        prompt: '1914年、赤く塗られたエリアの旧宗主国は？',
+        answer: 'ベルギー領', choices: GROUP_CHOICES.af_col,
+        note: 'コンゴ民主共和国。旧ベルギー領だが、現在の公用語はフランス語になる点が超頻出！',
+        isTricky: true
+      },
+      {
+        id: 'cl_afc_de', kind: 'cluster', group: 'af_col', mapType: 'africa',
+        isos: ['768','120','834','646','108','516'],
+        prompt: '1914年、赤く塗られたエリアの旧宗主国は？',
+        answer: 'ドイツ領', choices: GROUP_CHOICES.af_col,
+        note: 'カメルーン・タンザニア・ナミビア・トーゴ等。第一次大戦の敗戦で植民地を失い、現在は英語やフランス語になった！',
+        isTricky: true
+      },
+      {
+        id: 'cl_afc_ind', kind: 'cluster', group: 'af_col', mapType: 'africa',
+        isos: ['430','231','710'], callouts: ['430'],
+        prompt: '1914年、赤く塗られた3エリアの区分は？',
+        answer: '独立国', choices: GROUP_CHOICES.af_col,
+        note: 'リベリア・エチオピア・南アフリカ共和国（1910年連邦成立）。1914年時点で独立国だった3カ国！',
+        isTricky: true
+      },
+
+      // --- 3. ヨーロッパの言語 (4) ---
+      {
+        id: 'cl_eul_ger', kind: 'cluster', group: 'eu_lang', mapType: 'europe',
+        isos: ['352','578','752','208','826','528','276','040','756','442'],
+        prompt: '赤く塗られたエリア全体の主な語派は？',
+        answer: 'ゲルマン語派', choices: GROUP_CHOICES.eu_lang,
+        note: '北欧（フィンランド除く）・イギリス・オランダ・ドイツ・オーストリア。フィンランドが抜けているのが最大の目印！',
+        isTricky: false
+      },
+      {
+        id: 'cl_eul_lat', kind: 'cluster', group: 'eu_lang', mapType: 'europe',
+        isos: ['620','724','250','380','642','498'],
+        prompt: '赤く塗られたエリア全体の主な語派は？',
+        answer: 'ラテン語派', choices: GROUP_CHOICES.eu_lang,
+        note: 'ポルトガル・スペイン・フランス・イタリアに加え、東欧の飛び地「ルーマニア・モルドバ」も赤くなるのが超頻出ポイント！',
+        isTricky: true
+      },
+      {
+        id: 'cl_eul_sla', kind: 'cluster', group: 'eu_lang', mapType: 'europe',
+        isos: ['643','112','804','616','203','703','705','191','070','688','499','807','100'],
+        prompt: '赤く塗られたエリア全体の主な語派は？',
+        answer: 'スラブ語派', choices: GROUP_CHOICES.eu_lang,
+        note: 'ロシア・ウクライナ・ポーランド・チェコ・スロバキア・旧ユーゴ・ブルガリア。ハンガリーとルーマニアがポッカリ抜ける！',
+        isTricky: false
+      },
+      {
+        id: 'cl_eul_oth', kind: 'cluster', group: 'eu_lang', mapType: 'europe',
+        isos: ['372','246','233','428','440','348','008','300','792'],
+        prompt: '赤く塗られたエリア（ウラル・ケルト・バルト等）の区分は？',
+        answer: 'その他', choices: GROUP_CHOICES.eu_lang,
+        note: 'フィンランド・エストニア・ハンガリー（ウラル語族）、バルト2国、アイルランド（ケルト）、ギリシャ、アルバニア、トルコ。',
+        isTricky: true
+      },
+
+      // --- 4. ベルギー・スイスの言語 (8) ---
+      { id: 'cl_be_fl', kind: 'cluster', group: 'be_ch', mapType: 'belgium', isos: ['BE_FL'], prompt: 'ベルギーの赤く塗られた北部エリアの言語は？', answer: 'オランダ語（フラマン語）', choices: ['オランダ語（フラマン語）','フランス語（ワロン語）','ドイツ語','オランダ語・フランス語併用'], note: 'フラマン地域。北隣のオランダに隣接するゲルマン語派のエリア。', isTricky: false },
+      { id: 'cl_be_wa', kind: 'cluster', group: 'be_ch', mapType: 'belgium', isos: ['BE_WA'], prompt: 'ベルギーの赤く塗られた南部エリアの言語は？', answer: 'フランス語（ワロン語）', choices: ['フランス語（ワロン語）','オランダ語（フラマン語）','ドイツ語','オランダ語・フランス語併用'], note: 'ワロン地域。南隣のフランスに隣接するラテン語派のエリア。', isTricky: false },
+      { id: 'cl_be_br', kind: 'cluster', group: 'be_ch', mapType: 'belgium', isos: ['BE_BR'], callouts: ['BE_BR'], prompt: 'ベルギー中央の飛び地（ブリュッセル）の言語は？', answer: 'オランダ語・フランス語併用', choices: ['オランダ語・フランス語併用','オランダ語（フラマン語）','フランス語（ワロン語）','ドイツ語'], note: 'フラマン地域内に位置するが、オランダ語とフランス語の2言語併用地域！', isTricky: true },
+      { id: 'cl_be_de', kind: 'cluster', group: 'be_ch', mapType: 'belgium', isos: ['BE_DE'], callouts: ['BE_DE'], prompt: 'ベルギー東端の赤く塗られたエリアの言語は？', answer: 'ドイツ語', choices: ['ドイツ語','オランダ語（フラマン語）','フランス語（ワロン語）','オランダ語・フランス語併用'], note: '東隣のドイツに接する小地域。', isTricky: false },
+      { id: 'cl_ch_de', kind: 'cluster', group: 'be_ch', mapType: 'switzerland', isos: ['CH_DE'], prompt: 'スイスの赤く塗られた北部〜中部エリアの言語は？', answer: 'ドイツ語', choices: ['ドイツ語','フランス語','イタリア語','ロマンシュ語'], note: 'バーゼル・チューリヒ・ベルンを含むスイス最大の言語圏。', isTricky: false },
+      { id: 'cl_ch_fr', kind: 'cluster', group: 'be_ch', mapType: 'switzerland', isos: ['CH_FR'], prompt: 'スイスの赤く塗られた西部エリアの言語は？', answer: 'フランス語', choices: ['フランス語','ドイツ語','イタリア語','ロマンシュ語'], note: 'ジュネーヴなどフランス国境沿いの西部地域。', isTricky: false },
+      { id: 'cl_ch_it', kind: 'cluster', group: 'be_ch', mapType: 'switzerland', isos: ['CH_IT'], prompt: 'スイスの赤く塗られた南部エリアの言語は？', answer: 'イタリア語', choices: ['イタリア語','ドイツ語','フランス語','ロマンシュ語'], note: 'イタリア国境側の南部（ティチーノ州など）。', isTricky: false },
+      { id: 'cl_ch_rm', kind: 'cluster', group: 'be_ch', mapType: 'switzerland', isos: ['CH_RM'], prompt: 'スイスの赤く塗られた南東部（アルプス地方）の公用語は？', answer: 'ロマンシュ語', choices: ['ロマンシュ語','イタリア語','ドイツ語','フランス語'], note: 'アルプス地方で使われるラテン語派の少数公用語。スイスの4公用語の1つ！', isTricky: true },
+
+      // --- 5. ヨーロッパの宗教 (4) ---
+      {
+        id: 'cl_eur_pro', kind: 'cluster', group: 'eu_rel', mapType: 'europe',
+        isos: ['352','578','752','246','208','826','233','428'],
+        splits: ['DE_NE', 'NL_N', 'CH_N'],
+        prompt: '赤く塗られたエリア全体で多く信仰されている宗教は？',
+        answer: 'プロテスタント', choices: GROUP_CHOICES.eu_rel,
+        note: '北欧（フィンランド含む）・イギリス・エストニア・ラトビア＋ドイツ北東部・オランダ北部・スイス北部。アイルランドとリトアニアが抜けているのが目印！',
+        isTricky: true
+      },
+      {
+        id: 'cl_eur_cat', kind: 'cluster', group: 'eu_rel', mapType: 'europe',
+        isos: ['372','620','724','250','056','380','040','616','440','203','703','348','705','191'],
+        splits: ['DE_SW', 'NL_S', 'CH_S'],
+        prompt: '赤く塗られたエリア全体で多く信仰されている宗教は？',
+        answer: 'カトリック', choices: GROUP_CHOICES.eu_rel,
+        note: '仏・西・伊・愛・墺・ポーランド・リトアニア・チェコ・スロバキア・ハンガリー・クロアチア＋ドイツ南西部！ポーランドやアイルランドが赤いのが目印。',
+        isTricky: true
+      },
+      {
+        id: 'cl_eur_ort', kind: 'cluster', group: 'eu_rel', mapType: 'europe',
+        isos: ['643','112','804','498','642','100','688','499','807','300'],
+        prompt: '赤く塗られたエリア全体で多く信仰されている宗教は？',
+        answer: '東方正教', choices: GROUP_CHOICES.eu_rel,
+        note: 'ロシア・ウクライナ・ベラルーシ・ルーマニア・ブルガリア・セルビア・ギリシャ。ラテン系のルーマニアやギリシャも含まれる！',
+        isTricky: true
+      },
+      {
+        id: 'cl_eur_oth', kind: 'cluster', group: 'eu_rel', mapType: 'europe',
+        isos: ['792','008','XKX','070'], callouts: ['XKX'],
+        prompt: '赤く塗られたエリア（イスラム教が多数・混在）の区分は？',
+        answer: 'その他', choices: GROUP_CHOICES.eu_rel,
+        note: 'トルコ・アルバニア・コソボ・ボスニア・ヘルツェゴビナ。ヨーロッパでイスラム教徒が多い地域！',
+        isTricky: true
+      },
+
+      // --- 6. 旧ユーゴスラビアの変遷と宗教 (6) ---
+      {
+        id: 'cl_yg_cat', kind: 'cluster', group: 'yugo', mapType: 'yugo',
+        isos: ['705','191'],
+        prompt: '旧ユーゴの赤く塗られた2国で主に信仰されている宗教は？',
+        answer: 'カトリック', choices: GROUP_CHOICES.yugo_rel,
+        note: 'スロベニアとクロアチア。旧ユーゴの北西部2国はカトリック！',
+        isTricky: false
+      },
+      {
+        id: 'cl_yg_ort', kind: 'cluster', group: 'yugo', mapType: 'yugo',
+        isos: ['688','499','807'],
+        prompt: '旧ユーゴの赤く塗られた3国で主に信仰されている宗教は？',
+        answer: '東方正教', choices: GROUP_CHOICES.yugo_rel,
+        note: 'セルビア・モンテネグロ・北マケドニア。旧ユーゴの東〜南部は東方正教（正教会）！',
+        isTricky: false
+      },
+      {
+        id: 'cl_yg_isl', kind: 'cluster', group: 'yugo', mapType: 'yugo',
+        isos: ['XKX','070'], callouts: ['XKX'],
+        prompt: '旧ユーゴの赤く塗られた2地域に共通する宗教の特徴は？',
+        answer: 'イスラム教が集中・混在', choices: ['イスラム教が集中・混在','カトリックのみ','東方正教のみ','プロテスタントが多数'],
+        note: 'コソボ（イスラム教多数）とボスニア・ヘルツェゴビナ（3宗教混在でイスラム教も信仰）。',
+        isTricky: true
+      },
+      {
+        id: 'cl_yg_1991', kind: 'cluster', group: 'yugo', mapType: 'yugo',
+        isos: ['705','191','807'],
+        prompt: '旧ユーゴの赤く塗られた3国に共通する歴史的出来事は？',
+        answer: '1991年に最初に独立を宣言', choices: ['1991年に最初に独立を宣言','1992年にユーゴ連邦として残存','2006〜2008年に分離独立','第二次大戦前から独立国'],
+        note: '1991年にスロベニア・クロアチア・マケドニアが独立を宣言し、連邦解体が始まった。',
+        isTricky: true
+      },
+      {
+        id: 'cl_yg_1992', kind: 'cluster', group: 'yugo', mapType: 'yugo',
+        isos: ['688','499','XKX'],
+        prompt: '1992年時点で赤く塗られたエリアは何として残存したか？',
+        answer: 'ユーゴスラビア連邦共和国', choices: ['ユーゴスラビア連邦共和国','スロベニア・クロアチア連合','ボスニア連邦','オスマン帝国領'],
+        note: 'セルビア（コソボ含む）とモンテネグロが1992年に「ユーゴスラビア連邦共和国」として残った。',
+        isTricky: false
+      },
+      {
+        id: 'cl_yg_2008', kind: 'cluster', group: 'yugo', mapType: 'yugo',
+        isos: ['499','XKX'], callouts: ['XKX'],
+        prompt: '赤く塗られた2地域に共通する歴史的出来事は？',
+        answer: '2006〜2008年に分離独立', choices: ['2006〜2008年に分離独立','1991年に最初に独立宣言','カトリックが多数派','現在もセルビアの一部'],
+        note: '2006年にモンテネグロが独立、2008年2月にコソボがセルビア南部から独立を宣言。',
+        isTricky: true
+      },
+    ];
+
+    // =========================================================================
+    // 3. 1国指定（国→属性）データ（主要国を網羅）
+    // =========================================================================
+    const SINGLE_QUESTIONS = [
+      // アフリカ公用語
+      { id: 'sg_afl_012', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['012'], country: 'アルジェリア', prompt: 'この国の主な公用語は？', answer: 'アラビア語', note: '1914年はフランス領だが北アフリカのためアラビア語。', isTricky: true },
+      { id: 'sg_afl_818', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['818'], country: 'エジプト', prompt: 'この国の主な公用語は？', answer: 'アラビア語', note: '1914年はイギリス領だが公用語はアラビア語。', isTricky: true },
+      { id: 'sg_afl_434', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['434'], country: 'リビア', prompt: 'この国の主な公用語は？', answer: 'アラビア語', note: '1914年はイタリア領だが公用語はアラビア語。', isTricky: true },
+      { id: 'sg_afl_729', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['729'], country: 'スーダン', prompt: 'この国の主な公用語は？', answer: 'アラビア語', note: '1914年はイギリス領だが公用語はアラビア語。', isTricky: true },
+      { id: 'sg_afl_504', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['504'], country: 'モロッコ', prompt: 'この国の主な公用語は？', answer: 'アラビア語', note: '北アフリカのアラブ諸国。', isTricky: false },
+      { id: 'sg_afl_478', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['478'], country: 'モーリタニア', prompt: 'この国の主な公用語は？', answer: 'アラビア語', note: '旧フランス領だが公用語はアラビア語。', isTricky: true },
+      { id: 'sg_afl_180', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['180'], country: 'コンゴ民主共和国', prompt: 'この国の主な公用語は？', answer: 'フランス語', note: '超頻出！旧ベルギー領だが公用語はフランス語。', isTricky: true },
+      { id: 'sg_afl_450', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['450'], country: 'マダガスカル', prompt: 'この国の主な公用語は？', answer: 'フランス語', note: 'インド洋の旧フランス領。', isTricky: false },
+      { id: 'sg_afl_120', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['120'], country: 'カメルーン', prompt: 'この国の主な公用語は？（地図分類）', answer: 'フランス語', note: '旧ドイツ領→戦後に仏英分割統治。', isTricky: true },
+      { id: 'sg_afl_466', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['466'], country: 'マリ', prompt: 'この国の主な公用語は？', answer: 'フランス語', note: '西アフリカ内陸の旧フランス領。', isTricky: false },
+      { id: 'sg_afl_566', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['566'], country: 'ナイジェリア', prompt: 'この国の主な公用語は？', answer: '英語', note: '西アフリカ最大人口の旧イギリス領。', isTricky: false },
+      { id: 'sg_afl_404', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['404'], country: 'ケニア', prompt: 'この国の主な公用語は？', answer: '英語', note: '東アフリカの旧イギリス領。', isTricky: false },
+      { id: 'sg_afl_834', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['834'], country: 'タンザニア', prompt: 'この国の主な公用語は？', answer: '英語', note: '超頻出！1914年はドイツ領→戦後に英委任統治となり英語。', isTricky: true },
+      { id: 'sg_afl_516', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['516'], country: 'ナミビア', prompt: 'この国の主な公用語は？', answer: '英語', note: '超頻出！1914年はドイツ領→南アフリカ委任統治を経て英語。', isTricky: true },
+      { id: 'sg_afl_710', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['710'], country: '南アフリカ', prompt: 'この国の主な公用語は？（地図分類）', answer: '英語', note: '複数公用語をもつが地図では英語に分類。', isTricky: false },
+      { id: 'sg_afl_430', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['430'], callouts: ['430'], country: 'リベリア', prompt: 'この国の主な公用語は？', answer: '英語', note: 'アメリカ解放奴隷が建国した独立国のため英語。', isTricky: true },
+      { id: 'sg_afl_024', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['024'], country: 'アンゴラ', prompt: 'この国の主な公用語は？', answer: 'ポルトガル語', note: '南部アフリカ大西洋岸の旧ポルトガル領。', isTricky: true },
+      { id: 'sg_afl_508', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['508'], country: 'モザンビーク', prompt: 'この国の主な公用語は？', answer: 'ポルトガル語', note: '南部アフリカインド洋岸の旧ポルトガル領。', isTricky: true },
+      { id: 'sg_afl_226', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['226'], callouts: ['226'], country: '赤道ギニア', prompt: 'この国の主な公用語は？', answer: 'スペイン語', note: 'アフリカで唯一のスペイン語公用語国！', isTricky: true },
+      { id: 'sg_afl_231', kind: 'single', group: 'af_lang', mapType: 'africa', isos: ['231'], country: 'エチオピア', prompt: 'この国の主な公用語区分は？', answer: 'その他', note: '独立を保ったためアムハラ語など固有語。', isTricky: true },
+
+      // アフリカ旧宗主国
+      { id: 'sg_afc_231', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['231'], country: 'エチオピア', prompt: '1914年、この国の区分は？', answer: '独立国', note: 'リベリア・南アフリカと並ぶ独立国。', isTricky: true },
+      { id: 'sg_afc_430', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['430'], callouts: ['430'], country: 'リベリア', prompt: '1914年、この国の区分は？', answer: '独立国', note: 'エチオピアと並ぶ独立国。', isTricky: true },
+      { id: 'sg_afc_710', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['710'], country: '南アフリカ', prompt: '1914年、この国の区分は？', answer: '独立国', note: '1910年に南アフリカ連邦成立。', isTricky: true },
+      { id: 'sg_afc_180', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['180'], country: 'コンゴ民主共和国', prompt: '1914年、この国の旧宗主国は？', answer: 'ベルギー領', note: '旧ベルギー領。現在の公用語はフランス語。', isTricky: true },
+      { id: 'sg_afc_834', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['834'], country: 'タンザニア', prompt: '1914年、この国の旧宗主国は？', answer: 'ドイツ領', note: '超頻出！旧ドイツ領。現在は英語。', isTricky: true },
+      { id: 'sg_afc_516', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['516'], country: 'ナミビア', prompt: '1914年、この国の旧宗主国は？', answer: 'ドイツ領', note: '超頻出！旧ドイツ領。現在は英語。', isTricky: true },
+      { id: 'sg_afc_120', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['120'], country: 'カメルーン', prompt: '1914年、この国の旧宗主国は？', answer: 'ドイツ領', note: '超頻出！旧ドイツ領。', isTricky: true },
+      { id: 'sg_afc_434', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['434'], country: 'リビア', prompt: '1914年、この国の旧宗主国は？', answer: 'イタリア領', note: '北アフリカでイタリア領だった国。', isTricky: true },
+      { id: 'sg_afc_232', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['232'], callouts: ['232'], country: 'エリトリア', prompt: '1914年、この国の旧宗主国は？', answer: 'イタリア領', note: '紅海沿岸の旧イタリア領。', isTricky: true },
+      { id: 'sg_afc_024', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['024'], country: 'アンゴラ', prompt: '1914年、この国の旧宗主国は？', answer: 'ポルトガル領', note: '現在もポルトガル語が公用語。', isTricky: true },
+      { id: 'sg_afc_508', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['508'], country: 'モザンビーク', prompt: '1914年、この国の旧宗主国は？', answer: 'ポルトガル領', note: '現在もポルトガル語が公用語。', isTricky: true },
+      { id: 'sg_afc_732', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['732'], country: '西サハラ', prompt: '1914年、このエリアの旧宗主国は？', answer: 'スペイン領', note: '未独立地域。', isTricky: true },
+      { id: 'sg_afc_818', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['818'], country: 'エジプト', prompt: '1914年、この国の旧宗主国は？', answer: 'イギリス領', note: '縦断政策の北端。', isTricky: false },
+      { id: 'sg_afc_566', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['566'], country: 'ナイジェリア', prompt: '1914年、この国の旧宗主国は？', answer: 'イギリス領', note: '西アフリカの旧イギリス領。', isTricky: false },
+      { id: 'sg_afc_012', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['012'], country: 'アルジェリア', prompt: '1914年、この国の旧宗主国は？', answer: 'フランス領', note: '北アフリカの旧フランス領。', isTricky: false },
+      { id: 'sg_afc_450', kind: 'single', group: 'af_col', mapType: 'africa', isos: ['450'], country: 'マダガスカル', prompt: '1914年、この国の旧宗主国は？', answer: 'フランス領', note: 'インド洋の旧フランス領。', isTricky: false },
+
+      // ヨーロッパの言語
+      { id: 'sg_eul_642', kind: 'single', group: 'eu_lang', mapType: 'europe', isos: ['642'], country: 'ルーマニア', prompt: 'この国の主な語派は？', answer: 'ラテン語派', note: '超頻出！東欧だがラテン語派（宗教は東方正教）。', isTricky: true },
+      { id: 'sg_eul_246', kind: 'single', group: 'eu_lang', mapType: 'europe', isos: ['246'], country: 'フィンランド', prompt: 'この国の言語区分は？', answer: 'その他', note: '超頻出！北欧だがウラル語族（その他）。', isTricky: true },
+      { id: 'sg_eul_348', kind: 'single', group: 'eu_lang', mapType: 'europe', isos: ['348'], country: 'ハンガリー', prompt: 'この国の言語区分は？', answer: 'その他', note: '超頻出！ウラル語族（その他）。', isTricky: true },
+      { id: 'sg_eul_233', kind: 'single', group: 'eu_lang', mapType: 'europe', isos: ['233'], country: 'エストニア', prompt: 'この国の言語区分は？', answer: 'その他', note: 'ウラル語族（フィンランド系）。', isTricky: true },
+      { id: 'sg_eul_616', kind: 'single', group: 'eu_lang', mapType: 'europe', isos: ['616'], country: 'ポーランド', prompt: 'この国の主な語派は？', answer: 'スラブ語派', note: 'スラブ語派だが宗教はカトリック。', isTricky: true },
+      { id: 'sg_eul_203', kind: 'single', group: 'eu_lang', mapType: 'europe', isos: ['203'], country: 'チェコ', prompt: 'この国の主な語派は？', answer: 'スラブ語派', note: 'スラブ語派だが宗教はカトリック。', isTricky: false },
+      { id: 'sg_eul_300', kind: 'single', group: 'eu_lang', mapType: 'europe', isos: ['300'], country: 'ギリシャ', prompt: 'この国の言語区分は？', answer: 'その他', note: 'ギリシャ語派（その他）。宗教は東方正教。', isTricky: true },
+      { id: 'sg_eul_372', kind: 'single', group: 'eu_lang', mapType: 'europe', isos: ['372'], country: 'アイルランド', prompt: 'この国の固有語（アイルランド語）の区分は？', answer: 'その他', note: 'ケルト語派（その他）。', isTricky: true },
+      { id: 'sg_eul_276', kind: 'single', group: 'eu_lang', mapType: 'europe', isos: ['276'], country: 'ドイツ', prompt: 'この国の主な語派は？', answer: 'ゲルマン語派', note: 'ゲルマン語派の中心。', isTricky: false },
+      { id: 'sg_eul_250', kind: 'single', group: 'eu_lang', mapType: 'europe', isos: ['250'], country: 'フランス', prompt: 'この国の主な語派は？', answer: 'ラテン語派', note: 'ラテン語派＋カトリック。', isTricky: false },
+      { id: 'sg_eul_804', kind: 'single', group: 'eu_lang', mapType: 'europe', isos: ['804'], country: 'ウクライナ', prompt: 'この国の主な語派は？', answer: 'スラブ語派', note: 'スラブ語派＋東方正教。', isTricky: false },
+      { id: 'sg_eul_752', kind: 'single', group: 'eu_lang', mapType: 'europe', isos: ['752'], country: 'スウェーデン', prompt: 'この国の主な語派は？', answer: 'ゲルマン語派', note: '北欧のゲルマン語派。', isTricky: false },
+
+      // ヨーロッパの宗教
+      { id: 'sg_eur_616', kind: 'single', group: 'eu_rel', mapType: 'europe', isos: ['616'], country: 'ポーランド', prompt: 'この国で多く信仰されている宗教は？', answer: 'カトリック', note: '超頻出！スラブ語派だがカトリック。', isTricky: true },
+      { id: 'sg_eur_372', kind: 'single', group: 'eu_rel', mapType: 'europe', isos: ['372'], country: 'アイルランド', prompt: 'この国で多く信仰されている宗教は？', answer: 'カトリック', note: '超頻出！イギリス（プロテスタント）と異なりカトリック。', isTricky: true },
+      { id: 'sg_eur_440', kind: 'single', group: 'eu_rel', mapType: 'europe', isos: ['440'], country: 'リトアニア', prompt: 'この国で多く信仰されている宗教は？', answer: 'カトリック', note: '超頻出！バルト三国で唯一カトリック（他2国はプロテスタント）。', isTricky: true },
+      { id: 'sg_eur_233', kind: 'single', group: 'eu_rel', mapType: 'europe', isos: ['233'], country: 'エストニア', prompt: 'この国で多く信仰されている宗教は？', answer: 'プロテスタント', note: 'バルト三国北部。ラトビアとともにプロテスタント。', isTricky: false },
+      { id: 'sg_eur_246', kind: 'single', group: 'eu_rel', mapType: 'europe', isos: ['246'], country: 'フィンランド', prompt: 'この国で多く信仰されている宗教は？', answer: 'プロテスタント', note: '言語はウラル系（その他）だが宗教はプロテスタント。', isTricky: true },
+      { id: 'sg_eur_642', kind: 'single', group: 'eu_rel', mapType: 'europe', isos: ['642'], country: 'ルーマニア', prompt: 'この国で多く信仰されている宗教は？', answer: '東方正教', note: '超頻出！言語はラテン語派だが宗教は東方正教。', isTricky: true },
+      { id: 'sg_eur_300', kind: 'single', group: 'eu_rel', mapType: 'europe', isos: ['300'], country: 'ギリシャ', prompt: 'この国で多く信仰されている宗教は？', answer: '東方正教', note: 'ギリシャ正教（東方正教）。', isTricky: true },
+      { id: 'sg_eur_040', kind: 'single', group: 'eu_rel', mapType: 'europe', isos: ['040'], country: 'オーストリア', prompt: 'この国で多く信仰されている宗教は？', answer: 'カトリック', note: 'ドイツ語圏だがカトリックが多数。', isTricky: true },
+      { id: 'sg_eur_348', kind: 'single', group: 'eu_rel', mapType: 'europe', isos: ['348'], country: 'ハンガリー', prompt: 'この国で多く信仰されている宗教は？', answer: 'カトリック', note: 'ウラル語族だがカトリック中心。', isTricky: false },
+      { id: 'sg_eur_008', kind: 'single', group: 'eu_rel', mapType: 'europe', isos: ['008'], callouts: ['008'], country: 'アルバニア', prompt: 'この国で多く信仰されている宗教区分は？', answer: 'その他', note: 'ヨーロッパでイスラム教が多数の国。', isTricky: true },
+      { id: 'sg_eur_792', kind: 'single', group: 'eu_rel', mapType: 'europe', isos: ['792'], country: 'トルコ', prompt: 'この国で多く信仰されている宗教区分は？', answer: 'その他', note: 'イスラム教が多数。', isTricky: false },
+      { id: 'sg_eur_826', kind: 'single', group: 'eu_rel', mapType: 'europe', isos: ['826'], country: 'イギリス', prompt: 'この国で多く信仰されている宗教は？', answer: 'プロテスタント', note: 'イギリス国教会などプロテスタント系。', isTricky: false },
+
+      // 旧ユーゴスラビア（7地域）
+      { id: 'sg_yg_705', kind: 'single', group: 'yugo', mapType: 'yugo', isos: ['705'], country: 'スロベニア', prompt: 'この国の主な宗教は？', answer: 'カトリック', choices: GROUP_CHOICES.yugo_rel, note: '1991年独立。北西部のカトリック国。', isTricky: false },
+      { id: 'sg_yg_191', kind: 'single', group: 'yugo', mapType: 'yugo', isos: ['191'], country: 'クロアチア', prompt: 'この国の主な宗教は？', answer: 'カトリック', choices: GROUP_CHOICES.yugo_rel, note: '1991年独立。首都ザグレブ・カトリック。', isTricky: false },
+      { id: 'sg_yg_688', kind: 'single', group: 'yugo', mapType: 'yugo', isos: ['688'], country: 'セルビア', prompt: 'この国の主な宗教は？', answer: '東方正教', choices: GROUP_CHOICES.yugo_rel, note: '首都ベオグラード・東方正教。', isTricky: false },
+      { id: 'sg_yg_499', kind: 'single', group: 'yugo', mapType: 'yugo', isos: ['499'], callouts: ['499'], country: 'モンテネグロ', prompt: 'この国の主な宗教は？', answer: '東方正教', choices: GROUP_CHOICES.yugo_rel, note: '2006年独立。首都ポドゴリツァ・東方正教。', isTricky: false },
+      { id: 'sg_yg_070', kind: 'single', group: 'yugo', mapType: 'yugo', isos: ['070'], country: 'ボスニア・ヘルツェゴビナ', prompt: 'この国の宗教の特徴は？', answer: '3宗教混在（イスラム教も信仰）', choices: GROUP_CHOICES.yugo_rel, note: '首都サラエボ。3宗教が混在し激しい内戦が発生。', isTricky: true },
+      { id: 'sg_yg_XKX', kind: 'single', group: 'yugo', mapType: 'yugo', isos: ['XKX'], callouts: ['XKX'], country: 'コソボ', prompt: 'この地域の主な宗教は？', answer: 'イスラム教', choices: GROUP_CHOICES.yugo_rel, note: '2008年2月にセルビア南部から独立宣言。イスラム教多数。', isTricky: true },
+      { id: 'sg_yg_807', kind: 'single', group: 'yugo', mapType: 'yugo', isos: ['807'], country: '北マケドニア', prompt: 'この国の主な宗教は？', answer: '東方正教', choices: GROUP_CHOICES.yugo_rel, note: '1991年独立。東方正教中心。', isTricky: false },
+    ];
+
+    const ALL_QUESTIONS = [...CLUSTER_QUESTIONS, ...SINGLE_QUESTIONS];
+
+    // =========================================================================
+    // 4. 地図データ読み込み（world-atlas 50m + 110m自動フォールバック）
+    // =========================================================================
+    let worldFeatures = null;
+    let mapLoadError = false;
+
+    function normalizeIso(f) {
+      const name = (f.properties && f.properties.name) || '';
+      if (name === 'Kosovo') return 'XKX';
+      if (name === 'Somaliland') return '706';
+      if (f.id !== undefined && f.id !== null) return String(f.id).padStart(3, '0');
+      return '';
+    }
+
+    async function loadWorldAtlas() {
+      const urls = [
+        'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json',
+        'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
+      ];
+      for (const url of urls) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const topo = await res.json();
+          const geo = topojson.feature(topo, topo.objects.countries);
+          geo.features.forEach(f => { f._iso = normalizeIso(f); });
+          worldFeatures = geo.features;
+          mapLoadError = false;
+          render();
+          return;
+        } catch (e) {}
+      }
+      mapLoadError = true;
+      render();
+    }
+
+    // =========================================================================
+    // 5. 状態管理 & localStorage
+    // =========================================================================
+    const STORAGE_KEY = 'geo_blankmap_master_v2';
+
+    let progress = {};
+    let settings = {
+      mode: 'cluster',  // 'cluster' (DEFAULT!) | 'single' | 'mix' | 'tap'
+      target: 'all',    // 'all' | 'weak' | 'starred'
+      autoSpeed: 250,   // 200 | 250 | 450 | 0
+      loopWrong: true,
+      mapDark: false,
+    };
+
+    let activeTab = 'group'; // 'group' | 'country' | 'atlas'
+    let activeView = 'home'; // 'home' | 'quiz' | 'result'
+    let selectedGroups = new Set(GROUPS.map(g => g.id));
+    let selectedCountries = new Set();
+    let countryFilter = { region: 'all', search: '' };
+    let atlasGroup = 'eu_rel';
+    let atlasRedSheet = false;
+    let atlasSelected = null;
+
+    let session = {
+      mode: 'cluster',
+      queue: [],
+      index: 0,
+      streak: 0,
+      answered: false,
+      chosen: null,
+      choices: [],
+      showHint: false,
+      results: [],
+      history: [],
+    };
+
+    let autoTimer = null;
+    let currentZoom = null;
+    let currentSvg = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p.progress) progress = p.progress;
+          if (p.settings) settings = { ...settings, ...p.settings };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ progress, settings }));
+      } catch (e) {}
+    }
+
+    function getRec(id) {
+      if (!progress[id]) progress[id] = { c: 0, w: 0, weak: false, lastWrong: false };
+      return progress[id];
+    }
+
+    function isMastered(id) {
+      const r = getRec(id);
+      return r.c > 0 && !r.lastWrong;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('opacity-0'), 1700);
+    }
+
+    function clearTimer() {
+      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function applyFilter(list) {
+      return list.filter(q => {
+        const r = getRec(q.id);
+        if (settings.target === 'weak') return r.weak || r.lastWrong || (r.c + r.w === 0);
+        if (settings.target === 'starred') return r.weak;
+        return true;
+      });
+    }
+
+    function getPoolForGroups(groupIds, mode) {
+      const gSet = new Set(groupIds);
+      let base = [];
+      if (mode === 'cluster') {
+        base = CLUSTER_QUESTIONS.filter(q => gSet.has(q.group));
+      } else if (mode === 'single' || mode === 'tap') {
+        base = SINGLE_QUESTIONS.filter(q => gSet.has(q.group));
+        // ベルギー・スイスはCLUSTER_QUESTIONSがそのまま1エリア問題
+        if (gSet.has('be_ch')) {
+          base = base.concat(CLUSTER_QUESTIONS.filter(q => q.group === 'be_ch'));
+        }
+      } else {
+        base = ALL_QUESTIONS.filter(q => gSet.has(q.group));
+      }
+      return applyFilter(base);
+    }
+
+    function getCountryEntries() {
+      const map = new Map();
+      SINGLE_QUESTIONS.forEach(q => {
+        if (!map.has(q.country)) {
+          const region = q.mapType === 'africa' ? 'africa' : (q.group === 'yugo' ? 'yugo' : 'europe');
+          map.set(q.country, { country: q.country, region, items: [] });
+        }
+        map.get(q.country).items.push(q);
+      });
+      return [...map.values()];
+    }
+
+    // =========================================================================
+    // 6. 白地図描画エンジン（複数国一括＋国内境界clipPath＋専用拡大SVG）
+    // =========================================================================
+    function renderSubregionSvg(container, mapType, highlightSet, colorMap, onClickIso, showLabels) {
+      const isDark = settings.mapDark;
+      const baseFill = isDark ? '#1e2532' : '#f8fafc';
+      const strokeCol = isDark ? '#64748b' : '#334155';
+      const bgFill = isDark ? '#141922' : '#eef2f6';
+      const lblCol = isDark ? '#e2e8f0' : '#334155';
+
+      const getFill = (id) => {
+        if (colorMap && colorMap[id]) return colorMap[id];
+        if (highlightSet && highlightSet.has(id)) return '#ef4444';
+        return baseFill;
+      };
+
+      let svgContent = '';
+      if (mapType === 'belgium') {
+        svgContent = `
+          <svg viewBox="0 0 360 230" class="w-full h-full">
+            <rect width="360" height="230" fill="${bgFill}"/>
+            <text x="195" y="26" font-size="11" font-weight="700" fill="${lblCol}" opacity="0.65">オランダ</text>
+            <text x="302" y="102" font-size="11" font-weight="700" fill="${lblCol}" opacity="0.65">ドイツ</text>
+            <text x="68" y="212" font-size="11" font-weight="700" fill="${lblCol}" opacity="0.65">フランス</text>
+            <text x="276" y="206" font-size="10" font-weight="700" fill="${lblCol}" opacity="0.65">ルクセンブルク</text>
+
+            <path data-iso="BE_FL" d="M48,84 L72,58 L120,52 L160,38 L222,36 L262,52 L278,82 L252,98 L196,96 L142,102 L86,100 Z"
+              fill="${getFill('BE_FL')}" stroke="${strokeCol}" stroke-width="1.4" class="land-clickable"/>
+            <path data-iso="BE_WA" d="M86,100 L142,102 L196,96 L252,98 L274,104 L268,140 L264,192 L234,204 L200,188 L180,168 L138,158 L92,128 Z"
+              fill="${getFill('BE_WA')}" stroke="${strokeCol}" stroke-width="1.4" class="land-clickable"/>
+            <path data-iso="BE_DE" d="M278,82 L296,90 L292,134 L272,146 L268,140 L274,104 L252,98 Z"
+              fill="${getFill('BE_DE')}" stroke="${strokeCol}" stroke-width="1.4" class="land-clickable"/>
+            <circle data-iso="BE_BR" cx="164" cy="90" r="11"
+              fill="${getFill('BE_BR')}" stroke="${strokeCol}" stroke-width="1.6" class="land-clickable"/>
+
+            ${highlightSet && highlightSet.has('BE_BR') ? `<circle cx="164" cy="90" r="19" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,3" class="target-ring"/>` : ''}
+            ${highlightSet && highlightSet.has('BE_DE') ? `<circle cx="280" cy="114" r="22" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,3" class="target-ring"/>` : ''}
+
+            ${showLabels ? `
+              <text x="160" y="64" text-anchor="middle" font-size="11" font-weight="800" class="map-label">フラマン地域</text>
+              <text x="192" y="148" text-anchor="middle" font-size="11" font-weight="800" class="map-label">ワロン地域</text>
+              <text x="164" y="76" text-anchor="middle" font-size="10" font-weight="800" class="map-label">ブリュッセル</text>
+              <text x="282" y="118" text-anchor="middle" font-size="9" font-weight="800" class="map-label">独語圏</text>
+            ` : ''}
+          </svg>
+        `;
+      } else {
+        svgContent = `
+          <svg viewBox="0 0 360 230" class="w-full h-full">
+            <rect width="360" height="230" fill="${bgFill}"/>
+            <text x="175" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="${lblCol}" opacity="0.65">ドイツ</text>
+            <text x="26" y="98" font-size="11" font-weight="700" fill="${lblCol}" opacity="0.65">フランス</text>
+            <text x="242" y="216" font-size="11" font-weight="700" fill="${lblCol}" opacity="0.65">イタリア</text>
+            <text x="304" y="84" font-size="10" font-weight="700" fill="${lblCol}" opacity="0.65">オーストリア</text>
+
+            <path data-iso="CH_DE" d="M114,48 L162,34 L226,40 L276,54 L286,94 L252,126 L214,132 L176,154 L138,158 L114,122 L108,78 Z"
+              fill="${getFill('CH_DE')}" stroke="${strokeCol}" stroke-width="1.4" class="land-clickable"/>
+            <path data-iso="CH_FR" d="M114,48 L108,78 L114,122 L138,158 L118,192 L78,182 L46,164 L52,142 L72,114 L86,74 Z"
+              fill="${getFill('CH_FR')}" stroke="${strokeCol}" stroke-width="1.4" class="land-clickable"/>
+            <path data-iso="CH_IT" d="M176,154 L214,132 L242,154 L234,202 L204,206 L182,184 Z"
+              fill="${getFill('CH_IT')}" stroke="${strokeCol}" stroke-width="1.4" class="land-clickable"/>
+            <path data-iso="CH_RM" d="M252,126 L286,94 L322,108 L316,148 L286,164 L242,154 L214,132 Z"
+              fill="${getFill('CH_RM')}" stroke="${strokeCol}" stroke-width="1.4" class="land-clickable"/>
+
+            ${showLabels ? `
+              <text x="192" y="82" text-anchor="middle" font-size="11" font-weight="800" class="map-label">チューリヒ・ベルン</text>
+              <text x="80" y="152" text-anchor="middle" font-size="10" font-weight="800" class="map-label">ジュネーヴ</text>
+              <text x="208" y="176" text-anchor="middle" font-size="10" font-weight="800" class="map-label">イタリア語圏</text>
+              <text x="282" y="134" text-anchor="middle" font-size="10" font-weight="800" class="map-label">ロマンシュ語</text>
+            ` : ''}
+          </svg>
+        `;
+      }
+
+      container.innerHTML = svgContent;
+      if (onClickIso) {
+        container.querySelectorAll('[data-iso]').forEach(el => {
+          el.addEventListener('click', () => onClickIso(el.getAttribute('data-iso')));
+        });
+      }
+    }
+
+    function renderGeoMap(container, opts) {
+      // opts: { mapType, highlightIsos, highlightSplits, callouts, status, colorMap, splitColors, onClickIso, showHint, clickableIsos }
+      const hlSet = new Set(opts.highlightIsos || []);
+
+      if (opts.mapType === 'belgium' || opts.mapType === 'switzerland') {
+        renderSubregionSvg(container, opts.mapType, hlSet, opts.colorMap, opts.onClickIso, opts.showHint);
+        return;
+      }
+
+      if (!worldFeatures) {
+        container.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-zinc-400">
+          ${mapLoadError ? '地図データの読み込みに失敗しました（ネットワークを確認してください）' : '白地図データを読み込み中...'}
+        </div>`;
+        return;
+      }
+
+      const w = container.clientWidth || 360;
+      const h = container.clientHeight || 260;
+
+      let projection;
+      if (opts.mapType === 'africa') {
+        projection = d3.geoNaturalEarth1().fitExtent([[10, 10], [w - 10, h - 10]], {
+          type: 'MultiPoint',
+          coordinates: [[-18, 37], [52, -35]]
+        });
+      } else if (opts.mapType === 'yugo') {
+        projection = d3.geoMercator().fitExtent([[18, 18], [w - 18, h - 18]], {
+          type: 'MultiPoint',
+          coordinates: [[13.2, 47.0], [23.2, 40.7]]
+        });
+      } else {
+        projection = d3.geoMercator().fitExtent([[8, 8], [w - 8, h - 8]], {
+          type: 'MultiPoint',
+          coordinates: [[-24, 70], [45, 34.5]]
+        });
+      }
+
+      const path = d3.geoPath(projection);
+      container.innerHTML = '';
+
+      const svg = d3.select(container).append('svg')
+        .attr('width', '100%')
+        .attr('height', '100%')
+        .attr('viewBox', `0 0 ${w} ${h}`);
+
+      const defs = svg.append('defs');
+      const g = svg.append('g');
+
+      const zoom = d3.zoom().scaleExtent([1, 6]).on('zoom', e => g.attr('transform', e.transform));
+      svg.call(zoom);
+      currentZoom = zoom;
+      currentSvg = svg;
+
+      // 国ポリゴン描画
+      const paths = g.selectAll('path.country')
+        .data(worldFeatures)
+        .enter()
+        .append('path')
+        .attr('class', d => {
+          let cls = 'country ';
+          if (opts.colorMap && opts.colorMap[d._iso]) cls += 'land-base ';
+          else if (opts.clickableIsos && opts.clickableIsos.has(d._iso)) cls += 'land-base land-clickable ';
+          else cls += 'land-bg ';
+
+          if (hlSet.has(d._iso)) {
+            cls += (opts.status === 'correct' ? 'land-correct ' : 'land-target ');
+          }
+          return cls;
+        })
+        .attr('d', path)
+        .style('fill', d => {
+          if (hlSet.has(d._iso)) return null;
+          if (opts.colorMap && opts.colorMap[d._iso]) return opts.colorMap[d._iso];
+          return null;
+        });
+
+      if (opts.onClickIso) {
+        paths.on('click', (event, d) => { if (d._iso) opts.onClickIso(d._iso); });
+      }
+
+      // ヨーロッパの国内宗教分割（ドイツ北東/南西・オランダ北/南・スイス北/南）を正確な国境clipPathで描画
+      const splitsToDraw = [];
+      if (opts.highlightSplits && opts.highlightSplits.length > 0) {
+        const col = opts.status === 'correct' ? '#22c55e' : '#ef4444';
+        opts.highlightSplits.forEach(s => splitsToDraw.push({ key: s, color: col }));
+      }
+      if (opts.splitColors) {
+        Object.entries(opts.splitColors).forEach(([k, col]) => splitsToDraw.push({ key: k, color: col }));
+      }
+
+      if (opts.mapType === 'europe' && splitsToDraw.length > 0) {
+        const splitDefs = {
+          DE_NE: { iso: '276', poly: [[4, 56], [17, 56], [17, 50.2], [9.5, 50.2], [6, 52.8]] },
+          DE_SW: { iso: '276', poly: [[4, 52.8], [9.5, 50.2], [17, 50.2], [17, 46], [4, 46]] },
+          NL_N:  { iso: '528', poly: [[2, 54], [8, 54], [8, 51.9], [2, 51.9]] },
+          NL_S:  { iso: '528', poly: [[2, 51.9], [8, 51.9], [8, 50], [2, 50]] },
+          CH_N:  { iso: '756', poly: [[5, 48.2], [11, 48.2], [11, 46.85], [5, 46.85]] },
+          CH_S:  { iso: '756', poly: [[5, 46.85], [11, 46.85], [11, 45.5], [5, 45.5]] },
+        };
+
+        const addedClips = new Set();
+        splitsToDraw.forEach(({ key, color }) => {
+          const sd = splitDefs[key];
+          if (!sd) return;
+          const feat = worldFeatures.find(f => f._iso === sd.iso);
+          if (!feat) return;
+          const clipId = `clip_${sd.iso}_${Math.random().toString(36).slice(2, 6)}`;
+          if (!addedClips.has(clipId)) {
+            defs.append('clipPath').attr('id', clipId)
+              .append('path').datum(feat).attr('d', path);
+            addedClips.add(clipId);
+          }
+          const pts = sd.poly.map(c => projection(c)).filter(Boolean);
+          if (pts.length >= 3) {
+            g.append('polygon')
+              .attr('points', pts.map(p => p.join(',')).join(' '))
+              .attr('fill', color)
+              .attr('clip-path', `url(#${clipId})`)
+              .style('pointer-events', 'none');
+            // 国境線を再描画してシャープに保つ
+            g.append('path').datum(feat).attr('d', path)
+              .attr('fill', 'none')
+              .attr('stroke', settings.mapDark ? '#64748b' : '#334155')
+              .attr('stroke-width', 0.85)
+              .style('pointer-events', 'none');
+          }
+        });
+      }
+
+      // 小さい国の破線サークル（callout）
+      const calloutSet = new Set(opts.callouts || []);
+      if (hlSet.size === 1) {
+        hlSet.forEach(iso => { if (TINY_ISOS.has(iso)) calloutSet.add(iso); });
+      }
+      calloutSet.forEach(iso => {
+        const feat = worldFeatures.find(f => f._iso === iso);
+        if (!feat) return;
+        const c = path.centroid(feat);
+        if (c && !isNaN(c[0]) && !isNaN(c[1])) {
+          g.append('circle')
+            .attr('cx', c[0]).attr('cy', c[1]).attr('r', 14)
+            .attr('fill', 'none').attr('stroke', '#ef4444')
+            .attr('stroke-width', 2).attr('stroke-dasharray', '4,3')
+            .attr('class', 'target-ring');
+        }
+      });
+
+      // 国名ヒントオーバーレイ（👁トグル時）
+      if (opts.showHint && hlSet.size > 0) {
+        const maxLabels = hlSet.size > 10 ? 8 : hlSet.size;
+        let count = 0;
+        hlSet.forEach(iso => {
+          if (count >= maxLabels) return;
+          const feat = worldFeatures.find(f => f._iso === iso);
+          const name = ISO_NAMES[iso];
+          if (!feat || !name) return;
+          const c = path.centroid(feat);
+          if (c && !isNaN(c[0]) && !isNaN(c[1])) {
+            g.append('text')
+              .attr('x', c[0]).attr('y', c[1])
+              .attr('text-anchor', 'middle')
+              .attr('font-size', hlSet.size > 4 ? '9.5px' : '11.5px')
+              .attr('font-weight', '800')
+              .attr('class', 'map-label')
+              .text(name);
+            count++;
+          }
+        });
+      }
+    }
+
+    function zoomMap(factor) {
+      if (currentSvg && currentZoom) {
+        currentSvg.transition().duration(150).call(currentZoom.scaleBy, factor);
+      }
+    }
+    function resetMapZoom() {
+      if (currentSvg && currentZoom) {
+        currentSvg.transition().duration(150).call(currentZoom.transform, d3.zoomIdentity);
+      }
+    }
+
+    // =========================================================================
+    // 7. 画面ルーター & ホーム画面
+    // =========================================================================
+    function render() {
+      const root = document.getElementById('app-root');
+      if (activeView === 'home') renderHome(root);
+      else if (activeView === 'quiz') renderQuiz(root);
+      else if (activeView === 'result') renderResult(root);
+    }
+
+    function setTab(t) {
+      activeTab = t;
+      atlasSelected = null;
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function goHome() {
+      clearTimer();
+      activeView = 'home';
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderHome(root) {
+      const masteredAll = ALL_QUESTIONS.filter(q => isMastered(q.id)).length;
+      const weakAll = ALL_QUESTIONS.filter(q => getRec(q.id).weak).length;
+
+      let contentHtml = '';
+      let dockHtml = '';
+
+      if (activeTab === 'group') {
+        const trickyAll = ALL_QUESTIONS.filter(q => q.isTricky);
+        const trickyPool = applyFilter(trickyAll);
+        const trickyMast = trickyAll.filter(q => isMastered(q.id)).length;
+        const selectedPool = getPoolForGroups([...selectedGroups], settings.mode);
+
+        contentHtml = `
+          <div class="flex-1 px-3 pt-3 pb-52 space-y-2">
+            <div class="flex items-center justify-between px-1 text-[11px] text-zinc-400">
+              <span>グループ選択（タップで複数 / ▶で即スタート）</span>
+              <div class="flex items-center gap-2">
+                <button onclick="selectAllGroups(true)" class="hover:text-white">全選択</button>
+                <span class="text-zinc-700">|</span>
+                <button onclick="selectAllGroups(false)" class="hover:text-white">解除</button>
+              </div>
+            </div>
+
+            ${GROUPS.map(g => {
+              const pool = getPoolForGroups([g.id], settings.mode);
+              const allInGroup = ALL_QUESTIONS.filter(q => q.group === g.id);
+              const mast = allInGroup.filter(q => isMastered(q.id)).length;
+              const pct = Math.round((mast / allInGroup.length) * 100);
+              const on = selectedGroups.has(g.id);
+              return `
+                <div class="flex items-center gap-2.5 bg-surface border ${on ? 'border-zinc-500' : 'border-borderSubtle'} rounded-xl p-2.5 fast-tr">
+                  <button onclick="toggleGroup('${g.id}')" class="flex-1 flex items-center gap-3 text-left min-w-0">
+                    <div class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 text-xs font-bold ${on ? 'bg-white border-white text-black' : 'border-zinc-600'}">${on ? '✓' : ''}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-bold text-white truncate">${g.name}</span>
+                        <span class="text-[11px] text-zinc-400 shrink-0">${pool.length}問</span>
+                      </div>
+                      <div class="text-[11px] text-zinc-500 truncate mt-0.5">${g.sub}</div>
+                      <div class="h-1 bg-bg rounded-full overflow-hidden mt-1.5"><div class="h-full bg-zinc-200" style="width:${pct}%"></div></div>
+                    </div>
+                  </button>
+                  <button onclick="startGroup('${g.id}')" ${pool.length === 0 ? 'disabled' : ''} class="w-11 h-11 rounded-xl bg-bg border border-borderSubtle text-zinc-200 hover:bg-white hover:text-black flex items-center justify-center shrink-0 fast-tr">▶</button>
+                </div>
+              `;
+            }).join('')}
+
+            <!-- 特別パック：頻出・例外ひっかけ -->
+            <div class="flex items-center gap-2.5 bg-surface border border-amber-500/40 rounded-xl p-2.5 mt-2 fast-tr">
+              <button onclick="startTricky()" class="flex-1 flex items-center gap-3 text-left min-w-0">
+                <div class="w-5 h-5 rounded-md bg-amber-500/15 border border-amber-500/50 text-amber-400 flex items-center justify-center shrink-0 text-xs font-bold">★</div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-bold text-amber-300 truncate">共通テスト頻出！例外・ひっかけ特集</span>
+                    <span class="text-[11px] text-zinc-400 shrink-0">${trickyMast}/${trickyAll.length}</span>
+                  </div>
+                  <div class="text-[11px] text-zinc-500 truncate mt-0.5">ルーマニア・ポーランド・旧独領・リトアニア・赤道ギニア等</div>
+                </div>
+              </button>
+              <button onclick="startTricky()" ${trickyPool.length === 0 ? 'disabled' : ''} class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 flex items-center justify-center shrink-0 fast-tr">▶</button>
+            </div>
+          </div>
+        `;
+
+        dockHtml = renderBottomDock(selectedPool.length, 'startSelectedGroups()', true);
+      } else if (activeTab === 'country') {
+        const allC = getCountryEntries();
+        const filtered = allC.filter(c => {
+          if (countryFilter.region !== 'all' && c.region !== countryFilter.region) return false;
+          if (countryFilter.search.trim() && !c.country.toLowerCase().includes(countryFilter.search.trim().toLowerCase())) return false;
+          return true;
+        });
+        const selQs = selectedCountries.size > 0
+          ? SINGLE_QUESTIONS.filter(q => selectedCountries.has(q.country))
+          : filtered.flatMap(c => c.items);
+        const pool = applyFilter(selQs);
+
+        contentHtml = `
+          <div class="flex-1 px-3 pt-3 pb-48 space-y-2.5">
+            <div class="flex gap-2">
+              <input type="text" value="${countryFilter.search}" oninput="setCountrySearch(this.value)" placeholder="国名で検索（例：タンザニア、ポーランド）" class="flex-1 px-3 py-2 rounded-xl bg-surface border border-borderSubtle text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500" />
+              <div class="flex bg-surface p-0.5 rounded-xl border border-borderSubtle text-[11px]">
+                ${[['all','全'],['africa','阿'],['europe','欧'],['yugo','旧ユ']].map(([v,l]) => `
+                  <button onclick="setCountryRegion('${v}')" class="px-2 py-1.5 rounded-lg font-bold ${countryFilter.region === v ? 'bg-white text-black' : 'text-zinc-400'}">${l}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between px-1 text-[11px] text-zinc-400">
+              <span>${selectedCountries.size > 0 ? `${selectedCountries.size}カ国選択中` : `${filtered.length}カ国・地域`}</span>
+              <div class="flex gap-2">
+                <button onclick="selectVisibleCountries(true)" class="hover:text-white">表示を全選択</button>
+                <span class="text-zinc-700">|</span>
+                <button onclick="selectVisibleCountries(false)" class="hover:text-white">解除</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              ${filtered.map(c => {
+                const on = selectedCountries.has(c.country);
+                const mast = c.items.filter(q => isMastered(q.id)).length;
+                return `
+                  <div class="bg-surface border ${on ? 'border-white' : 'border-borderSubtle'} rounded-xl p-2.5 flex flex-col gap-1.5 fast-tr">
+                    <button onclick="toggleCountry('${c.country}')" class="flex items-start justify-between gap-1 text-left">
+                      <span class="text-xs font-bold text-white leading-snug">${c.country}</span>
+                      <span class="w-4 h-4 rounded border flex items-center justify-center shrink-0 text-[10px] font-bold ${on ? 'bg-white border-white text-black' : 'border-zinc-600'}">${on ? '✓' : ''}</span>
+                    </button>
+                    <div class="flex items-center justify-between mt-auto pt-1">
+                      <span class="text-[10px] text-zinc-500">${mast}/${c.items.length}習得</span>
+                      <button onclick="openCountryModal('${c.country}')" class="px-2 py-0.5 rounded bg-bg border border-borderSubtle text-[10px] font-bold text-zinc-300">国別コンボ</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        dockHtml = renderBottomDock(pool.length, 'startSelectedCountries()', false);
+      } else {
+        // 完成マップ図鑑タブ（赤シート対応）
+        const legend = LEGEND_COLORS[atlasGroup] || {};
+        contentHtml = `
+          <div class="flex-1 flex flex-col px-3 pt-2.5 pb-6 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 flex-1">
+                ${GROUPS.map(g => `
+                  <button onclick="setAtlasGroup('${g.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border fast-tr ${atlasGroup === g.id ? 'bg-white text-black border-white' : 'bg-surface text-zinc-400 border-borderSubtle'}">${g.short}</button>
+                `).join('')}
+              </div>
+              <button onclick="toggleAtlasRedSheet()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold shrink-0 border fast-tr ${atlasRedSheet ? 'bg-red-500/20 border-red-500 text-red-300' : 'bg-surface border-borderSubtle text-zinc-300'}">
+                赤シート${atlasRedSheet ? ' ON' : ''}
+              </button>
+            </div>
+
+            <!-- 凡例（赤シートON時は文字隠し） -->
+            <div class="flex flex-wrap gap-1.5 bg-surface border border-borderSubtle rounded-xl p-2.5">
+              ${Object.entries(legend).map(([k, col]) => `
+                <div class="flex items-center gap-1.5 text-[11px] font-semibold mr-1">
+                  <span class="w-3 h-3 rounded-sm shrink-0" style="background:${col}"></span>
+                  <span class="${atlasRedSheet ? 'bg-red-950/80 text-transparent rounded px-1 select-none' : 'text-zinc-200'}">${k}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- 図鑑マップ本体 -->
+            <div class="relative w-full h-[350px] sm:h-[410px] rounded-2xl overflow-hidden border border-borderSubtle ${settings.mapDark ? 'map-dark' : 'map-light'}">
+              <div id="atlas-map-canvas" class="w-full h-full"></div>
+              <div class="absolute bottom-2.5 right-2.5 flex gap-1.5">
+                <button onclick="zoomMap(1.5)" class="w-8 h-8 rounded-lg bg-black/70 text-white text-sm font-bold">+</button>
+                <button onclick="zoomMap(0.67)" class="w-8 h-8 rounded-lg bg-black/70 text-white text-sm font-bold">−</button>
+                <button onclick="resetMapZoom()" class="px-2 h-8 rounded-lg bg-black/70 text-white text-[11px] font-bold">戻す</button>
+              </div>
+              <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/70 text-[11px] font-bold text-white">
+                国をタップで属性確認
+              </div>
+            </div>
+
+            ${atlasGroup === 'be_ch' ? `
+              <div class="relative w-full h-[230px] rounded-2xl overflow-hidden border border-borderSubtle ${settings.mapDark ? 'map-dark' : 'map-light'}">
+                <div id="atlas-map-canvas-2" class="w-full h-full"></div>
+              </div>
+            ` : ''}
+
+            ${atlasSelected ? `
+              <div class="bg-surface border border-zinc-600 rounded-xl p-3.5 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-white">${atlasSelected.name}</span>
+                  <span class="text-xs font-extrabold text-emerald-400">${atlasSelected.attr}</span>
+                </div>
+                <p class="text-xs text-zinc-300 leading-relaxed">${atlasSelected.note}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        <div class="min-h-[100dvh] max-w-xl mx-auto flex flex-col">
+          <header class="sticky top-0 z-20 bg-bg/95 backdrop-blur border-b border-borderSubtle px-3 safe-pt pb-2 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold tracking-tight text-white">白地図マスター</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-surface border border-borderSubtle text-zinc-400 font-semibold">${masteredAll}/${ALL_QUESTIONS.length}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-amber-400">★${weakAll}</span>
+                <button onclick="openSettings()" class="px-2.5 py-1 rounded-lg bg-surface border border-borderSubtle text-xs font-bold text-zinc-200 fast-tr">設定</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1 bg-surface p-1 rounded-xl border border-borderSubtle">
+              ${[['group','グループ別'],['country','国・地域別'],['atlas','完成マップ図鑑']].map(([id, label]) => `
+                <button onclick="setTab('${id}')" class="py-1.5 rounded-lg text-xs font-bold fast-tr ${activeTab === id ? 'bg-white text-black' : 'text-zinc-400'}">${label}</button>
+              `).join('')}
+            </div>
+          </header>
+
+          ${contentHtml}
+          ${dockHtml}
+        </div>
+      `;
+
+      if (activeTab === 'atlas') {
+        requestAnimationFrame(() => drawAtlasMaps());
+      }
+    }
+
+    function renderBottomDock(count, startFn, showModeSelector) {
+      return `
+        <div class="fixed bottom-0 left-0 right-0 z-30 bg-[#0b0d10]/96 backdrop-blur border-t border-borderSubtle">
+          <div class="max-w-xl mx-auto px-3 pt-2 safe-pb space-y-2">
+            ${showModeSelector ? `
+              <div class="grid grid-cols-4 gap-1 bg-surface p-1 rounded-xl border border-borderSubtle text-[11px]">
+                ${[['cluster','エリア一括'],['single','1国指定'],['mix','ミックス'],['tap','地図タップ']].map(([v,l]) => `
+                  <button onclick="updateSetting('mode','${v}')" class="py-1.5 rounded-lg font-bold fast-tr ${settings.mode === v ? 'bg-white text-black' : 'text-zinc-400'}">${l}</button>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <div class="flex bg-surface p-0.5 rounded-lg border border-borderSubtle">
+                ${[['all','すべて'],['weak','未習得・苦手'],['starred','★のみ']].map(([v,l]) => `
+                  <button onclick="updateSetting('target','${v}')" class="px-2.5 py-1 rounded-md font-bold fast-tr ${settings.target === v ? 'bg-zinc-700 text-white' : 'text-zinc-400'}">${l}</button>
+                `).join('')}
+              </div>
+              <button onclick="updateSetting('loopWrong', !settings.loopWrong)" class="px-2.5 py-1 rounded-lg border font-bold fast-tr ${settings.loopWrong ? 'bg-zinc-800 border-zinc-500 text-white' : 'bg-surface border-borderSubtle text-zinc-500'}">
+                鬼周回: ${settings.loopWrong ? 'ON' : 'OFF'}
+              </button>
+            </div>
+
+            <button onclick="${startFn}" ${count === 0 ? 'disabled' : ''} class="w-full h-12 rounded-xl font-extrabold text-sm fast-tr flex items-center justify-center gap-2 ${count > 0 ? 'bg-white text-black active:bg-zinc-200' : 'bg-zinc-800 text-zinc-500'}">
+              <span>テスト開始</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-black/15">${count}問</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function drawAtlasMaps() {
+      const c1 = document.getElementById('atlas-map-canvas');
+      if (!c1) return;
+      const palette = LEGEND_COLORS[atlasGroup] || {};
+      const colorMap = {};
+      const splitColors = {};
+
+      // クラスタ定義から色マップを構築
+      const clusters = CLUSTER_QUESTIONS.filter(q => q.group === atlasGroup && palette[q.answer]);
+      clusters.forEach(cl => {
+        const col = palette[cl.answer];
+        (cl.isos || []).forEach(iso => { colorMap[iso] = col; });
+        (cl.splits || []).forEach(sp => { splitColors[sp] = col; });
+      });
+
+      const onTap = (iso) => {
+        const hitCl = clusters.find(cl => (cl.isos || []).includes(iso));
+        const hitSg = SINGLE_QUESTIONS.find(q => q.group === atlasGroup && (q.isos || []).includes(iso));
+        if (hitSg || hitCl) {
+          atlasSelected = {
+            name: (hitSg && hitSg.country) || ISO_NAMES[iso] || iso,
+            attr: (hitSg && hitSg.answer) || (hitCl && hitCl.answer) || '',
+            note: (hitSg && hitSg.note) || (hitCl && hitCl.note) || ''
+          };
+          render();
+        }
+      };
+
+      if (atlasGroup === 'be_ch') {
+        renderGeoMap(c1, { mapType: 'belgium', colorMap, onClickIso: onTap, showHint: !atlasRedSheet });
+        const c2 = document.getElementById('atlas-map-canvas-2');
+        if (c2) renderGeoMap(c2, { mapType: 'switzerland', colorMap, onClickIso: onTap, showHint: !atlasRedSheet });
+      } else {
+        const grp = GROUPS.find(g => g.id === atlasGroup);
+        renderGeoMap(c1, { mapType: grp.mapType, colorMap, splitColors, onClickIso: onTap, showHint: false });
+      }
+    }
+
+    // =========================================================================
+    // 8. テスト起動 & 100dvh固定テスト画面
+    // =========================================================================
+    function startGroup(gid) {
+      const pool = getPoolForGroups([gid], settings.mode);
+      launchSession(pool, settings.mode, false);
+    }
+
+    function startSelectedGroups() {
+      const pool = getPoolForGroups([...selectedGroups], settings.mode);
+      launchSession(pool, settings.mode, false);
+    }
+
+    function startTricky() {
+      const pool = applyFilter(ALL_QUESTIONS.filter(q => q.isTricky));
+      launchSession(pool, 'mix', false);
+    }
+
+    function startSelectedCountries() {
+      const allC = getCountryEntries().filter(c => {
+        if (countryFilter.region !== 'all' && c.region !== countryFilter.region) return false;
+        if (countryFilter.search.trim() && !c.country.toLowerCase().includes(countryFilter.search.trim().toLowerCase())) return false;
+        return true;
+      });
+      const qs = selectedCountries.size > 0
+        ? SINGLE_QUESTIONS.filter(q => selectedCountries.has(q.country))
+        : allC.flatMap(c => c.items);
+      launchSession(applyFilter(qs), 'single', true);
+    }
+
+    function startSingleCountry(name) {
+      closeModal('country-modal');
+      launchSession(SINGLE_QUESTIONS.filter(q => q.country === name), 'single', true);
+    }
+
+    function launchSession(pool, mode, groupByCountry) {
+      if (!pool || pool.length === 0) {
+        showToast('条件に一致する問題がありません');
+        return;
+      }
+      clearTimer();
+
+      let queue = [];
+      if (groupByCountry) {
+        const map = new Map();
+        pool.forEach(q => {
+          const k = q.country || q.id;
+          if (!map.has(k)) map.set(k, []);
+          map.get(k).push(q);
+        });
+        shuffle([...map.keys()]).forEach(k => queue.push(...map.get(k)));
+      } else {
+        queue = shuffle(pool);
+      }
+
+      session = {
+        mode,
+        queue,
+        index: 0,
+        streak: 0,
+        answered: false,
+        chosen: null,
+        choices: [],
+        showHint: false,
+        results: [],
+        history: [],
+      };
+
+      prepareQuestion();
+      activeView = 'quiz';
+      render();
+    }
+
+    function prepareQuestion() {
+      const q = session.queue[session.index];
+      session.answered = false;
+      session.chosen = null;
+      session.showHint = false;
+
+      if (q.choices) {
+        // 6択までなら全カテゴリ表示、それ以上（8択の旧宗主国など）は正解含む6択に厳選して親指操作を快適に
+        if (q.choices.length <= 6) {
+          session.choices = shuffle(q.choices);
+        } else {
+          const dist = shuffle(q.choices.filter(x => x !== q.answer)).slice(0, 5);
+          session.choices = shuffle([q.answer, ...dist]);
+        }
+      } else {
+        const pool = GROUP_CHOICES[q.group] || [];
+        const dist = shuffle(pool.filter(x => x !== q.answer)).slice(0, 3);
+        session.choices = shuffle([q.answer, ...dist]);
+      }
+    }
+
+    function renderQuiz(root) {
+      const q = session.queue[session.index];
+      const rec = getRec(q.id);
+      const pct = Math.round(((session.index + (session.answered ? 1 : 0)) / session.queue.length) * 100);
+      const isTapMode = session.mode === 'tap';
+      const isCorrect = session.answered && (isTapMode ? (q.isos || []).includes(session.chosen) : session.chosen === q.answer);
+      const modeBadge = q.kind === 'cluster' ? 'エリア一括' : (isTapMode ? '地図タップ' : '1国指定');
+
+      root.innerHTML = `
+        <div class="h-[100dvh] overflow-hidden max-w-xl mx-auto flex flex-col bg-bg select-none">
+          <!-- 極薄進捗バー -->
+          <div class="h-1 bg-surface shrink-0">
+            <div class="h-full bg-white transition-all duration-150" style="width:${pct}%"></div>
+          </div>
+
+          <!-- 上部コンパクトバー -->
+          <div class="px-2.5 py-1.5 safe-pt flex items-center justify-between gap-1 text-xs shrink-0">
+            <div class="flex items-center gap-1.5">
+              <button onclick="goHome()" class="w-7 h-7 rounded-lg bg-surface border border-borderSubtle text-zinc-300 font-bold fast-tr">✕</button>
+              <span class="px-2 py-0.5 rounded-md bg-surface border border-borderSubtle text-[10px] font-bold text-zinc-300">${modeBadge}</span>
+              <span class="font-bold text-zinc-200">${session.index + 1}/${session.queue.length}</span>
+              ${session.streak >= 2 ? `<span class="text-emerald-400 font-bold">🔥${session.streak}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="undoAction()" ${session.history.length === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-surface border border-borderSubtle font-bold ${session.history.length > 0 ? 'text-zinc-200' : 'text-zinc-600'}" title="1問戻る">↩</button>
+              <button onclick="toggleWeak('${q.id}')" class="w-7 h-7 rounded-lg bg-surface border border-borderSubtle font-bold ${rec.weak ? 'text-amber-400 border-amber-500/50' : 'text-zinc-400'}" title="苦手">★</button>
+              <button onclick="toggleHint()" class="w-7 h-7 rounded-lg bg-surface border border-borderSubtle font-bold ${session.showHint ? 'text-white border-zinc-400' : 'text-zinc-400'}" title="国名ヒント">👁</button>
+              <button onclick="updateSetting('mapDark', !settings.mapDark)" class="w-7 h-7 rounded-lg bg-surface border border-borderSubtle text-zinc-300 font-bold" title="白地図テーマ">${settings.mapDark ? '☀' : '☾'}</button>
+            </div>
+          </div>
+
+          <!-- 上部メイン：インタラクティブ白地図 -->
+          <div class="flex-1 min-h-0 px-2.5 pb-1.5 relative">
+            <div class="w-full h-full rounded-2xl overflow-hidden border border-borderSubtle relative ${settings.mapDark ? 'map-dark' : 'map-light'}">
+              <div id="quiz-map-canvas" class="w-full h-full"></div>
+
+              <!-- ズーム・リセット -->
+              <div class="absolute bottom-2 right-2 flex gap-1">
+                <button onclick="zoomMap(1.5)" class="w-7 h-7 rounded-lg bg-black/65 text-white text-sm font-bold">+</button>
+                <button onclick="zoomMap(0.67)" class="w-7 h-7 rounded-lg bg-black/65 text-white text-sm font-bold">−</button>
+                <button onclick="resetMapZoom()" class="px-1.5 h-7 rounded-lg bg-black/65 text-white text-[10px] font-bold">戻す</button>
+              </div>
+
+              <!-- 正解フラッシュ -->
+              ${session.answered && isCorrect ? `
+                <div class="absolute top-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-lg whitespace-nowrap">
+                  ✓ ${q.answer}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- 問題プロンプトバー -->
+          <div class="px-3 pb-1.5 flex items-center justify-between gap-2 shrink-0">
+            <div class="text-xs font-extrabold text-white truncate">
+              ${isTapMode ? `「${q.answer}」の ${q.country || ''} を地図上でタップ！` : q.prompt}
+            </div>
+            <button onclick="updateSetting('loopWrong', !settings.loopWrong)" class="px-2 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${settings.loopWrong ? 'bg-zinc-800 border-zinc-500 text-white' : 'bg-surface border-borderSubtle text-zinc-500'}">鬼:${settings.loopWrong ? 'ON' : 'OFF'}</button>
+          </div>
+
+          <!-- 下部親指ゾーン -->
+          <div class="shrink-0 px-2.5 safe-pb">
+            ${session.answered && !isCorrect ? `
+              <!-- 誤答時：構成国・見分けポイント＆タップ即送り -->
+              <div onclick="nextQuestion()" class="bg-surface border border-red-500/60 rounded-2xl p-3 space-y-2 cursor-pointer fast-tr">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-emerald-400">✓ 正解：${q.answer}</span>
+                  ${!isTapMode ? `<span class="text-[11px] font-bold text-red-400">✕ 選択：${session.chosen}</span>` : ''}
+                </div>
+                <div class="bg-bg border border-borderSubtle rounded-xl p-2.5 text-xs text-zinc-200 leading-snug">
+                  <span class="text-[10px] font-bold text-zinc-400 block mb-0.5">構成国・見分けポイント</span>
+                  ${q.note}
+                </div>
+                <div class="w-full py-2.5 rounded-xl bg-white text-black font-extrabold text-sm text-center">
+                  タップして次へ
+                </div>
+              </div>
+            ` : (isTapMode ? `
+              <div class="bg-surface border border-borderSubtle rounded-2xl p-3 text-center space-y-1.5">
+                <div class="text-xs text-zinc-400">上の白地図から該当する国・エリアを直接タップしてください</div>
+                ${session.answered && isCorrect && settings.autoSpeed === 0 ? `
+                  <button onclick="nextQuestion()" class="w-full py-3 rounded-xl bg-white text-black font-extrabold text-sm">次へ</button>
+                ` : ''}
+              </div>
+            ` : `
+              <div class="grid grid-cols-2 gap-1.5">
+                ${session.choices.map((c, idx) => {
+                  let cls = 'bg-surface border-borderSubtle text-white hover:bg-surfaceHover';
+                  if (session.answered) {
+                    if (c === q.answer) cls = 'bg-emerald-500/20 border-emerald-500 text-emerald-200';
+                    else if (c === session.chosen) cls = 'bg-red-500/20 border-red-500 text-red-200';
+                    else cls = 'bg-surface/40 border-borderSubtle text-zinc-600 opacity-45';
+                  }
+                  const btnH = session.choices.length > 4 ? 'min-h-[50px]' : 'min-h-[62px]';
+                  return `
+                    <button onclick="answerChoice(${idx})" ${session.answered ? 'disabled' : ''} class="${btnH} px-2 py-1.5 rounded-xl border font-bold text-xs sm:text-sm leading-tight text-center flex items-center justify-center fast-tr ${cls}">
+                      ${c}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              ${session.answered && isCorrect && settings.autoSpeed === 0 ? `
+                <button onclick="nextQuestion()" class="w-full mt-2 py-3 rounded-xl bg-white text-black font-extrabold text-sm">次へ</button>
+              ` : ''}
+            `)}
+          </div>
+        </div>
+      `;
+
+      requestAnimationFrame(() => {
+        const canvas = document.getElementById('quiz-map-canvas');
+        if (!canvas) return;
+        const clickableIsos = new Set(SINGLE_QUESTIONS.filter(x => x.mapType === q.mapType).flatMap(x => x.isos || []));
+        renderGeoMap(canvas, {
+          mapType: q.mapType,
+          highlightIsos: isTapMode ? (session.answered ? q.isos : []) : q.isos,
+          highlightSplits: isTapMode ? [] : (q.splits || []),
+          callouts: isTapMode ? [] : (q.callouts || []),
+          status: session.answered ? (isCorrect ? 'correct' : 'target') : 'target',
+          showHint: session.showHint || (session.answered && q.kind === 'single'),
+          clickableIsos,
+          onClickIso: isTapMode && !session.answered ? (iso) => answerMapTap(iso) : null,
+        });
+      });
+    }
+
+    function answerChoice(idx) {
+      if (session.answered) return;
+      const q = session.queue[session.index];
+      const val = session.choices[idx];
+      processAnswer(val, val === q.answer);
+    }
+
+    function answerMapTap(iso) {
+      if (session.answered) return;
+      const q = session.queue[session.index];
+      processAnswer(iso, (q.isos || []).includes(iso));
+    }
+
+    function processAnswer(chosenVal, ok) {
+      const q = session.queue[session.index];
+      const rec = getRec(q.id);
+
+      session.history.push({
+        index: session.index,
+        streak: session.streak,
+        qLen: session.queue.length,
+        rLen: session.results.length,
+        recId: q.id,
+        prevRec: { ...rec },
+      });
+
+      session.answered = true;
+      session.chosen = chosenVal;
+
+      if (ok) {
+        rec.c++;
+        rec.lastWrong = false;
+        session.streak++;
+      } else {
+        rec.w++;
+        rec.lastWrong = true;
+        session.streak = 0;
+        if (settings.loopWrong) session.queue.push(q);
+      }
+      saveState();
+      session.results.push({ q, ok });
+      render();
+
+      if (ok && settings.autoSpeed > 0) {
+        clearTimer();
+        autoTimer = setTimeout(() => nextQuestion(), settings.autoSpeed);
+      }
+    }
+
+    function nextQuestion() {
+      clearTimer();
+      if (session.index + 1 < session.queue.length) {
+        session.index++;
+        prepareQuestion();
+        render();
+      } else {
+        activeView = 'result';
+        render();
+      }
+    }
+
+    function undoAction() {
+      clearTimer();
+      if (session.history.length === 0) return;
+      const h = session.history.pop();
+      progress[h.recId] = h.prevRec;
+      saveState();
+      session.index = h.index;
+      session.streak = h.streak;
+      session.queue.length = h.qLen;
+      session.results.length = h.rLen;
+      prepareQuestion();
+      showToast('1問戻しました');
+      render();
+    }
+
+    function toggleHint() {
+      session.showHint = !session.showHint;
+      render();
+    }
+
+    // =========================================================================
+    // 9. リザルト画面
+    // =========================================================================
+    function renderResult(root) {
+      const total = session.results.length;
+      const okCount = session.results.filter(r => r.ok).length;
+      const rate = total > 0 ? Math.round((okCount / total) * 100) : 0;
+      const wrongMap = new Map();
+      session.results.filter(r => !r.ok).forEach(r => wrongMap.set(r.q.id, r.q));
+      const wrongs = [...wrongMap.values()];
+
+      root.innerHTML = `
+        <div class="min-h-[100dvh] max-w-xl mx-auto px-3 py-5 safe-pb space-y-4">
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-6 text-center space-y-3">
+            <div class="text-xs font-bold text-zinc-400">テスト完了</div>
+            <div class="text-5xl font-extrabold text-white">${rate}<span class="text-lg text-zinc-400 ml-1">%</span></div>
+            <div class="text-sm text-zinc-300">${total}回中 <span class="text-emerald-400 font-bold">${okCount}回</span> 正解</div>
+            <div class="grid grid-cols-1 gap-2 pt-3">
+              ${wrongs.length > 0 ? `<button onclick="retryWrongs()" class="w-full py-3.5 rounded-xl bg-white text-black font-extrabold text-sm fast-tr">間違えた ${wrongs.length}問だけ即リトライ</button>` : ''}
+              <button onclick="goHome()" class="w-full py-3.5 rounded-xl bg-bg border border-borderSubtle text-zinc-200 font-bold text-sm fast-tr">ホームに戻る</button>
+            </div>
+          </div>
+
+          ${wrongs.length > 0 ? `
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-zinc-400 px-1">間違えた問題（${wrongs.length}問）</div>
+              ${wrongs.map(q => `
+                <div class="bg-surface border border-borderSubtle rounded-xl p-3 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-zinc-300">${q.country || q.prompt}</span>
+                    <span class="text-xs font-extrabold text-emerald-400 shrink-0">${q.answer}</span>
+                  </div>
+                  <p class="text-xs text-zinc-400 leading-snug">${q.note}</p>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function retryWrongs() {
+      const seen = new Set();
+      const unique = [];
+      session.results.filter(r => !r.ok).forEach(r => {
+        if (!seen.has(r.q.id)) { seen.add(r.q.id); unique.push(r.q); }
+      });
+      launchSession(unique, session.mode, false);
+    }
+
+    // =========================================================================
+    // 10. UIヘルパー・モーダル・データ管理
+    // =========================================================================
+    function toggleGroup(id) {
+      if (selectedGroups.has(id)) selectedGroups.delete(id);
+      else selectedGroups.add(id);
+      render();
+    }
+    function selectAllGroups(all) {
+      selectedGroups = all ? new Set(GROUPS.map(g => g.id)) : new Set();
+      render();
+    }
+    function toggleCountry(name) {
+      if (selectedCountries.has(name)) selectedCountries.delete(name);
+      else selectedCountries.add(name);
+      render();
+    }
+    function setCountryRegion(r) { countryFilter.region = r; render(); }
+    function setCountrySearch(v) { countryFilter.search = v; render(); }
+    function selectVisibleCountries(all) {
+      const vis = getCountryEntries().filter(c => {
+        if (countryFilter.region !== 'all' && c.region !== countryFilter.region) return false;
+        if (countryFilter.search.trim() && !c.country.toLowerCase().includes(countryFilter.search.trim().toLowerCase())) return false;
+        return true;
+      });
+      if (all) vis.forEach(c => selectedCountries.add(c.country));
+      else vis.forEach(c => selectedCountries.delete(c.country));
+      render();
+    }
+    function setAtlasGroup(g) { atlasGroup = g; atlasSelected = null; render(); }
+    function toggleAtlasRedSheet() { atlasRedSheet = !atlasRedSheet; render(); }
+
+    function toggleWeak(id) {
+      const r = getRec(id);
+      r.weak = !r.weak;
+      saveState();
+      render();
+    }
+
+    function updateSetting(k, v) {
+      settings[k] = v;
+      saveState();
+      render();
+    }
+
+    function openCountryModal(name) {
+      const items = SINGLE_QUESTIONS.filter(q => q.country === name);
+      document.getElementById('country-modal-body').innerHTML = `
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-white">${name}</h3>
+          <button onclick="closeModal('country-modal')" class="px-2.5 py-1 rounded-lg bg-bg border border-borderSubtle text-xs text-zinc-300">✕</button>
+        </div>
+        <div class="space-y-2">
+          ${items.map(q => `
+            <div class="bg-bg border border-borderSubtle rounded-xl p-3 space-y-1">
+              <div class="text-[11px] text-zinc-400">${q.prompt}</div>
+              <div class="text-sm font-extrabold text-emerald-400">${q.answer}</div>
+              <div class="text-xs text-zinc-400">${q.note}</div>
+            </div>
+          `).join('')}
+        </div>
+        <button onclick="startSingleCountry('${name}')" class="w-full py-3 rounded-xl bg-white text-black font-extrabold text-sm fast-tr">この国のコンボを開始（${items.length}問）</button>
+      `;
+      const m = document.getElementById('country-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function openSettings() {
+      renderSettingsModal();
+      const m = document.getElementById('settings-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function renderSettingsModal() {
+      document.getElementById('set-speed-group').innerHTML = [[200,'爆速'],[250,'速い'],[450,'標準'],[0,'手動']].map(([v,l]) => `
+        <button onclick="updateSetting('autoSpeed',${v});renderSettingsModal();" class="py-1.5 rounded-lg text-xs font-bold ${settings.autoSpeed === v ? 'bg-white text-black' : 'text-zinc-400'}">${l}</button>
+      `).join('');
+
+      document.getElementById('set-loop').checked = settings.loopWrong;
+      document.getElementById('set-mapdark').checked = settings.mapDark;
+
+      document.getElementById('reset-area').innerHTML = `
+        <button onclick="confirmReset()" class="w-full py-2.5 rounded-xl bg-red-950/40 border border-red-900/60 text-xs font-bold text-red-400">学習履歴をすべてリセット</button>
+      `;
+    }
+
+    function confirmReset() {
+      document.getElementById('reset-area').innerHTML = `
+        <div class="p-3 rounded-xl bg-red-950/40 border border-red-900/70 space-y-2">
+          <div class="text-xs text-red-300 font-bold">すべての履歴と苦手★を消去しますか？</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="renderSettingsModal()" class="py-2 rounded-lg bg-surface border border-borderSubtle text-xs text-zinc-300">キャンセル</button>
+            <button onclick="execReset()" class="py-2 rounded-lg bg-red-600 text-xs font-bold text-white">実行</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function execReset() {
+      progress = {};
+      saveState();
+      closeModal('settings-modal');
+      showToast('履歴をリセットしました');
+      render();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify({ progress, settings, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `geo_blankmap_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('エクスポートしました');
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const d = JSON.parse(ev.target.result);
+          if (d && typeof d.progress === 'object') {
+            progress = d.progress;
+            if (d.settings) settings = { ...settings, ...d.settings };
+            saveState();
+            closeModal('settings-modal');
+            showToast('インポートしました');
+            render();
+          } else showToast('無効なJSONです');
+        } catch (err) { showToast('読み込みに失敗しました'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // 初期化
+    loadState();
+    render();
+    loadWorldAtlas();
+  </script>
+</body>
+</html>
