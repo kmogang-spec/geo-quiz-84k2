@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>和歌の修辞法・句切れ｜共通テスト解法定着</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0D0E11;
+      --surface: #15171C;
+      --surface-2: #1D2027;
+      --border: #272B35;
+      --border-strong: #3A404F;
+      --text: #F2F3F5;
+      --sub: #9198A9;
+      --accent: #E05242;
+      --accent-soft: rgba(224, 82, 66, 0.16);
+      --ok: #2FBF71;
+      --ok-soft: rgba(47, 191, 113, 0.16);
+      --warn: #E5A00D;
+      --warn-soft: rgba(229, 160, 13, 0.16);
+      --info: #4D8BF0;
+      --info-soft: rgba(77, 139, 240, 0.16);
+      --sheet-bg: #E05242;
+      --waka-hl: rgba(224, 82, 66, 0.25);
+    }
+    [data-theme="light"] {
+      --bg: #F6F4EE;
+      --surface: #FFFFFF;
+      --surface-2: #EFECE4;
+      --border: #DFDBD0;
+      --border-strong: #C2BCB0;
+      --text: #18181B;
+      --sub: #66655F;
+      --accent: #D63E2E;
+      --accent-soft: rgba(214, 62, 46, 0.12);
+      --ok: #1E9454;
+      --ok-soft: rgba(30, 148, 84, 0.13);
+      --warn: #C28204;
+      --warn-soft: rgba(194, 130, 4, 0.14);
+      --info: #2563EB;
+      --info-soft: rgba(37, 99, 235, 0.12);
+      --sheet-bg: #D63E2E;
+      --waka-hl: rgba(214, 62, 46, 0.16);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    button {
+      font-family: inherit; cursor: pointer; color: inherit;
+      background: transparent; border: none; padding: 0;
+    }
+    button:disabled { cursor: default; }
+    .font-mincho { font-family: "Shippori Mincho", "Hiragino Mincho ProN", "YuMincho", serif; }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .container { width: 100%; max-width: 780px; margin: 0 auto; padding: 0 16px; }
+
+    /* ヘッダー */
+    .header {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg); border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      height: 50px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-bar { width: 4px; height: 18px; border-radius: 99px; background: var(--accent); flex-shrink: 0; }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: 0.05em; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--sub); white-space: nowrap; }
+    .hdr-right { display: flex; align-items: center; gap: 8px; }
+    .prog-mini { display: flex; align-items: center; gap: 6px; }
+    .prog-track { width: 58px; height: 5px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--ok); width: 0%; transition: width 0.2s; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--sub); transition: color 0.12s, background 0.12s;
+    }
+    .icon-btn:hover { color: var(--text); background: var(--surface-2); }
+
+    .nav-bar { display: flex; border-top: 1px solid var(--border); }
+    .nav-tab {
+      flex: 1; height: 42px; font-size: 13px; font-weight: 500; color: var(--sub);
+      border-bottom: 2px solid transparent; transition: all 0.12s;
+    }
+    .nav-tab.active { color: var(--text); font-weight: 700; border-bottom-color: var(--accent); }
+
+    /* サーフェス・共通 */
+    .surface { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+    .surface-2 { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
+    .divider { border-top: 1px solid var(--border); padding-top: 14px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--sub); font-size: 12px; font-weight: 500;
+      transition: all 0.12s; user-select: none;
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 700; }
+
+    .btn-primary {
+      background: var(--accent); color: #fff; font-weight: 700; border-radius: 12px;
+      transition: opacity 0.12s, transform 0.08s;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-contrast {
+      background: var(--text); color: var(--bg); font-weight: 700; border-radius: 12px;
+      transition: opacity 0.12s, transform 0.08s;
+    }
+    .btn-contrast:active { transform: scale(0.985); }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap;
+    }
+    .badge-know { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+    .badge-gram { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+    .badge-logic { background: var(--info-soft); color: var(--info); border: 1px solid var(--info); }
+    .badge-cat { background: var(--surface-2); color: var(--sub); border: 1px solid var(--border); }
+
+    .sec-label { font-size: 11px; font-weight: 700; color: var(--sub); letter-spacing: 0.06em; margin-bottom: 8px; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .main-area { padding: 18px 0 48px; }
+    .setup-card { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* 演習画面 */
+    .quiz-wrap { padding: 14px 0 110px; display: flex; flex-direction: column; gap: 14px; }
+    .quiz-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .quiz-bar-track { width: 100%; height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+    .quiz-bar-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.2s; }
+
+    /* 和歌表示カード */
+    .waka-card {
+      padding: 18px 18px 16px;
+      border-left: 3px solid var(--accent);
+    }
+    .waka-context {
+      font-size: 12px; color: var(--sub); margin-bottom: 10px;
+      padding: 8px 10px; border-radius: 8px; background: var(--surface-2);
+    }
+    .waka-verse {
+      font-size: clamp(18px, 4.6vw, 23px);
+      font-weight: 700; line-height: 1.85; letter-spacing: 0.06em;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .waka-hl {
+      background: var(--waka-hl);
+      border-bottom: 2px solid var(--accent);
+      padding: 0 3px; border-radius: 3px;
+    }
+    .waka-q {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+      font-size: 14px; font-weight: 700; line-height: 1.65;
+    }
+
+    /* 選択肢 */
+    .choices-col { display: flex; flex-direction: column; gap: 8px; }
+    .choice-btn {
+      width: 100%; text-align: left;
+      padding: 13px 14px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--surface);
+      display: flex; align-items: flex-start; gap: 10px;
+      transition: all 0.12s;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-2); }
+    .choice-idx {
+      width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; background: var(--surface-2); color: var(--sub);
+      margin-top: 1px;
+    }
+    .choice-txt { font-size: 13.5px; font-weight: 500; line-height: 1.55; flex: 1; }
+
+    /* 詳細解説パネル（5要素構造化） */
+    .exp-panel {
+      display: flex; flex-direction: column; gap: 12px;
+      animation: fadeUp 0.18s ease-out;
+    }
+    .verdict-bar {
+      padding: 12px 14px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border: 1.5px solid var(--border);
+    }
+    .exp-block { padding: 14px 16px; }
+    .exp-h {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--sub); margin: 0 0 8px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .exp-h-dot { width: 6px; height: 6px; border-radius: 99px; background: var(--accent); flex-shrink: 0; }
+    .exp-body { font-size: 13.5px; line-height: 1.75; }
+    .wrong-item {
+      padding: 9px 11px; border-radius: 8px; background: var(--surface-2);
+      border: 1px solid var(--border); margin-top: 7px; font-size: 13px; line-height: 1.65;
+    }
+    .wrong-item:first-child { margin-top: 0; }
+    .iron-rule {
+      padding: 13px 15px; border-radius: 12px;
+      background: var(--info-soft); border: 1px solid var(--info);
+      font-size: 13px; line-height: 1.7;
+    }
+
+    /* 固定フッターバー（次の問題へ） */
+    .fixed-footer {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+      background: var(--bg); border-top: 1px solid var(--border);
+      padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+    }
+    .fixed-footer-inner {
+      max-width: 780px; margin: 0 auto; display: flex; gap: 10px; align-items: center;
+    }
+
+    /* まとめ（定着ガイド） */
+    .sheet-bar {
+      position: sticky; top: 92px; z-index: 20;
+      padding: 10px 14px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .red-mask {
+      background: var(--sheet-bg) !important; color: transparent !important;
+      border-radius: 4px; user-select: none; cursor: pointer;
+    }
+    .guide-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .guide-table th, .guide-table td {
+      padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top;
+    }
+    .guide-table th { color: var(--sub); font-weight: 700; font-size: 11px; background: var(--surface-2); }
+    .guide-table tr:last-child td { border-bottom: none; }
+
+    /* トースト・モーダル */
+    .toast {
+      position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 60;
+      padding: 8px 16px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.35); white-space: nowrap;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.68);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 460px; max-height: 86dvh; overflow-y: auto;
+      padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    }
+    textarea {
+      width: 100%; border-radius: 10px; padding: 8px 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); font-size: 12px; font-family: inherit;
+    }
+    .kbd {
+      display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 11px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+    .shake { animation: shake 0.2s ease-in-out; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== ヘッダー ==================== -->
+  <header class="header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-bar"></span>
+          <h1 class="brand-title font-mincho">和歌の修辞法・句切れ</h1>
+          <span class="brand-sub">共通テスト解法定着</span>
+        </div>
+        <div class="hdr-right">
+          <div class="prog-mini" title="全50問の正答習得率">
+            <div class="prog-track"><div id="hdr-prog-fill" class="prog-fill"></div></div>
+            <span id="hdr-prog-txt" class="tabular" style="font-size:11px;font-weight:700;color:var(--sub);">0/50</span>
+          </div>
+          <button onclick="toggleTheme()" class="icon-btn" aria-label="テーマ切替">
+            <svg id="ic-sun" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+            <svg id="ic-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button onclick="openSettings()" class="icon-btn" aria-label="設定・データ管理">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="nav-bar">
+        <button onclick="switchTab('drill')" data-tab="drill" class="nav-tab active">演習（全50問）</button>
+        <button onclick="switchTab('guide')" data-tab="guide" class="nav-tab">定着ガイド（まとめ）</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ==================== メイン ==================== -->
+  <main class="container">
+
+    <!-- ===== TAB 1: 演習セットアップ ===== -->
+    <section id="view-setup" class="main-area">
+      <div class="surface setup-card">
+        <div>
+          <div class="sec-label">カテゴリ選択</div>
+          <div id="setup-cats" class="chip-wrap"></div>
+        </div>
+
+        <div class="divider">
+          <div class="sec-label">出題フィルター</div>
+          <div id="setup-filters" class="chip-wrap"></div>
+        </div>
+
+        <div class="divider">
+          <div class="sec-label">出題数</div>
+          <div id="setup-counts" class="chip-wrap"></div>
+        </div>
+
+        <div class="divider row-between">
+          <div style="font-size:13px;color:var(--sub);">対象 <strong id="setup-pool-cnt" class="tabular" style="font-size:16px;color:var(--text);">50</strong> 問</div>
+          <button onclick="startQuiz()" class="btn-primary" style="padding:12px 30px;font-size:14px;letter-spacing:0.06em;">演習スタート</button>
+        </div>
+      </div>
+
+      <div class="surface-2" style="margin-top:14px;padding:13px 15px;font-size:12px;color:var(--sub);line-height:1.7;">
+        <strong style="color:var(--text);">定着仕様（自動送りなし）：</strong>正解時でも必ず停止し、和歌の現代語訳・正解の核心ロジック・全誤答のバツ理由・本番の再現ポイントを表示します。根拠があいまいな正解は「★ 要復習」でマークしてください。<br>
+        ショートカット：<span class="kbd">1–4</span> 選択　<span class="kbd">Space</span> / <span class="kbd">Enter</span> 次の問題へ　<span class="kbd">W</span> 要復習切替
+      </div>
+    </section>
+
+    <!-- ===== TAB 1-B: 演習実行画面 ===== -->
+    <section id="view-quiz" class="quiz-wrap hidden">
+      <div class="quiz-top">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button onclick="exitQuiz()" class="pill" style="padding:5px 10px;">← 終了</button>
+          <span id="q-num" class="tabular" style="font-size:13px;font-weight:700;">1 / 10</span>
+          <span id="q-cat-badge" class="badge badge-cat"></span>
+          <span id="q-type-badge" class="badge"></span>
+        </div>
+        <button id="q-weak-top" onclick="toggleCurrentWeak()" class="pill" style="padding:5px 10px;">☆ 要復習</button>
+      </div>
+
+      <div class="quiz-bar-track"><div id="q-bar-fill" class="quiz-bar-fill"></div></div>
+
+      <!-- 和歌＆設問 -->
+      <div class="surface waka-card">
+        <div id="q-context" class="waka-context hidden"></div>
+        <div id="q-waka" class="waka-verse font-mincho"></div>
+        <div id="q-text" class="waka-q"></div>
+      </div>
+
+      <!-- 4択 -->
+      <div id="q-choices" class="choices-col"></div>
+
+      <!-- 解答後：5要素構造化詳細解説（正解時も必ず展開して停止） -->
+      <div id="q-explain" class="exp-panel hidden">
+        <div id="exp-verdict" class="verdict-bar">
+          <div id="exp-verdict-txt" style="font-size:15px;font-weight:700;"></div>
+          <button id="exp-weak-btn" onclick="toggleCurrentWeak()" class="pill" style="padding:6px 12px;">☆ 要復習にする</button>
+        </div>
+
+        <div class="surface exp-block">
+          <h3 class="exp-h"><span class="exp-h-dot"></span>和歌の現代語訳・出典</h3>
+          <div id="exp-source" style="font-size:12px;color:var(--sub);margin-bottom:6px;"></div>
+          <div id="exp-trans" class="exp-body" style="font-weight:500;"></div>
+        </div>
+
+        <div class="surface exp-block">
+          <h3 class="exp-h"><span class="exp-h-dot" style="background:var(--ok);"></span>なぜこれが正解か（核心ロジック）</h3>
+          <div id="exp-core" class="exp-body"></div>
+        </div>
+
+        <div class="surface exp-block">
+          <h3 class="exp-h"><span class="exp-h-dot" style="background:var(--accent);"></span>誤答選択肢の完全解体（なぜバツか）</h3>
+          <div id="exp-wrongs"></div>
+        </div>
+
+        <div class="iron-rule">
+          <div style="font-size:11px;font-weight:700;color:var(--info);margin-bottom:4px;letter-spacing:0.05em;">本番で再現するポイント</div>
+          <div id="exp-point"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 演習結果画面 -->
+    <section id="view-result" class="main-area hidden">
+      <div class="surface" style="padding:22px;text-align:center;">
+        <div style="font-size:11px;letter-spacing:0.2em;color:var(--sub);margin-bottom:14px;">SESSION RESULT</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;">
+          <div class="surface-2" style="padding:14px 8px;">
+            <div style="font-size:11px;color:var(--sub);">正答数</div>
+            <div class="tabular" style="font-size:22px;font-weight:700;"><span id="res-ok">0</span><span style="font-size:13px;color:var(--sub);">/<span id="res-all">0</span></span></div>
+          </div>
+          <div class="surface-2" style="padding:14px 8px;">
+            <div style="font-size:11px;color:var(--sub);">正答率</div>
+            <div id="res-rate" class="tabular" style="font-size:22px;font-weight:700;color:var(--accent);">0%</div>
+          </div>
+          <div class="surface-2" style="padding:14px 8px;">
+            <div style="font-size:11px;color:var(--sub);">要復習追加</div>
+            <div id="res-weak" class="tabular" style="font-size:22px;font-weight:700;color:var(--warn);">0</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;max-width:360px;margin:0 auto;">
+          <button id="res-retry-btn" onclick="retryWrong()" class="btn-primary hidden" style="padding:12px;font-size:14px;">間違えた問題だけ再演習</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button onclick="startQuiz()" class="btn-contrast" style="padding:11px;font-size:13px;">もう一度</button>
+            <button onclick="exitQuiz()" class="pill" style="padding:11px;font-size:13px;">設定へ戻る</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="res-wrong-wrap" class="surface hidden" style="margin-top:14px;padding:16px;">
+        <div style="font-size:12px;font-weight:700;color:var(--sub);margin-bottom:10px;">今回の誤答一覧（★要復習に自動登録済）</div>
+        <div id="res-wrong-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 2: 定着ガイド（まとめ） ===== -->
+    <section id="view-guide" class="main-area hidden">
+      <div class="surface sheet-bar">
+        <div style="font-size:13px;font-weight:700;">共通テスト必須エッセンス</div>
+        <button id="btn-redsheet" onclick="toggleRedSheet()" class="pill">赤シート OFF (R)</button>
+      </div>
+
+      <!-- 捨ててよい範囲 -->
+      <div class="surface" style="padding:14px 16px;margin-bottom:16px;border-left:3px solid var(--accent);font-size:12.5px;line-height:1.7;">
+        <strong style="color:var(--accent);">コスパ最優先の割り切り（捨ててよい範囲）：</strong><br>
+        物名（隠し題）・折句・マイナーな枕詞・本歌取りの出典丸暗記は共通テストで直接問われないため時間を使わない。本歌は必ず本文・注・資料で提示される。
+      </div>
+
+      <div id="guide-body" style="display:flex;flex-direction:column;gap:16px;"></div>
+    </section>
+
+  </main>
+
+  <!-- 固定フッターバー（解答後のみ表示） -->
+  <div id="quiz-footer" class="fixed-footer hidden">
+    <div class="fixed-footer-inner">
+      <button id="btn-next-q" onclick="nextQuestion()" class="btn-contrast" style="flex:1;height:48px;font-size:14px;letter-spacing:0.04em;">
+        次の問題へ → <span style="font-size:11px;font-weight:500;opacity:0.75;margin-left:4px;">(Space / Enter)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 設定・データ管理モーダル -->
+  <div id="modal-settings" class="modal-bg hidden" onclick="if(event.target===this) closeSettings()">
+    <div class="surface modal-box">
+      <div class="row-between">
+        <h2 style="margin:0;font-size:14px;font-weight:700;">カテゴリ別進捗・データ管理</h2>
+        <button onclick="closeSettings()" class="icon-btn" aria-label="閉じる">✕</button>
+      </div>
+      <div id="settings-stats" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div class="divider" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="sec-label" style="margin:0;">進捗データ移行（JSON）</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button onclick="exportJSON()" class="pill">進捗をコピー</button>
+          <button onclick="document.getElementById('imp-box').classList.toggle('hidden')" class="pill">進捗を復元</button>
+        </div>
+        <div id="imp-box" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <textarea id="imp-txt" rows="3" placeholder="JSONを貼り付け..."></textarea>
+          <button onclick="importJSON()" class="btn-primary" style="padding:9px;font-size:12px;">復元を実行</button>
+        </div>
+      </div>
+      <div class="divider">
+        <div id="rst-1">
+          <button onclick="document.getElementById('rst-1').classList.add('hidden');document.getElementById('rst-2').classList.remove('hidden');" class="pill" style="width:100%;border-color:var(--accent);color:var(--accent);">学習履歴をリセット</button>
+        </div>
+        <div id="rst-2" class="hidden surface-2" style="padding:12px;text-align:center;">
+          <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px;">すべての履歴を消去しますか？</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button onclick="document.getElementById('rst-2').classList.add('hidden');document.getElementById('rst-1').classList.remove('hidden');" class="pill">キャンセル</button>
+            <button onclick="executeReset()" class="btn-primary" style="padding:7px;font-size:12px;">リセット</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 全50問データベース（実在定番歌のみ・5要素構造化解説つき）
+    // =========================================================================
+    const QUESTIONS = [
+      // ==================== カテゴリ1：句切れ（12問） ====================
+      {
+        id:"q01", cat:"kugire", type:"gram",
+        waka:"[[契りきな]] ／ かたみに袖を ／ しぼりつつ ／ 末の松山 ／ 波越さじとは",
+        source:"清原元輔（『後拾遺集』・百人一首42）",
+        trans:"固く約束しましたね。互いに涙で濡れた袖をしぼりながら、末の松山を波が越すことがないように、二人の愛は決して変わらないと。",
+        q:"この和歌の句切れとして最も適当なものを選べ。",
+        opts:["初句切れ","二句切れ","三句切れ","句切れなし"],
+        ans:0,
+        core:"初句「契りきな」の「き」は過去の助動詞の終止形、「な」は詠嘆の終助詞。ここで文が完全に言い切られているため「初句切れ」である。二句以下「かたみに袖を…波越さじとは」が本来は「契りきな」の前に来るべき内容であり、倒置法になっている。",
+        wrongs:[
+          "二句切れ：二句末「袖を」は格助詞「を」で終わっており、三句「しぼりつつ」へ続くため切れない。",
+          "三句切れ：三句末「しぼりつつ」の「つつ」は継続・反復を表す接続助詞であり、文は切れない。",
+          "句切れなし：初句末に終止形「き」＋終助詞「な」の明確な終止サインがあるため誤り。"
+        ],
+        point:"「終止形＋終助詞（な・かな・かし等）」を見つけたら即座に句切れ確定。初句切れは後ろが倒置になるパターンが非常に多い。"
+      },
+      {
+        id:"q02", cat:"kugire", type:"gram",
+        waka:"[[思ひきや]] ／ ひなの別れに ／ 衰へて ／ あまの縄たき ／ いさりせむとは",
+        source:"小野篁（『古今集』）",
+        trans:"思いもしようか、いや思いもしなかった。都を離れて田舎へ流される別れにやつれ果てて、漁師の縄をたぐり、漁をするような暮らしをしようとは。",
+        q:"この和歌の句切れとして最も適当なものを選べ。",
+        opts:["初句切れ","三句切れ","四句切れ","句切れなし"],
+        ans:0,
+        core:"初句「思ひきや」は、過去の助動詞「き」の終止形に反語の係助詞（終助詞的用法）「や」が付いた形で、「思っただろうか、いや思いもしなかった」と初句で完全に言い切っている。二句以下「ひなの別れに…いさりせむとは」が倒置されている典型的な初句切れである。",
+        wrongs:[
+          "三句切れ：三句末「衰へて」の「て」は接続助詞であり、四句以降へ続くため切れない。",
+          "四句切れ：四句末「縄たき」の「たき」は動詞「たく（手繰る）」の連用形（中止法）で五句「いさりせむ」へ続くため切れない。",
+          "句切れなし：初句末の「き（終止形）＋や（反語）」で文が完結しているため誤り。"
+        ],
+        point:"「思ひきや〜とは」は和歌の超定番構文。「思ひきや」で初句切れ＋後ろの「〜とは」が倒置と反射で見抜く。"
+      },
+      {
+        id:"q03", cat:"kugire", type:"gram",
+        waka:"花の色は ／ [[移りにけりな]] ／ いたづらに ／ わが身世にふる ／ ながめせしまに",
+        source:"小野小町（『古今集』・百人一首9）",
+        trans:"桜の花の色はすっかり褪せてしまったなあ。むなしく私がこの世を過ごして（長雨が降る間に）物思いにふけっていた間に。",
+        q:"この和歌の句切れとして最も適当なものを選べ。",
+        opts:["二句切れ","初句切れ","三句切れ","句切れなし"],
+        ans:0,
+        core:"二句「移りにけりな」は、完了の助動詞「ぬ」の連用形「に」＋詠嘆の助動詞「けり」の終止形＋詠嘆の終助詞「な」で構成され、ここで文が完結している。三句以下は「いたづらに〜せしまに」と原因・時間を後から補う倒置法である。",
+        wrongs:[
+          "初句切れ：初句「花の色は」は主語（係助詞「は」）であり、述語「移りにけりな」へ続くため切れない。",
+          "三句切れ：三句「いたづらに」は形容動詞の連用形（副詞的修飾）で下の句にかかるため切れない。",
+          "句切れなし：二句末の「けり（終止形）＋な（終助詞）」を見落としているため誤り。"
+        ],
+        point:"「〜にけりな」は詠嘆の終止形＋終助詞で100%句切れ。二句切れ＋倒置の代表例として押さえる。"
+      },
+      {
+        id:"q04", cat:"kugire", type:"gram",
+        waka:"春過ぎて ／ [[夏来にけらし]] ／ 白妙の ／ 衣ほすてふ ／ 天の香具山",
+        source:"持統天皇（『新古今集』・百人一首2）",
+        trans:"春が過ぎて夏が来たらしい。真っ白な衣を干すという、あの天の香具山（に白い衣が見えることよ）。",
+        q:"この和歌の句切れとして最も適当なものを選べ。",
+        opts:["二句切れ","初句切れ","三句切れ","四句切れ"],
+        ans:0,
+        core:"二句「夏来にけらし」の「けらし」は「けるらし」の約で、推定の助動詞の終止形。ここで文が言い切られるため「二句切れ」となる。下の句は「白妙の（枕詞）衣ほすてふ天の香具山」と体言止めで鮮やかな視覚情景を独立させている。",
+        wrongs:[
+          "初句切れ：初句「春過ぎて」の「て」は接続助詞であり、二句「夏来にけらし」へ続くため切れない。",
+          "三句切れ：三句「白妙の」は「衣」を導く枕詞（連体修飾）であり、切れない。",
+          "四句切れ：四句「衣ほすてふ」の「てふ（と言ふ）」は連体形で五句「天の香具山」を修飾するため切れない。"
+        ],
+        point:"「二句切れ＋結句の体言止め」は『新古今集』に多い構造。二句末の終止形「けらし」を正確に判定する。"
+      },
+      {
+        id:"q05", cat:"kugire", type:"gram",
+        waka:"ながからむ ／ [[心も知らず]] ／ 黒髪の ／ 乱れてけさは ／ ものをこそ思へ",
+        source:"待賢門院堀河（『千載集』・百人一首80）",
+        trans:"いつまでも変わらないあなたの心かどうかも分からない。黒髪が乱れるように心も乱れて、今朝は（別れのあと）深く物思いをしていることよ。",
+        q:"この和歌の句切れとして最も適当なものを選べ。",
+        opts:["二句切れ","三句切れ","四句切れ","句切れなし"],
+        ans:0,
+        core:"二句「心も知らず」の「ず」は打消の助動詞の終止形。ここで「（相手の心が長く続くかどうか）分からない」と一度言い切り、三句以降で「黒髪の乱れてけさはものをこそ思へ」と今の心情を述べている（二句切れ）。",
+        wrongs:[
+          "三句切れ：三句「黒髪の」は「乱れて」を導く枕詞であり、文は切れない。",
+          "四句切れ：四句「乱れてけさは」は係助詞「は」で主語・時を提示し、五句「ものをこそ思へ」へ続くため切れない。",
+          "句切れなし：「知らず」を連用形（〜ないで）と誤認しやすいが、意味上「分からない（のに）」と一度切れて、三句から新しい主語・述語構造が始まるため二句切れと取るのが定説。"
+        ],
+        point:"打消の助動詞「ず」は終止形と連用形が同形。後ろに別の節（「黒髪の乱れて〜」）が立つ場合は終止形＝句切れと判定する。"
+      },
+      {
+        id:"q06", cat:"kugire", type:"gram",
+        waka:"月見れば ／ 千々にものこそ ／ [[悲しけれ]] ／ わが身一つの ／ 秋にはあらねど",
+        source:"大江千里（『古今集』・百人一首23）",
+        trans:"月を見ると、あれこれと限りなく悲しく思われることよ。私一人だけのために来た秋ではないのだけれども。",
+        q:"この和歌の句切れとして最も適当なものを選べ。",
+        opts:["三句切れ","初句切れ","二句切れ","句切れなし"],
+        ans:0,
+        core:"二句の係助詞「こそ」を受け、三句末の形容詞「悲しけれ」が已然形で結んでいる（係り結びの完結）。係り結びの結びで文は完全に切れるため「三句切れ」。四・五句「わが身一つの秋にはあらねど」は逆接の接続助詞「ど」による倒置である。",
+        wrongs:[
+          "初句切れ：初句「月見れば」は已然形＋接続助詞「ば」（〜すると）であり、切れない。",
+          "二句切れ：二句「千々にものこそ」は係助詞「こそ」の途中であり、結びの三句へ続くため切れない。",
+          "句切れなし：係り結び「こそ〜悲しけれ」の完結を見落としている。五句末の「ど」が倒置である点も三句切れの強い傍証。"
+        ],
+        point:"「ぞ・なむ・や・か・こそ」を見つけたら、その「結び」の位置を確認する。結びが句末にあれば原則そこで句切れになる。"
+      },
+      {
+        id:"q07", cat:"kugire", type:"gram",
+        waka:"見渡せば ／ 花も紅葉も ／ [[なかりけり]] ／ 浦の苫屋の ／ 秋の夕暮",
+        source:"藤原定家（『新古今集』）",
+        trans:"あたりを見渡すと、華やかな桜の花も紅葉もまったくないことよ。ただ海辺の粗末な苫葺きの小屋がある秋の夕暮れよ。",
+        q:"この和歌の句切れとして最も適当なものを選べ。",
+        opts:["三句切れ","初句切れ","二句切れ","四句切れ"],
+        ans:0,
+        core:"三句末「なかりけり」の「けり」は気づき・詠嘆を表す助動詞の終止形。ここで上の句の述語が完結する「三句切れ」である。下の句は「浦の苫屋の秋の夕暮」という体言止めで、寂寥感あふれる情景を余韻深く提示している。",
+        wrongs:[
+          "初句切れ：初句「見渡せば」は已然形＋接続助詞「ば」で下に続くため切れない。",
+          "二句切れ：二句「花も紅葉も」は主語であり、述語「なかりけり」へ続くため切れない。",
+          "四句切れ：四句「浦の苫屋の」は格助詞「の」で五句「秋の夕暮」を修飾するため切れない。"
+        ],
+        point:"「三句切れ＋体言止め」は新古今調（三夕の歌など）の黄金パターン。三句末の終止形「けり」を逃さないこと。"
+      },
+      {
+        id:"q08", cat:"kugire", type:"gram",
+        waka:"山里は ／ 冬ぞ寂しさ ／ [[まさりける]] ／ 人目も草も ／ かれぬと思へば",
+        source:"源宗于（『古今集』・百人一首28）",
+        trans:"山里は冬こそいっそう寂しさがまさることよ。訪れる人の目も遠のき（離れ）、草も枯れてしまったと思うと。",
+        q:"この和歌の句切れとして最も適当なものを選べ。",
+        opts:["三句切れ","二句切れ","四句切れ","句切れなし"],
+        ans:0,
+        core:"二句の係助詞「ぞ」を受け、三句末の助動詞「ける」が連体形で結んでいる（係り結びの完結）。よって「三句切れ」。四・五句「人目も草もかれぬと思へば」は理由を後から添える倒置法である。",
+        wrongs:[
+          "二句切れ：二句末「寂しさ」は主語の一部であり、係助詞「ぞ」の結びである三句へ続くため切れない。",
+          "四句切れ：四句「人目も草も」は主語であり、五句「かれぬ」へ続くため切れない。",
+          "句切れなし：三句末「まさりける」が「ぞ」の結びで文を完結させているため誤り。"
+        ],
+        point:"五句末が「〜と思へば」「〜あらねど」「〜とは」など接続語・助詞で終わっている歌は、前のどこかに必ず句切れ（倒置）がある。"
+      },
+      {
+        id:"q09", cat:"kugire", type:"gram",
+        waka:"なげけとて ／ 月やはものを ／ [[思はする]] ／ かこち顔なる ／ わが涙かな",
+        source:"西行法師（『千載集』・百人一首86）",
+        trans:"嘆けといって月が私に物思いをさせるのだろうか、いやそうではない（恋のせいだ）。それなのに月のせいだと恨めしそうに流れる私の涙であることよ。",
+        q:"この和歌の句切れとして最も適当なものを選べ。",
+        opts:["三句切れ","初句切れ","二句切れ","句切れなし"],
+        ans:0,
+        core:"二句の反語の係助詞「やは」を受け、三句末の使役の助動詞「す」の連体形「思はする」で結んでいる（係り結びの完結）。よって「三句切れ」。下の句は「かこち顔なるわが涙かな」と詠嘆の体言＋終助詞「かな」で独立している。",
+        wrongs:[
+          "初句切れ：初句「なげけとて」の「とて」は引用＋接続（〜と言って）であり、下の「思はする」にかかるため切れない。",
+          "二句切れ：二句「月やはものを」は目的語「ものを」で終わっており、三句「思はする」へ続くため切れない。",
+          "句切れなし：「やは〜思はする」という反語の係り結びが三句末で完結しているため誤り。"
+        ],
+        point:"「やは〜連体形」「かは〜連体形」は反語の係り結び。結びの直後で必ず文が切れる。"
+      },
+      {
+        id:"q10", cat:"kugire", type:"gram",
+        waka:"天つ風 ／ 雲の通ひ路 ／ [[吹きとぢよ]] ／ をとめの姿 ／ しばしとどめむ",
+        source:"僧正遍昭（『古今集』・百人一首12）",
+        trans:"空を吹く風よ、天女が帰っていく雲の通い路を吹き閉じておくれ。美しい天女の姿をもう少しの間ここにとどめておきたいから。",
+        q:"この和歌の句切れとして最も適当なものを選べ。",
+        opts:["三句切れ","初句切れ","二句切れ","句切れなし"],
+        ans:0,
+        core:"三句末「吹きとぢよ」はダ行上二段動詞「吹き閉づ」の命令形。命令形は文を言い切る働きがあるため、ここで明確に「三句切れ」となる。なお初句「天つ風」は呼びかけだが、一般に主語・対象提示として三句まで一息に続き、三句切れの代表歌とされる。",
+        wrongs:[
+          "初句切れ：初句「天つ風」は「吹きとぢよ」の呼びかけ対象だが、この歌の主たる文の終止は三句の命令形「吹きとぢよ」にある。",
+          "二句切れ：二句「雲の通ひ路」は「吹きとぢよ」の目的語（〜を）であり、三句へ続くため切れない。",
+          "句切れなし：命令形「吹きとぢよ」で文が完全に切れており、四・五句は別の文（意志「む」）であるため誤り。"
+        ],
+        point:"命令形（〜よ・〜れ・〜ね等）は終止形と同じく100%句切れのサインになる。"
+      },
+      {
+        id:"q11", cat:"kugire", type:"gram",
+        waka:"大江山 ／ いく野の道の ／ 遠ければ ／ [[まだふみも見ず]] ／ 天の橋立",
+        source:"小式部内侍（『金葉集』・百人一首60）",
+        trans:"大江山を越えて生野を通る道が遠いので、まだ足で踏み入れたことも（母からの手紙を見たことも）ありませんよ、天の橋立は。",
+        q:"この和歌の句切れとして最も適当なものを選べ。",
+        opts:["四句切れ","二句切れ","三句切れ","句切れなし"],
+        ans:0,
+        core:"四句末「まだふみも見ず」の「ず」は打消の助動詞の終止形。ここで「まだ踏み入れたことも（手紙を見たことも）ない」と文が完結し、五句「天の橋立」が倒置・体言止めとして置かれている。高校古文・共通テスト対策で最も有名な「四句切れ」の代表歌である。",
+        wrongs:[
+          "二句切れ：二句「いく野の道の」は格助詞「の」で三句「遠ければ」の主語になるため切れない。",
+          "三句切れ：三句「遠ければ」は已然形＋接続助詞「ば」（原因・理由）であり、四句へ続くため切れない。",
+          "句切れなし：四句末の終止形「ず」で完全に切れており、五句「天の橋立」は倒置された場所・対象であるため誤り。"
+        ],
+        point:"四句切れは和歌全体では希少だが、「大江山〜まだふみも見ず／天の橋立」は超定番。四句末の終止形＋五句の倒置体言止めを見抜く。"
+      },
+      {
+        id:"q12", cat:"kugire", type:"gram",
+        waka:"ひさかたの ／ 光のどけき ／ 春の日に ／ しづ心なく ／ 花の散るらむ",
+        source:"紀友則（『古今集』・百人一首33）",
+        trans:"日の光がこれほど穏やかな春の日に、どうして落ち着いた心もなく（あわただしく）桜の花が散っているのだろうか。",
+        q:"この和歌の句切れとして最も適当なものを選べ。",
+        opts:["句切れなし","初句切れ","二句切れ","三句切れ"],
+        ans:0,
+        core:"各句末の文法を確認すると、初句「ひさかたの」（枕詞）、二句「のどけき」（形容動詞ク活用相当の連体形→「春の日」を修飾）、三句「春の日に」（格助詞「に」）、四句「しづ心なく」（形容詞連用形→「散る」を修飾）となり、五句末「らむ」まで一度も切れない「句切れなし」である。",
+        wrongs:[
+          "初句切れ：「ひさかたの」は「光」を導く枕詞であり、文は切れない。",
+          "二句切れ：「のどけき」は連体形であり、直後の体言「春の日」を修飾しているため切れない。",
+          "三句切れ：「春の日に」の「に」は時を表す格助詞であり、述語「散るらむ」へ続くため切れない。"
+        ],
+        point:"「連体形」「連用形」「接続助詞（ば・て・つつ等）」「格助詞（の・に・を等）」で終わる句は絶対に切れない。感覚ではなく品詞・活用形で機械的に判定する。"
+      },
+
+      // ==================== カテゴリ2：鉄板掛詞（12問） ====================
+      {
+        id:"q13", cat:"kake", type:"know",
+        waka:"立ち別れ ／ [[いなば]]の山の ／ 峰に生ふる ／ [[まつ]]とし聞かば ／ 今帰り来む",
+        source:"在原行平（『古今集』・百人一首16）",
+        trans:"お別れして因幡の国へ去って行ったなら、稲葉山の峰に生えている松のように、あなたが私を待っていると聞いたならば、すぐに帰って来ましょう。",
+        q:"傍線部「いなば」「まつ」に用いられている掛詞の組み合わせとして最も適当なものを選べ。",
+        opts:["「因幡（地名）／去なば（去ったなら）」と「松／待つ」","「稲葉／去なば」と「松／先づ」","「因幡／否ば」と「松／祭る」","「居なば／去なば」と「松／待つ」"],
+        ans:0,
+        core:"「いなば」は、上からは「立ち別れ去なば（別れて去ったなら）」と続き、下へは地名の「因幡（稲葉）の山」と掛かる。「まつ」は、上からは「峰に生ふる松」と続き、下へは「待つとし聞かば（私を待っていると聞いたら）」と掛かる二重の掛詞である。",
+        wrongs:[
+          "「稲葉／去なば」と「松／先づ」：「いなば」は赴任先の地名「因幡」であり、「先づ（まず）」は文脈・音ともに不適切。",
+          "「因幡／否ば」と「松／祭る」：「否ば」という古語表現はなく、「祭る」も別れの歌の文脈に合わない。",
+          "「居なば／去なば」と「松／待つ」：「居なば（いるならば）」は「立ち別れ」と矛盾し、地名「因幡」が抜けている。"
+        ],
+        point:"「まつ（松／待つ）」は和歌最頻出の掛詞。「峰に生ふる」「常磐」など植物の語と恋・別れの文脈が重なったら即座に反応する。"
+      },
+      {
+        id:"q14", cat:"kake", type:"know",
+        waka:"花の色は ／ 移りにけりな ／ いたづらに ／ わが身世に[[ふる]] ／ [[ながめ]]せしまに",
+        source:"小野小町（『古今集』・百人一首9）",
+        trans:"桜の花の色はすっかり褪せてしまったなあ（私の容色も衰えてしまった）。むなしく私がこの世を過ごし、物思いにふけっていた（長雨が降っていた）間に。",
+        q:"傍線部「ふる」「ながめ」に込められた掛詞の組み合わせとして最も適当なものを選べ。",
+        opts:["「経る（古る）／降る」と「眺め（物思い）／長雨」","「古る／振る」と「眺め／流れ」","「降る／触る」と「長雨／長め」","「経る／振る」と「眺め／慰め」"],
+        ans:0,
+        core:"「ふる」は「わが身が世に経る（過ごす・年老いる）」と、雨が「降る」の掛詞。「ながめ」は「物思いにふけること（眺め）」と、春に降り続く「長雨」の掛詞である。これにより「桜が長雨で色褪せた」情景と「自らの容色が物思いのうちに衰えた」心情が完璧に重なる。",
+        wrongs:[
+          "「古る／振る」と「眺め／流れ」：「振る」「流れ」は雨の縁語・文脈と噛み合わず、音も「ながめ／ながれ」で一致しない。",
+          "「降る／触る」と「長雨／長め」：「触る」は「わが身世に」に続かず、「長め」も和歌の掛詞として成立しない。",
+          "「経る／振る」と「眺め／慰め」：「慰め」は「ながめ」と音が一致せず掛詞にならない。"
+        ],
+        point:"掛詞は「音が一致すること（清濁不問）」が大前提。「ふる（降る／経る・古る）」と「ながめ（長雨／眺め）」はセットで暗記する。"
+      },
+      {
+        id:"q15", cat:"kake", type:"know",
+        waka:"山里は ／ 冬ぞ寂しさ ／ まさりける ／ 人目も草も ／ [[かれぬ]]と思へば",
+        source:"源宗于（『古今集』・百人一首28）",
+        trans:"山里は冬こそいっそう寂しさがまさることよ。訪れる人の目も途絶え（離れ）、草も枯れてしまったと思うと。",
+        q:"傍線部「かれぬ」の掛詞として最も適当なものを選べ。",
+        opts:["「離（か）る（疎遠になる）」と「枯る（草が枯れる）」","「刈る（草を刈る）」と「借る（宿を借りる）」","「枯る（草が枯れる）」と「軽し（軽い）」","「離（か）る（疎遠になる）」と「狩る（猟をする）」"],
+        ans:0,
+        core:"直前の「人目も草も」という並列が最大の根拠。「人目も」を受けるのが下二段動詞「離（か）る（人が訪れなくなる・疎遠になる）」の連用形「かれ」、「草も」を受けるのが下二段動詞「枯る」の連用形「かれ」である（「ぬ」は完了の助動詞）。",
+        wrongs:[
+          "「刈る」と「借る」：どちらも四段動詞で連用形は「かり」となり、「かれぬ」に接続しない（文法的にも不可）。",
+          "「枯る」と「軽し」：「軽し」は形容詞であり、「かれぬ」の活用と一致しない。",
+          "「離る」と「狩る」：「狩る」は四段動詞で連用形「かり」であり、「かれぬ」にならない。"
+        ],
+        point:"「かれ（離れ／枯れ）」は冬・草・人目・恋の歌で超頻出。直前に「人目も草も」のように2つの主語が並んでいれば100%掛詞。"
+      },
+      {
+        id:"q16", cat:"kake", type:"know",
+        waka:"[[あき]]風に ／ あふ[[たのみ]]こそ ／ 悲しけれ ／ わが身むなしく ／ なりぬと思へば",
+        source:"小野小町（『古今集』）",
+        trans:"秋風に吹かれる田の実（稲穂）のように、恋人に飽きられる運命に逢う私の頼み（期待）こそ悲しいことよ。我が身が空しくなってしまったと思うと。",
+        q:"傍線部「あき」「たのみ」の掛詞の組み合わせとして最も適当なものを選べ。",
+        opts:["「秋／飽き」と「田の実／頼み」","「秋／空き」と「田の実／楽しみ」","「秋／飽き」と「種実／頼み」","「明き／飽き」と「田の実／頼み」"],
+        ans:0,
+        core:"「あき」は季節の「秋」と、相手の心が自分に「飽き（厭き）」ることの掛詞。「たのみ」は秋風に吹かれる「田の実（稲の実）」と、相手を「頼み（あてにすること）」の掛詞である。",
+        wrongs:[
+          "「秋／空き」と「田の実／楽しみ」：「楽しみ」は「たのみ」と音が一致せず掛詞にならない。",
+          "「秋／飽き」と「種実／頼み」：「種実（たねみ）」は音が一致しない。",
+          "「明き／飽き」と「田の実／頼み」：下の語が「風」であり、「秋風」を受けるため「明き」は不適切。"
+        ],
+        point:"恋歌で「秋」が出てきたら、まず「飽き（心が離れる）」の掛詞を疑うのが共通テスト古文の鉄則。"
+      },
+      {
+        id:"q17", cat:"kake", type:"know",
+        waka:"秋風の ／ 吹きうらがへす ／ 葛の葉の ／ [[うらみ]]てもなほ ／ うらめしきかな",
+        source:"平貞文（『古今集』）",
+        trans:"秋風が吹いて裏返す葛の葉の裏を見るように、いくら恨み言を言ってみても、やはり恨めしいことだなあ。",
+        q:"傍線部「うらみ」の掛詞として最も適当なものを選べ。",
+        opts:["「裏見（葉の裏を見る）」と「恨み（恨むこと）」","「浦見（海辺を見る）」と「恨み（恨むこと）」","「裏身（裏の体）」と「占み（占うこと）」","「浦見（海辺を見る）」と「羨み（うらやむ）」"],
+        ans:0,
+        core:"上の句に「秋風の吹きうらがへす葛の葉の」とある。葛の葉は風が吹くと白い裏が見えるため、そこを受ける「裏見」と、下の「なほうらめしきかな」へ続く「恨み」の掛詞になっている。",
+        wrongs:[
+          "「浦見」と「恨み」：「うらみ」には海辺の「浦見／恨み」も多いが、この歌は「葛の葉の吹きうらがへす」であり海の情景ではないため「裏見」が正解。",
+          "「裏身」と「占み」：「占み」は文脈・語彙ともに成立しない。",
+          "「浦見」と「羨み」：「うらやみ」は音が一致しない。"
+        ],
+        point:"「うらみ」は、海の歌なら「浦見／恨み」、葛の葉などの歌なら「裏見／恨み」。必ず上の句の情景と照合して選ぶ。"
+      },
+      {
+        id:"q18", cat:"kake", type:"know",
+        waka:"伊勢のあまの ／ 朝な夕なに ／ かづくてふ ／ [[みるめ]]に人を ／ あくよしもがな",
+        source:"よみ人しらず（『古今集』）",
+        trans:"伊勢の海人が朝に夕に海に潜って採るという海松布（みるめ）ではないが、恋しい人を見る目（逢う機会）に満ち足りる手立てがあればよいのになあ。",
+        q:"傍線部「みるめ」の掛詞として最も適当なものを選べ。",
+        opts:["「海松布（海藻の一種）」と「見る目（逢う機会）」","「見る目（視力）」と「水目（水の表面）」","「海松布（海藻の一種）」と「見る夢（夢を見ること）」","「見留め（見定めること）」と「見る目（逢う機会）」"],
+        ans:0,
+        core:"「伊勢のあま（海人）」「かづく（海に潜る）」という海の縁語から「海松布（みるめ＝海藻）」が導かれ、それが恋しい人に逢うことを意味する「見る目」に掛かっている。「みるめ」は古今集以降、恋歌で極めて頻出する掛詞である。",
+        wrongs:[
+          "「見る目（視力）」と「水目」：「かづく（潜って採る）」対象として「水目」は不自然。",
+          "「海松布」と「見る夢」：「みるゆめ」は音が一致しない。",
+          "「見留め」と「見る目」：「みとめ」は音が一致せず、海の文脈とも無関係。"
+        ],
+        point:"海・海人（あま）・波の歌に「みるめ」が出たら、反射的に「海松布（海藻）＋見る目（逢瀬）」と処理する。"
+      },
+      {
+        id:"q19", cat:"kake", type:"know",
+        waka:"大江山 ／ [[いく]]野の道の ／ 遠ければ ／ まだ[[ふみ]]も見ず ／ 天の橋立",
+        source:"小式部内侍（『金葉集』・百人一首60）",
+        trans:"大江山を越えて生野を通って行く道が遠いので、まだ天の橋立を足で踏み入れたことも（丹後にいる母からの手紙を見たことも）ありませんよ。",
+        q:"傍線部「いく」「ふみ」の掛詞の組み合わせとして最も適当なものを選べ。",
+        opts:["「生野（地名）／行く」と「踏み（足で踏む）／文（手紙）」","「幾（どれほど）／行く」と「踏み／富」","「生野／生く（生きる）」と「踏み／文」","「行く／幾」と「文／深み」"],
+        ans:0,
+        core:"「いく野」は地名の「生野」と「行く」の掛詞。「ふみ」は天の橋立の地を足で「踏み」と、丹後にいる母（和泉式部）からの「文（手紙）」の掛詞である。母の代作を疑われた際に即興で詠み返した有名な歌。",
+        wrongs:[
+          "「幾／行く」と「踏み／富」：「富」は音が一致せず（とみ）、文脈にも合わない。",
+          "「生野／生く」と「踏み／文」：「道の遠ければ」と続くため「行く」であり、「生く（生きる）」ではない。",
+          "「行く／幾」と「文／深み」：「深み」は音が一致しない。"
+        ],
+        point:"「ふみ（踏み／文）」は「道」「橋」「行く」などの縁語とセットで頻出する。"
+      },
+      {
+        id:"q20", cat:"kake", type:"know",
+        waka:"みかきもり ／ 衛士のたく火の ／ 夜は燃え ／ 昼は消えつつ ／ ものをこそ[[思へ]]",
+        source:"大中臣能宣（『詞花集』・百人一首49）",
+        trans:"宮中の門を守る衛士が焚くかがり火のように、夜は（恋の炎が）燃え上がり、昼は消え入るような心地になりながら、ひたすら物思いをしていることよ。",
+        q:"この歌で「火」が掛けられている語（または「火」の縁語として機能している核心語）はどれか。",
+        opts:["思へ（「思ひ」の「ひ」に「火」を掛ける）","みかきもり（「もり」に「燃え」を掛ける）","昼（「ひ」に「火」を掛ける）","衛士（「ゑ」に「火」を掛ける）"],
+        ans:0,
+        core:"和歌において「おもひ（思ひ）」の「ひ」に「火」を掛けるのは最頻出の技法である。この歌では「たく火」「燃え」「消え」という火の縁語が並び、結句の「ものをこそ思へ（思ひ）」と響き合って、燃え上がる恋の苦しみを表現している。",
+        wrongs:[
+          "みかきもり：「もり」と「燃え」は音が一致せず掛詞ではない。",
+          "昼：「昼は消えつつ」とあり、火が消える時間帯の対比であって「火」の掛詞の中心ではない。",
+          "衛士：「火」と音の一致がまったくない。"
+        ],
+        point:"「燃ゆ・消ゆ・煙・焦がる」などの語がある恋歌では、必ず「おもひ（思ひ／火）」の掛詞・縁語関係を押さえる。"
+      },
+      {
+        id:"q21", cat:"kake", type:"know",
+        waka:"風吹けば ／ 沖つ白波 ／ [[たつた]]山 ／ 夜半にや君が ／ ひとり越ゆらむ",
+        source:"『伊勢物語』23段・『古今集』",
+        trans:"風が吹くと沖の白波が立つ——その名の竜田山を、こんな夜中にあなたは一人で越えているのだろうか。",
+        q:"傍線部「たつた」に用いられている掛詞の仕組みとして最も適当なものを選べ。",
+        opts:["「（白波が）立つ」の「たつ」と地名「竜田山」の「たつ」を掛けている","「（旅に）立つ」と「絶つ（縁を切る）」を掛けている","「（衣を）裁つ」と「竜田山」を掛けている","「（風が）立つ」と「尋ぬ（訪ねる）」を掛けている"],
+        ans:0,
+        core:"「風吹けば沖つ白波」という情景が動詞「立つ」を呼び起こし、その「たつ」の音がそのまま地名「竜田山（たつたやま）」の頭音に掛かっている。上の「風吹けば沖つ白波」は掛詞型の序詞である。",
+        wrongs:[
+          "「旅に立つ」と「絶つ」：直前に「沖つ白波」とあり、白波が「立つ」を受けるため誤り。",
+          "「衣を裁つ」と「竜田山」：衣に関する縁語が歌中に一切ない。",
+          "「尋ぬ」：音が一致せず、文脈とも無関係。"
+        ],
+        point:"地名の頭音に動詞を掛ける技法（例：白波→たつ→竜田山、立ち別れ→いなば→因幡山）は序詞＋掛詞の定番パターン。"
+      },
+      {
+        id:"q22", cat:"kake", type:"know",
+        waka:"難波潟 ／ 短き葦の ／ [[ふし]]の間も ／ 逢はでこの[[よ]]を ／ 過ぐしてよとや",
+        source:"伊勢（『新古今集』・百人一首19）",
+        trans:"難波潟に生える短い葦の節と節の間のように、ほんのわずかな間でさえ、逢わずにこの世（一生）を過ごしてしまえとおっしゃるのですか。",
+        q:"傍線部「ふし」「よ」の掛詞・縁語関係として最も適当なものを選べ。",
+        opts:["「ふし＝葦の節／わずかな間（臥し）」、「よ＝葦の節と節の間／世（一生・男女の仲）」","「ふし＝山伏／わずかな間」、「よ＝夜／四」","「ふし＝伏し目／節」、「よ＝代／酔ひ」","「ふし＝不思議／節」、「よ＝世／良し」"],
+        ans:0,
+        core:"「葦」の縁語として「短し」「ふし（節）」「よ（節と節の間）」が配置されている。「ふしの間」は葦の節のわずかな長さと「ほんのわずかな時間（臥し）」を掛け、「よ」は葦の「節（よ）」と「この世（一生・男女の仲）」を掛けている。",
+        wrongs:[
+          "山伏／四：葦の縁語でも恋歌の文脈でもない。",
+          "伏し目／酔ひ：文脈と全く噛み合わない。",
+          "不思議／良し：音も意味も不適切。"
+        ],
+        point:"「竹」「葦」が歌に出たら、即座に「よ（節／世・夜）」「ふし（節／臥し・間）」の掛詞・縁語セットを思い出す。"
+      },
+      {
+        id:"q23", cat:"kake", type:"know",
+        waka:"わが庵は ／ 都のたつみ ／ しかぞすむ ／ 世を[[うぢ]]山と ／ 人はいふなり",
+        source:"喜撰法師（『古今集』・百人一首8）",
+        trans:"私の粗末な庵は都の南東にあって、このように心穏やかに住んでいる。それなのに、世間を憂く思って隠れ住む宇治山だと人は言っているようだ。",
+        q:"傍線部「うぢ」に用いられている掛詞として最も適当なものを選べ。",
+        opts:["「憂し（つらい・いやだ）」と地名「宇治（宇治山）」","「氏（家柄）」と地名「宇治（宇治山）」","「内（家の中）」と地名「宇治（宇治山）」","「打ち（衣を打つ）」と地名「宇治（宇治山）」"],
+        ans:0,
+        core:"直前に「世を」とあるのが決定的な根拠。「世を憂（う）し（世間がつらい・いやだ）」と、実際に住んでいる地名「宇治（うぢ）山」を掛けている。掛詞では清音「し」と濁音「ぢ」の違いは問わない（清濁不問）。",
+        wrongs:[
+          "「氏」と「宇治」：「世を氏」では意味が通らない。",
+          "「内」と「宇治」：「世を内」では文脈が成立しない。",
+          "「打ち」と「宇治」：衣を打つ情景は歌中に一切ない。"
+        ],
+        point:"掛詞は「清濁不問（し／ぢ、く／ぐ、た／だ等）」がルール。「世をうぢ山」は「憂し＋宇治」の代表例。"
+      },
+      {
+        id:"q24", cat:"kake", type:"know",
+        waka:"わびぬれば ／ 今はた同じ ／ 難波なる ／ [[みをつくし]]ても ／ 逢はむとぞ思ふ",
+        source:"元良親王（『後撰集』・百人一首20）",
+        trans:"つらく思い悩んでしまったので、今となってはどうなっても同じことだ。難波にある澪標（みをつくし）ではないが、この身を尽くして（命を懸けて）でもあなたに逢いたいと思う。",
+        q:"傍線部「みをつくし」の掛詞として最も適当なものを選べ。",
+        opts:["「澪標（水路を示す杭）」と「身を尽くし（命を懸けて）」","「見を尽くし（見極めて）」と「身を尽くし」","「水落ち串」と「身を尽くし」","「澪標」と「実を尽くし（果実を採り尽くす）」"],
+        ans:0,
+        core:"直前に「難波なる」という海・河口の地名があることから、船に水路を示す杭である「澪標（みをつくし）」が導かれ、それが「身を尽くし（命を投げ出してでも）」という決意に掛かっている。入試超頻出の掛詞である。",
+        wrongs:[
+          "「見を尽くし」：そのような慣用表現はなく、「難波なる」とのつながりが消える。",
+          "「水落ち串」：架空の語である。",
+          "「実を尽くし」：果実の文脈は一切ない。"
+        ],
+        point:"「難波」「海」「舟」＋「みをつくし」は100%「澪標／身を尽くし」。セットで覚えておけば即答できる。"
+      },
+
+      // ==================== カテゴリ3：縁語・序詞・枕詞（10問） ====================
+      {
+        id:"q25", cat:"engo", type:"know",
+        waka:"[[唐衣]] ／ きつつなれにし ／ つましあれば ／ はるばる来ぬる ／ 旅をしぞ思ふ",
+        source:"在原業平（『伊勢物語』9段・『古今集』）",
+        trans:"着慣れてやわらかくなった唐衣のように、長年連れ添って慣れ親しんだ妻が都にいるので、はるばる遠くまで来てしまったこの旅をしみじみ悲しく思うことよ。",
+        q:"この歌で「唐衣」と縁語関係にある語群として最も適当なものを選べ。",
+        opts:["き（着）・なれ（萎れ）・つま（褄）・はる（張る）","き（来）・なれ（成り）・旅・思ふ","唐・つつ・あれば・来ぬる","衣・旅・来ぬる・思ふ"],
+        ans:0,
+        core:"「唐衣」を中心に、「着る（き）」「萎る（なれ＝着古してやわらかくなる）」「褄（つま＝着物の端）」「張る（はる＝洗い張りする）」という衣系統の縁語が4つも配置されている。さらに各句の頭に「か・き・つ・は・た（かきつばた）」を詠み込む折句でもある。",
+        wrongs:[
+          "き（来）・なれ（成り）・旅・思ふ：これらは「衣」との連想関係（縁語）を持たない。",
+          "唐・つつ・あれば・来ぬる：助詞や接続語であり縁語ではない。",
+          "衣・旅・来ぬる・思ふ：「旅」「思ふ」は衣の縁語ではない。"
+        ],
+        point:"「衣」の鉄板縁語＝着る・裁つ・縫ふ・解く・萎る・褄（妻）・裏（恨み）・返す・張る。この一群は反射で反応できるようにする。"
+      },
+      {
+        id:"q26", cat:"engo", type:"know",
+        waka:"由良のとを ／ 渡る[[舟人]] ／ かぢを絶え ／ ゆくへも知らぬ ／ 恋の道かな",
+        source:"曾禰好忠（『新古今集』・百人一首46）",
+        trans:"由良の海峡を渡る舟人が楫（かじ）をなくしてしまい、どこへ漂うとも分からないように、これからどうなるか行方も分からない私の恋の道であることよ。",
+        q:"この歌の修辞構造の説明として最も適当なものを選べ。",
+        opts:["「由良のとを渡る舟人かぢを絶え」が「ゆくへも知らぬ」を導く比喩型の序詞であり、「渡る・舟人・かぢ・ゆくへ」が舟の縁語になっている","「由良のとを」は「渡る」を導く5音の枕詞である","「かぢを絶え」で文が切れる三句切れの歌である","「恋の道」を「由良の海峡」に見立てた本歌取りである"],
+        ans:0,
+        core:"「由良のとを渡る舟人かぢを絶え」（7音以上・非定型）が「ゆくへも知らぬ」をたとえとして導く比喩型の序詞。さらに「と（海峡）・渡る・舟人・かぢ（楫）・ゆくへ」が海・舟系統の縁語として機能し、不安な恋心を鮮やかに描いている。",
+        wrongs:[
+          "「由良のとを」は枕詞：具体的な地名（由良海峡）であり、定型の枕詞ではない。",
+          "三句切れ：「絶え」はヤ行下二段の連用形（中止法・理由）であり、文は切れず句切れなし。",
+          "本歌取り：特定の古歌の語句を取り込んだ本歌取りではない。"
+        ],
+        point:"比喩型の序詞は「〜のように」と訳して後ろの本題（恋心など）につなげる。序詞の後ろにこそ詠み手の本音がある。"
+      },
+      {
+        id:"q27", cat:"engo", type:"know",
+        waka:"[[玉の緒]]よ ／ 絶えなば絶えね ／ ながらへば ／ 忍ぶることの ／ 弱りもぞする",
+        source:"式子内親王（『新古今集』・百人一首89）",
+        trans:"私の命（玉の緒）よ、絶えてしまうならいっそ絶えてしまえ。このまま生き長らえていたならば、恋心を秘め隠している気持ちが弱って（人に知られて）しまうといけないから。",
+        q:"この歌で「玉の緒（命・玉を貫く紐）」の縁語として機能している語の組み合わせはどれか。",
+        opts:["絶え・ながらへ（長らへ）・弱り","忍ぶる・こと・する","よ・なば・ば","玉・緒・忍ぶる"],
+        ans:0,
+        core:"「玉の緒」は玉を貫く紐であり、転じて「命」を指す。紐・糸の縁語として「絶ゆ（切れる）」「長らふ（長し）」「弱る（紐が弱る）」が配置され、緊迫した恋の苦悩を強調している。",
+        wrongs:[
+          "忍ぶる・こと・する：「忍ぶ（秘密にする）」は糸・紐の縁語ではない。",
+          "よ・なば・ば：助詞・助動詞であり縁語にはならない。",
+          "玉・緒・忍ぶる：「玉」「緒」は中心語そのものであり、「忍ぶる」も縁語ではない。"
+        ],
+        point:"「糸・紐・玉の緒」の鉄板縁語＝絶ゆ・長し（長らふ）・結ぶ・乱る・引く・繰る（来る）・弱る。"
+      },
+      {
+        id:"q28", cat:"engo", type:"logic",
+        waka:"[[時鳥 ／ 鳴くや五月の ／ あやめぐさ]] ／ あやめも知らぬ ／ 恋もするかな",
+        source:"よみ人しらず（『古今集』）",
+        trans:"ほととぎすが鳴く五月のあやめ草ではないが、物の道理や区別（あやめ）も分からなくなるほどの激しい恋をすることだなあ。",
+        q:"傍線部「時鳥鳴くや五月のあやめぐさ」はどの型の序詞か。",
+        opts:["同音反復型の序詞（「あやめ」の音を繰り返して導く）","比喩型の序詞（ほととぎすの声を恋にたとえる）","掛詞型の序詞（「さつき」に別の意味を掛ける）","枕詞（5音定型で「あやめ」を導く）"],
+        ans:0,
+        core:"「あやめぐさ（菖蒲草）」の「あやめ」と、直後の「あやめ（物の区別・道理）も知らぬ」の「あやめ」で同じ音を反復して本題を導く「同音反復型の序詞」である。",
+        wrongs:[
+          "比喩型の序詞：ほととぎすの声やあやめ草を恋にたとえているのではなく、音の一致で導いている。",
+          "掛詞型の序詞：「あやめ」が2回発音されている（反復）ため、1つの音に2義を重ねる掛詞型とは区別される。",
+          "枕詞：上の句全体（5・7・5＝17音）であり、5音定型の枕詞ではない。"
+        ],
+        point:"序詞の3パターン（①同音反復、②掛詞、③比喩）は共通テストの頻出判別ポイント。同じ音が2回出れば「同音反復型」。"
+      },
+      {
+        id:"q29", cat:"engo", type:"logic",
+        waka:"[[あしひきの ／ 山鳥の尾の ／ しだり尾の]] ／ ながながし夜を ／ ひとりかも寝む",
+        source:"柿本人麻呂（『拾遺集』・百人一首3）",
+        trans:"山鳥の長く垂れ下がった尾のように、長く長いこの夜を、私はたった一人で寝ることになるのだろうか。",
+        q:"この歌の修辞構造として最も適当なものを選べ。",
+        opts:["「あしひきの」は山を導く枕詞であり、上の句全体が「ながながし」を導く比喩型の序詞になっている","上の句全体が「夜」を導く枕詞である","「しだり尾の」と「ながながし」が同音反復型の序詞になっている","「ひとりかも寝む」が上の句を導く倒置型の序詞である"],
+        ans:0,
+        core:"初句「あしひきの」（5音定型）が「山」を導く枕詞。さらに「あしひきの山鳥の尾のしだり尾の」全体（17音・非定型）が、長く垂れた尾の比喩として「ながながし（夜）」を導く「比喩型の序詞」になっている。",
+        wrongs:[
+          "上の句全体が枕詞：枕詞は原則5音であり、17音の表現は枕詞ではなく序詞である。",
+          "同音反復型：「しだり尾」と「ながながし」に同音の反復はない。",
+          "倒置型の序詞：序詞は導かれる語の前に置かれるものであり、結句が序詞になることはない。"
+        ],
+        point:"序詞の内部に枕詞が含まれる構造（あしひきの→山／上の句全体→ながながし）は入試の定番。音数（5音 vs 7音以上）で厳密に分ける。"
+      },
+      {
+        id:"q30", cat:"engo", type:"know",
+        waka:"[[ひさかたの]] ／ 光のどけき ／ 春の日に ／ しづ心なく ／ 花の散るらむ",
+        source:"紀友則（『古今集』・百人一首33）",
+        trans:"日の光がのどかに差す春の日に、どうして落ち着いた心もなく桜の花が散っているのだろうか。",
+        q:"傍線部「ひさかたの」の修辞法と共通テストでの現代語訳上の扱いとして最も適当なものを選べ。",
+        opts:["「光（天・空・月・雲など）」を導く枕詞であり、原則として現代語訳しない","「春」を導く序詞であり、必ず「永遠に」と現代語訳する","「日」と「光」を掛ける掛詞であり、両方の意味を訳出する","「のどけき」を強調する擬人法であり、「ゆったりと」と訳す"],
+        ans:0,
+        core:"「ひさかたの」は天・空・月・光・雲・雨など天体に関する語を導く最頻出の枕詞（5音・定型）。枕詞は調子を整える装飾表現であり、現代語訳には反映させないのが大原則である。",
+        wrongs:[
+          "序詞であり「永遠に」と訳す：5音定型なので序詞ではなく枕詞。無理に訳すのも誤り。",
+          "掛詞：音を重ねる掛詞ではない。",
+          "擬人法：無生物を人間に見立てる表現ではない。"
+        ],
+        point:"共通テストの和歌解釈問題で、枕詞（「あしひきの」「ひさかたの」「たらちねの」等）を不自然に直訳している選択肢は有力な誤答候補になる。"
+      },
+      {
+        id:"q31", cat:"engo", type:"know",
+        waka:"[[ちはやぶる]] ／ 神代も聞かず ／ 竜田川 ／ からくれなゐに ／ 水くくるとは",
+        source:"在原業平（『古今集』・百人一首17）",
+        trans:"不思議なことが多かったという神代にさえ聞いたことがない。竜田川が（一面に散り浮く紅葉で）鮮やかな紅色に水を絞り染めにするとは。",
+        q:"傍線部「ちはやぶる」が導く語として正しい組み合わせはどれか。",
+        opts:["神（神代）・宇治","山・峰・尾上","黒・夜・闇・夢","衣・袖・雪・雲"],
+        ans:0,
+        core:"「ちはやぶる」は勢いの激しいさまを表す語に由来し、「神（神代）」および「氏（うぢ）→宇治」を導く最頻出の枕詞である。なお「からくれなゐに水くくる」は、紅葉が川面に浮かぶ情景を「絞り染め（くくる）」に見立てている。",
+        wrongs:[
+          "山・峰・尾上：これは「あしひきの」が導く語。",
+          "黒・夜・闇・夢：これは「ぬばたまの（うばたまの）」が導く語。",
+          "衣・袖・雪・雲：これは「しろたへの」が導く語。"
+        ],
+        point:"最頻出枕詞12語は「枕詞→導く語」を1秒で言えるレベルにしておくだけで十分。"
+      },
+      {
+        id:"q32", cat:"engo", type:"know",
+        waka:"[[ぬばたまの]] ／ 夜のふけゆけば ／ 久木生ふる ／ 清き川原に ／ 千鳥しば鳴く",
+        source:"山部赤人（『万葉集』）",
+        trans:"夜が更けていくと、久木（あかめがしわ）の生えている清らかな川原に、千鳥がしきりに鳴いていることよ。",
+        q:"傍線部「ぬばたまの」と同じ働き（枕詞）を持つ語として、導く語の組み合わせが正しいものはどれか。",
+        opts:["「くさまくら」→ 旅・結ぶ・露","「あをによし」→ 飛鳥・吉野","「たらちねの」→ 道・旅","「たまぼこの」→ 母・親"],
+        ans:0,
+        core:"「ぬばたまの」は黒・夜・闇・夢を導く枕詞。選択肢のうち正しい組み合わせは「くさまくら（草枕）→ 旅・結ぶ・露」のみである。",
+        wrongs:[
+          "「あをによし」→ 飛鳥・吉野：「あをによし」が導くのは「奈良」。",
+          "「たらちねの」→ 道・旅：「たらちねの」が導くのは「母・親」。",
+          "「たまぼこの」→ 母・親：「たまぼこの」が導くのは「道」。"
+        ],
+        point:"「あをによし→奈良」「たらちねの→母・親」「たまぼこの→道」「くさまくら→旅」は鉄板4セット。"
+      },
+      {
+        id:"q33", cat:"engo", type:"logic",
+        waka:"[[風吹けば ／ 沖つ白波]] ／ たつた山 ／ 夜半にや君が ／ ひとり越ゆらむ",
+        source:"『伊勢物語』23段・『古今集』",
+        trans:"風が吹くと沖の白波が立つ——その名の竜田山を、こんな夜中にあなたは一人で越えているのだろうか。",
+        q:"傍線部「風吹けば沖つ白波」を「枕詞」ではなく「序詞」と判定する決定的な根拠はどれか。",
+        opts:["音数が7音以上（12音）であり、特定の語と固定的に結びつく定型表現ではないから","「白波」という自然の語を含んでいるから","現代語訳をする際に必ず訳さなければならないから","歌の初句と二句に置かれているから"],
+        ans:0,
+        core:"枕詞と序詞を分ける決定的な基準は「音数（原則5音 vs 7音以上）」と「定型性（慣用的な固定結合 vs 詠み手の自由な創作）」である。「風吹けば沖つ白波」は5・7＝12音の非定型表現なので序詞と確定する。",
+        wrongs:[
+          "自然の語を含むから：「あしひきの」「しろたへの」など枕詞にも自然由来の語は多い。",
+          "必ず訳すから：序詞も掛詞型や同音反復型では本題の意味に直接関わらず、比喩的に添えられるだけの場合がある。",
+          "初句・二句にあるから：位置だけでは判定できない（枕詞も三句目などに置かれることがある）。"
+        ],
+        point:"枕詞＝原則5音・定型。序詞＝7音以上・非定型。この2軸だけで100%判別できる。"
+      },
+      {
+        id:"q34", cat:"engo", type:"know",
+        waka:"[[あらたまの]] ／ 年の三年を ／ 待ちわびて ／ ただ今宵こそ ／ 新枕すれ",
+        source:"『伊勢物語』24段",
+        trans:"（夫が帰らぬまま）三年もの長い年月を待ちわびて、まさに今夜こそ（別の男と）新枕を交わすことになったのだ。",
+        q:"傍線部「あらたまの」が導く語として最も適当なものを選べ。",
+        opts:["年・月・春","神・宇治","衣・袖・雪","引く・張る・射る"],
+        ans:0,
+        core:"「あらたまの」は新しい年・月・春など、改まり巡ってくる時間の語を導く頻出枕詞である。この歌では直後の「年」を導いている。",
+        wrongs:[
+          "神・宇治：「ちはやぶる」が導く語。",
+          "衣・袖・雪：「しろたへの」が導く語。",
+          "引く・張る・射る：「あづさゆみ（梓弓）」が導く語。"
+        ],
+        point:"「あらたまの→年・月・春」「あづさゆみ→引く・張る（春）・射る」まで押さえれば共通テストの枕詞は盤石。"
+      },
+
+      // ==================== カテゴリ4：その他必須修辞（6問） ====================
+      {
+        id:"q35", cat:"other", type:"logic",
+        waka:"見渡せば ／ 花も紅葉も ／ なかりけり ／ 浦の苫屋の ／ [[秋の夕暮]]",
+        source:"藤原定家（『新古今集』）",
+        trans:"見渡すと、華やかな花も紅葉もまったくないことよ。ただ海辺の苫葺きの小屋がたたずむ秋の夕暮れよ。",
+        q:"結句「秋の夕暮」に用いられている修辞法とその効果として最も適当なものを選べ。",
+        opts:["体言止め。名詞で言い切ることで、寂寥感あふれる情景に深い余韻と印象の強さを生み出している","擬人法。秋の夕暮れを人間の姿にたとえて親しみやすさを出している","掛詞。「夕暮」に別の意味を重ねて恋の苦しみを表現している","序詞。上の句の「花も紅葉も」を導く働きをしている"],
+        ans:0,
+        core:"結句を「秋の夕暮」という名詞（体言）で終える技法が「体言止め」。動詞や助動詞で閉じず名詞で止めることで、視覚的な情景をくっきりと印象づけ、深い余韻・詠嘆を生む。『新古今集』の代表的な表現技法である。",
+        wrongs:[
+          "擬人法：秋の夕暮れに人間的な動作・感情を与えてはいない。",
+          "掛詞：「夕暮」に別の意味は掛けられていない。",
+          "序詞：結句にある語が上の句を導くことはない。"
+        ],
+        point:"体言止めは「名詞で終わる＝余韻・詠嘆・印象の鮮明化」。三句切れと組み合わさることが非常に多い。"
+      },
+      {
+        id:"q36", cat:"other", type:"logic",
+        waka:"月見れば ／ 千々にものこそ ／ 悲しけれ ／ [[わが身一つの ／ 秋にはあらねど]]",
+        source:"大江千里（『古今集』・百人一首23）",
+        trans:"月を見ると、あれこれと限りなく悲しいことよ。私一人だけのための秋ではないのだけれども。",
+        q:"傍線部「わが身一つの秋にはあらねど」に関わる修辞法とその効果として最も適当なものを選べ。",
+        opts:["倒置法。本来の語順を逆にして「悲しけれ」を先に言い切ることで、悲しみの心情を強く打ち出している","本歌取り。万葉集の古歌の語句を取り込んで季節のズレを表現している","見立て。月を自分の涙にたとえて悲しみを強調している","枕詞。下の句全体で「月」を導く定型表現になっている"],
+        ans:0,
+        core:"通常の語順なら「わが身一つの秋にはあらねど、月見れば千々にものこそ悲しけれ」となるところを、結論である「悲しけれ」を三句目で先に言い切り、理由・逆接を後に回した「倒置法」。心情の切実さを際立たせる効果がある。",
+        wrongs:[
+          "本歌取り：白居易の漢詩を踏まえた歌だが、和歌の本歌取りではない。",
+          "見立て：月を別のものにたとえてはいない。",
+          "枕詞：下の句全体は枕詞になり得ない。"
+        ],
+        point:"結句が「〜ど」「〜ば」「〜とは」で終わっていたら即「倒置法」。倒置の効果は常に「先に言い切った内容（多くは心情）の強調」。"
+      },
+      {
+        id:"q37", cat:"other", type:"logic",
+        waka:"もろともに ／ あはれと思へ ／ [[山桜]] ／ 花よりほかに ／ 知る人もなし",
+        source:"前大僧正行尊（『金葉集』・百人一首66）",
+        trans:"私もお前をいとしいと思うから、お前も私を同じようにいとしいと思ってくれ、山桜よ。お前の花のほかに私の心を知る人もいないのだから。",
+        q:"傍線部「山桜」に対する表現技法として最も適当なものを選べ。",
+        opts:["擬人法。山桜を心を通わせられる人間のように見なして呼びかけている","見立て。山桜の花びらを降り積もる白雪にたとえている","掛詞。「山桜」に「病」の意味を掛けている","縁語。「桜」と「知る」が植物の縁語になっている"],
+        ans:0,
+        core:"山桜に向かって「あはれと思へ（私をいとしいと思ってくれ）」と命令形で呼びかけ、「花よりほかに知る人もなし」と心を通わせる相手のように扱っている典型的な「擬人法」。孤独な山中修行の中で桜に唯一の親愛を寄せる心情が表れている。",
+        wrongs:[
+          "見立て：桜を雪や雲など別の物にたとえる表現は歌中にない。",
+          "掛詞：「山桜」に「病」を掛ける用法はなく、音も合わない。",
+          "縁語：「知る」は桜の縁語ではない。"
+        ],
+        point:"花・鳥・月・風など自然物に「思へ」「語れ」と呼びかけたり、人間的な感情・動作を与えたりしていれば「擬人法」。"
+      },
+      {
+        id:"q38", cat:"other", type:"logic",
+        waka:"白露に ／ 風の吹きしく ／ 秋の野は ／ つらぬきとめぬ ／ [[玉]]ぞ散りける",
+        source:"文屋朝康（『後撰集』・百人一首37）",
+        trans:"白露に風がしきりに吹きつける秋の野は、糸で貫きとめていない宝石（玉）が散り乱れていることよ。",
+        q:"この歌の中心的な修辞法「見立て」の対応関係として最も適当なものを選べ。",
+        opts:["現実の「風に吹き散らされる白露」を、「糸で通していない玉（宝石）」に見立てている","現実の「散り乱れる宝石」を、「秋の野の白露」に見立てている","現実の「吹きつける秋風」を、「玉を貫く糸」に見立てている","現実の「秋の野の草花」を、「白露」に見立てている"],
+        ans:0,
+        core:"眼前にある現実の情景は「風に吹き散らされる白露」であり、それを「糸で貫きとめていない玉（真珠などの宝石）」にたとえている。見立てでは「どちらが現実（A）で、どちらがたとえ（B）か」を逆転させないことが最重要である。",
+        wrongs:[
+          "宝石を白露に見立てている：現実とたとえが逆転している（共通テストの典型的な引っ掛け）。",
+          "秋風を糸に見立てている：「つらぬきとめぬ（糸で通していない）」であり、風を糸にたとえているわけではない。",
+          "草花を白露に見立てている：草花という語は歌中にない。"
+        ],
+        point:"見立ての選択肢は「A（現実）をB（たとえ）に見立てる」の向きが逆転した誤答がよく作られる。必ず現実側を特定する。"
+      },
+      {
+        id:"q39", cat:"other", type:"logic",
+        waka:"朝ぼらけ ／ [[有明の月]]と ／ 見るまでに ／ 吉野の里に ／ 降れる[[白雪]]",
+        source:"坂上是則（『古今集』・百人一首31）",
+        trans:"夜明け方に、有明の月の光かと思って見間違えるほどに、吉野の里に白々と降り積もっている雪であることよ。",
+        q:"この歌における「見立て」の正確な説明として最も適当なものを選べ。",
+        opts:["現実の「降り積もった白雪の明るさ」を、「有明の月の光」に見立てている","現実の「有明の月の光」を、「吉野の里の白雪」に見立てている","現実の「夜明けの空」を、「吉野の里」に見立てている","現実の「白雪」を、「桜の花」に見立てている"],
+        ans:0,
+        core:"五句目の体言止め「降れる白雪」が現実の眼前の光景であり、それを「有明の月と見るまでに（有明の月の光かと思うほど）」と月光に見立てている。",
+        wrongs:[
+          "有明の月を白雪に見立てている：現実とたとえが逆転している。",
+          "夜明けの空を吉野の里に見立てている：吉野の里は実際の地名でありたとえではない。",
+          "白雪を桜に見立てている：桜の語は歌中にない。"
+        ],
+        point:"「〜と見るまでに」「〜かと思ふ」は典型的な見立てのマーカー。直前が「たとえ」、歌の軸となる景物が「現実」。"
+      },
+      {
+        id:"q40", cat:"other", type:"logic",
+        context:"【本歌】苦しくも降り来る雨か三輪の崎狭野（さの）のわたりに家もあらなくに（長忌寸奥麻呂・『万葉集』）",
+        waka:"駒とめて ／ 袖うち払ふ ／ かげもなし ／ 佐野のわたりの ／ 雪の夕暮",
+        source:"藤原定家（『新古今集』）",
+        trans:"馬を止めて袖の雪を払い落とすような宿り（物陰）さえない。佐野の渡し場の、ただ雪が降り積もる夕暮れであることよ。",
+        q:"提示された本歌と藤原定家の歌を比較した本歌取りの分析として最も適当なものを選べ。",
+        opts:["本歌の「雨」を「雪の夕暮」に転換することで、旅の難儀さだけでなく、白一色の幻想的で寂寥感あふれる情景を生み出している","本歌の「家もあらなくに」を完全に否定し、佐野の渡し場に立派な宿が見つかった喜びを詠んでいる","本歌の地名「佐野のわたり」だけを削除し、まったく別の場所の風景として詠み直している","本歌取りでは元の歌と季節・天候を必ず一致させなければならないため、この歌は本歌取りではない"],
+        ans:0,
+        core:"本歌の「狭野のわたり」「家もあらなくに（宿る陰もない）」という語句・状況を取り込みつつ、天候を「雨」から「雪の夕暮」へとずらすことで、万葉の素朴な旅の苦しみから新古今の幽玄・寂寥美へと昇華させている。",
+        wrongs:[
+          "立派な宿が見つかった喜び：「かげもなし（宿る物陰すらない）」とあり本文に反する。",
+          "地名を削除した：「佐野のわたりの」と明確に取り込んでいる。",
+          "季節・天候を一致させねばならない：むしろ季節や時間帯をずらすことこそ本歌取りの醍醐味である。"
+        ],
+        point:"共通テストの本歌取りは出典暗記不要。必ず提示される本歌と「共通する語句」と「意図的に変えた点（季節・天候・心情）」の2点を比較する。"
+      },
+
+      // ==================== カテゴリ5：共通テスト実戦（10問） ====================
+      {
+        id:"q41", cat:"exam", type:"logic",
+        context:"【場面】長年通ってこなくなった男から、秋になってようやく「心変わりはしていない」と手紙が届いた際に、女が返した歌。",
+        waka:"吹き来るや ／ 秋の嵐に ／ 誘はれて ／ 人の心も ／ かれ果てにけり",
+        source:"共通テスト形式実戦問題（定番修辞の応用）",
+        trans:"吹いてくる秋の嵐に誘われて（木々の葉が枯れ落ちるように）、あなたの心も私に飽きてすっかり離れてしまったのですね。",
+        q:"この和歌の解釈と修辞の説明として最も適当なものを選べ。",
+        opts:["「秋」に「飽き」、「かれ」に「枯れ／離れ」を掛け、男の本心はすでに自分から離れているという皮肉と諦めを詠んでいる","「秋の嵐」は「人の心」を導く5音の枕詞であり、季節の意味は一切含まれない","「かれ果てにけり」は「刈り終えた」という意味で、収穫の喜びを詠んでいる","三句「誘はれて」で文が切れる三句切れであり、下の句は倒置になっている"],
+        ans:0,
+        core:"場面設定（男が長年通ってこない）と照合すると、季節の「秋」に相手の「飽き」、植物の「枯れ」に心が遠のく「離れ」の鉄板掛詞が二重に効いている。男の言い訳を信じず、すでに心が離れたと突き放す歌である。",
+        wrongs:[
+          "5音の枕詞：「秋の嵐に」は6音であり、定型の枕詞でもない。",
+          "刈り終えた・収穫の喜び：「刈る」は四段動詞で連用形は「かり」。「かれ」にはならず文脈にも反する。",
+          "三句切れ：「誘はれて」の「て」は接続助詞であり文は切れない（句切れなし）。"
+        ],
+        point:"共通テストでは「詞書・場面設定」と「和歌の掛詞」を必ずリンクさせる。男女関係なら「秋＝飽き」「かれ＝離れ」が最優先。"
+      },
+      {
+        id:"q42", cat:"exam", type:"logic",
+        context:"【場面】秋の夕暮れ、山里に隠棲している男が、都の友人へ送った歌。",
+        waka:"山里は ／ 冬ぞ寂しさ ／ まさりける ／ 人目も草も ／ かれぬと思へば",
+        source:"源宗于（『古今集』・百人一首28）",
+        trans:"山里は冬こそいっそう寂しさがまさることよ。訪れる人の目も遠のき、草も枯れてしまったと思うと。",
+        q:"この歌の表現と構造に関する説明として【不適当なもの】を1つ選べ。",
+        opts:["「人目も草もかれぬと思へば」は「山里」を導く比喩型の序詞になっている","二句の係助詞「ぞ」を三句末「まさりける」が連体形で結ぶ三句切れである","「かれぬ」には、人の訪れが絶える「離れ」と草が枯れる「枯れ」が掛けられている","三句目で結論を言い切り、四・五句でその理由を後から述べる倒置法が用いられている"],
+        ans:0,
+        core:"【不適当なもの】を選ぶ問題。「人目も草もかれぬと思へば」は結句側にある理由の倒置表現であり、序詞ではない（序詞は導かれる語の前に置かれる）。よってこれが明確な誤りであり正解。",
+        wrongs:[
+          "三句切れ：正しい。「ぞ〜ける」の係り結びが三句末で完結している。",
+          "「離れ／枯れ」の掛詞：正しい。「人目も草も」の並列が根拠。",
+          "倒置法：正しい。理由「〜と思へば」を後ろに回している。"
+        ],
+        point:"「不適当なものを選べ」では、文法的に100%あり得ない記述（例：下の句が上の句の序詞になる、接続助詞で句切れになる等）を確実に狙い撃つ。"
+      },
+      {
+        id:"q43", cat:"exam", type:"logic",
+        context:"【場面】都を離れて遠い国へ赴任する男が、見送りに来た親しい人に向けて詠んだ別れの歌。",
+        waka:"立ち別れ ／ いなばの山の ／ 峰に生ふる ／ まつとし聞かば ／ 今帰り来む",
+        source:"在原行平（『古今集』・百人一首16）",
+        trans:"お別れして因幡の国へ去ったなら、稲葉山の峰に生えている松のように、あなたが私を待っていると聞いたら、すぐに帰って来ましょう。",
+        q:"この歌の表現・構造に関する説明として最も適当なものを選べ。",
+        opts:["「いなば」と「まつ」の2か所に掛詞を用い、句切れなしで一息に再会の約束を詠み上げている","「いなばの山の」で文が切れる二句切れであり、別れの悲しみを強調している","「峰に生ふる」は「まつ」を導く5音の枕詞であり、現代語訳する必要はない","「今帰り来む」の「む」は推量であり、相手がすぐに帰って来るだろうと予想している"],
+        ans:0,
+        core:"「いなば（去なば／因幡）」と「まつ（松／待つ）」の2か所に掛詞があり、各句末は「立ち別れ（連用形）」「山の（格助詞）」「生ふる（連体形）」「聞かば（接続助詞）」とすべて下に続くため「句切れなし」である。",
+        wrongs:[
+          "二句切れ：「の」は格助詞で三句「峰」に続くため切れない。",
+          "「峰に生ふる」は枕詞：6音であり定型の枕詞ではない。",
+          "「む」は推量で相手が帰る：主語は詠み手自身であり、意志の「む（帰って来よう）」である。"
+        ],
+        point:"共通テストの和歌選択肢は「修辞＋文法（助動詞・句切れ・主語）」の複合判定。1か所でも文法ミスがあれば即座に切れる。"
+      },
+      {
+        id:"q44", cat:"exam", type:"logic",
+        context:"【場面】愛を誓い合ったはずの相手の心変わりを恨んで、女が贈った歌。",
+        waka:"契りきな ／ かたみに袖を ／ しぼりつつ ／ 末の松山 ／ 波越さじとは",
+        source:"清原元輔（『後拾遺集』・百人一首42）",
+        trans:"固く約束しましたね。互いに涙の袖をしぼりながら、末の松山を波が越すことがないように、二人の愛は決して変わらないと。",
+        q:"この歌の表現と解釈として最も適当なものを選べ。",
+        opts:["初句「契りきな」で言い切る初句切れ・倒置法を用い、「決して心変わりしない」と誓い合った過去を強く突きつけている","四句「末の松山」で文が切れる四句切れであり、津波の恐ろしさを詠んでいる","「しぼりつつ」は「袖」を導く序詞であり、実際の涙とは関係がない","「波越さじ」の「じ」は打消推量であり、波が越さないだろうと楽観している"],
+        ans:0,
+        core:"初句「契りきな（終止形＋終助詞）」で言い切る初句切れ＋倒置法。「末の松山を波が越す」は古歌を踏まえた「あり得ないこと（心変わり）」の比喩であり、かつての誓いを突きつけて相手の裏切りを責めている。",
+        wrongs:[
+          "四句切れ・津波の恐ろしさ：初句切れであり、自然災害の歌ではない。",
+          "「しぼりつつ」は序詞：後ろにある語が前の「袖」を導くことはなく、涙で袖を濡らした事実の描写。",
+          "楽観している：「波越さじ（決して心変わりすまい）」は打消意志であり、楽観ではなく裏切りへの恨み。"
+        ],
+        point:"「末の松山・波越す」は和歌の定番コード＝「心変わり・裏切り」。知っておくと恋歌の文脈が一瞬で読める。"
+      },
+      {
+        id:"q45", cat:"exam", type:"logic",
+        context:"【場面】美しい桜が散る春の日に、そのはかなさを嘆いて詠んだ歌。",
+        waka:"ひさかたの ／ 光のどけき ／ 春の日に ／ しづ心なく ／ 花の散るらむ",
+        source:"紀友則（『古今集』・百人一首33）",
+        trans:"日の光がのどかに差す春の日に、どうして落ち着いた心もなく桜の花が散っているのだろうか。",
+        q:"この歌の解釈・表現に関する説明として最も適当なものを選べ。",
+        opts:["枕詞「ひさかたの」は訳さず、穏やかな春の光とあわただしく散る桜の対比を、句切れなしで詠んでいる","「ひさかたの」を「遠い昔から」と訳し、桜の木の樹齢の長さを称賛している","二句「光のどけき」で切れる二句切れであり、春の暖かさを独立させて強調している","「散るらむ」の「らむ」は現在推量であり、今遠くの山で散っている桜を想像している"],
+        ans:0,
+        core:"枕詞「ひさかたの」は訳出せず、「光のどけき（穏やか）」と「しづ心なく（落ち着きなく）」の対比を、句切れなしで流麗に詠み上げている。なお「らむ」は目の前の現象に対する「原因推量（どうして散っているのだろうか）」である。",
+        wrongs:[
+          "「遠い昔から」と訳す：枕詞を無理に訳出する典型的な誤答。",
+          "二句切れ：「のどけき」は連体形で「春の日」を修飾するため切れない。",
+          "遠くの山を想像：目の前で散る花を見て「なぜ散るのか」と問う原因推量である。"
+        ],
+        point:"「らむ」が眼前の光景に使われたら「原因推量（どうして〜ているのだろう）」。句切れなし＋枕詞不訳と合わせて完全定着させる。"
+      },
+      {
+        id:"q46", cat:"exam", type:"logic",
+        context:"【場面】海辺の粗末な小屋を前に、秋の夕暮れの寂しさを詠んだ歌。",
+        waka:"見渡せば ／ 花も紅葉も ／ なかりけり ／ 浦の苫屋の ／ 秋の夕暮",
+        source:"藤原定家（『新古今集』）",
+        trans:"見渡すと、華やかな花も紅葉もまったくないことよ。ただ海辺の苫葺きの小屋がある秋の夕暮れよ。",
+        q:"この歌の表現上の特徴として最も適当なものを選べ。",
+        opts:["三句切れと結句の体言止めを用い、華やかな「花・紅葉」を否定することで、かえって質素な秋の夕暮れの美を際立たせている","初句「見渡せば」で切れる初句切れであり、視界の広さを強調している","「花も紅葉も」は「浦の苫屋」を導く同音反復型の序詞である","「なかりけり」の「けり」は過去であり、かつてここにあった花や紅葉が枯れたことを悔やんでいる"],
+        ans:0,
+        core:"三句末「なかりけり（終止形）」の三句切れ＋結句「秋の夕暮」の体言止め。春の桜・秋の紅葉という伝統的美を「なかりけり」と打ち消すことで、無彩色の寂寥美（わび・さび）を浮かび上がらせている。",
+        wrongs:[
+          "初句切れ：「見渡せば」は接続助詞「ば」で下に続くため切れない。",
+          "同音反復型の序詞：同音の反復はなく、意味的にも序詞ではない。",
+          "過去の「けり」で悔やんでいる：この「けり」は気づき・詠嘆であり、過去の回想ではない。"
+        ],
+        point:"「三句切れ＋体言止め＋詠嘆のけり」は新古今和歌鑑賞の王道セット。"
+      },
+      {
+        id:"q47", cat:"exam", type:"logic",
+        context:"【場面】夜中に一人で物思いにふけり、月を眺めながら詠んだ歌。",
+        waka:"なげけとて ／ 月やはものを ／ 思はする ／ かこち顔なる ／ わが涙かな",
+        source:"西行法師（『千載集』・百人一首86）",
+        trans:"嘆けといって月が私に物思いをさせるのだろうか、いやそうではない。それなのに月のせいだと恨めしそうに流れる私の涙であることよ。",
+        q:"この歌の文法と解釈として最も適当なものを選べ。",
+        opts:["「やは〜思はする」は反語の係り結びで三句切れとなり、悲しみの本当の原因は月ではなく自分自身の内面（恋心など）にあると自覚している","「月やは」は疑問であり、月が自分に物思いをさせているのかどうか分からないと迷っている","「思はする」は連体形で四句「かこち顔なる」を修飾しているため、句切れなしである","「かこち顔なる」は月の表情が悲しそうであることを擬人法で表している"],
+        ans:0,
+        core:"「やは〜連体形（思はする）」は反語の係り結びであり、三句末で完全に文が切れる（三句切れ）。「月が嘆かせるわけではない（本当は恋のせいだ）」と分かっているのに、月のせいであるかのように涙がこぼれる矛盾した心情を詠んでいる。",
+        wrongs:[
+          "疑問で迷っている：「やは」は強い反語であり、単なる疑問ではない。",
+          "句切れなし：「やは〜思はする」で係り結びが完結して三句切れになる。",
+          "月の表情の擬人法：「かこち顔なる」が修飾しているのは直後の「わが涙」であり、月ではない。"
+        ],
+        point:"「かこち顔なるわが涙」のように、連体形がどの名詞にかかっているかを正確に追うだけで誤答選択肢は一撃で切れる。"
+      },
+      {
+        id:"q48", cat:"exam", type:"logic",
+        context:"【場面】母・和泉式部の代作を疑われた娘の小式部内侍が、歌合の直前にからかわれて即興で詠み返した歌。",
+        waka:"大江山 ／ いく野の道の ／ 遠ければ ／ まだふみも見ず ／ 天の橋立",
+        source:"小式部内侍（『金葉集』・百人一首60）",
+        trans:"大江山を越えて生野を通る道が遠いので、まだ天の橋立を足で踏み入れたことも（母からの手紙を見たことも）ありませんよ。",
+        q:"この歌の修辞と文脈の対応として【不適当なもの】を1つ選べ。",
+        opts:["「大江山」は「いく野」を導く5音の枕詞であり、地名としての意味は持たない","「いく」に「生野／行く」、「ふみ」に「踏み／文（手紙）」の掛詞を用いている","四句「まだふみも見ず」で言い切る四句切れであり、五句「天の橋立」は倒置・体言止めである","掛詞によって、母に代作を頼む手紙すらやり取りしていないことを機知に富んで切り返している"],
+        ans:0,
+        core:"【不適当なもの】を選ぶ問題。「大江山」は丹後へ向かう道中にある実在の地名（歌枕）であり、枕詞ではない。よってこれが明確な誤り。",
+        wrongs:[
+          "掛詞：正しい。「いく（生野／行く）」「ふみ（踏み／文）」の二重掛詞。",
+          "四句切れ＋倒置・体言止め：正しい。「ず」終止形で四句切れ。",
+          "機知に富んだ切り返し：正しい。詞書・場面設定と完全に一致する。"
+        ],
+        point:"実在の地名（大江山・由良のと・竜田川など）を「枕詞」と呼ぶ選択肢は即バツ。"
+      },
+      {
+        id:"q49", cat:"exam", type:"logic",
+        context:"【場面】五節の舞姫たちの美しい舞を見て、その姿を惜しんで詠んだ歌。",
+        waka:"天つ風 ／ 雲の通ひ路 ／ 吹きとぢよ ／ をとめの姿 ／ しばしとどめむ",
+        source:"僧正遍昭（『古今集』・百人一首12）",
+        trans:"空を吹く風よ、天女が帰る雲の通い路を吹き閉じておくれ。美しい天女の姿をもう少しの間ここにとどめておきたいから。",
+        q:"この歌の修辞と文法に関する説明として最も適当なものを選べ。",
+        opts:["舞姫を天女に、空の風を言葉を解する存在に見た擬人法・見立てを用い、三句末の命令形「吹きとぢよ」で切れる三句切れである","「天つ風」は「雲」を導く5音の枕詞であり、現代語訳しない","「吹きとぢよ」は四段動詞の已然形であり、句切れはない","「とどめむ」の「む」は婉曲であり、誰かが舞姫を引き留めるだろうと客観的に述べている"],
+        ans:0,
+        core:"宮中の舞姫を「をとめ（天女）」に見立て、空の風に向かって「吹きとぢよ（命令形）」と呼びかける擬人法を用いている。命令形「吹きとぢよ」で文が切れる三句切れであり、「とどめむ」の「む」は詠み手の意志を表す。",
+        wrongs:[
+          "「天つ風」は枕詞：空を吹く風という意味を持つ普通名詞であり、枕詞ではない。",
+          "已然形で句切れなし：「吹きとぢよ」は上二段動詞の命令形であり、明確に三句切れ。",
+          "「む」は婉曲：文末にあり、詠み手自身の「とどめておきたい」という意志。"
+        ],
+        point:"命令形は即句切れ、文末の「む」は一人称主語なら意志。文法事項を正確に押さえれば選択肢は1つに絞れる。"
+      },
+      {
+        id:"q50", cat:"exam", type:"logic",
+        context:"【場面】逢瀬の翌朝、相手の心変わりを不安に思いながら女が詠んだ歌。",
+        waka:"ながからむ ／ 心も知らず ／ 黒髪の ／ 乱れてけさは ／ ものをこそ思へ",
+        source:"待賢門院堀河（『千載集』・百人一首80）",
+        trans:"いつまでも変わらないあなたの心かどうかも分からない。黒髪が乱れるように心も乱れて、今朝は深く物思いをしていることよ。",
+        q:"この歌の修辞と文法に関する説明として最も適当なものを選べ。",
+        opts:["「黒髪の」は「乱れて」を導く枕詞であり、「ながからむ（長し）」と「乱れて」が黒髪の縁語になっている","「ながからむ」の「む」は意志であり、自分の髪を長く伸ばそうと決意している","「黒髪の」で文が切れる三句切れであり、下の句は倒置法になっている","「ものをこそ思へ」の「思へ」は命令形であり、相手に物思いをせよと命じている"],
+        ans:0,
+        core:"「黒髪の」は「乱る」を導く5音の枕詞（序詞的性格も持つ）。さらに「長し（ながからむ）」と「乱る」が髪の縁語として響き合い、心乱れる後朝（きぬぎぬ）の不安を繊細に表現している。二句末「知らず」の二句切れ。",
+        wrongs:[
+          "髪を伸ばす決意：「ながからむ」は「（あなたの愛情が）長く続くであろう」という推量。",
+          "三句切れ・倒置：「黒髪の」は連体修飾・枕詞であり切れない（二句切れ）。",
+          "「思へ」は命令形：直前の係助詞「こそ」を受けた四段動詞の已然形（係り結び）である。"
+        ],
+        point:"「こそ〜四段已然形（思へ）」を命令形と誤認させるのは共通テストの超定番トラップ。必ず係助詞「こそ」の有無を確認する。"
+      }
+    ];
+
+    const CAT_META = [
+      { id:"all", label:"全範囲 (50)" },
+      { id:"kugire", label:"句切れ (12)" },
+      { id:"kake", label:"鉄板掛詞 (12)" },
+      { id:"engo", label:"縁語・序詞・枕詞 (10)" },
+      { id:"other", label:"その他必須修辞 (6)" },
+      { id:"exam", label:"共通テスト実戦 (10)" }
+    ];
+    const CAT_NAME = {
+      kugire:"句切れ", kake:"鉄板掛詞", engo:"縁語・序詞・枕詞", other:"その他修辞", exam:"共テ実戦"
+    };
+    const TYPE_META = {
+      know: { label:"知識依存", cls:"badge-know" },
+      gram: { label:"文法・構造", cls:"badge-gram" },
+      logic: { label:"読解・論理", cls:"badge-logic" }
+    };
+
+    // =========================================================================
+    // 2. 永続化ストレージ
+    // =========================================================================
+    const STORE_KEY = "waka_master_v2";
+    let store = loadStore();
+
+    function defaultStore() {
+      return { theme: "dark", items: {} };
+    }
+    function loadStore() {
+      try {
+        const d = JSON.parse(localStorage.getItem(STORE_KEY));
+        return d && typeof d === "object" ? { ...defaultStore(), ...d } : defaultStore();
+      } catch { return defaultStore(); }
+    }
+    function saveStore() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {}
+      updateHeaderProgress();
+    }
+    function getRec(id) {
+      return (store.items[id] ||= { status: 0, weak: false, ok: 0, ng: 0 });
+    }
+
+    // =========================================================================
+    // 3. 共通UI・状態管理
+    // =========================================================================
+    let activeTab = "drill";
+    let selCat = "all";
+    let selFilter = "all"; // all | unans | weak
+    let selCount = 10;     // 5 | 10 | all
+    let redSheetOn = false;
+
+    let quiz = { active: false, list: [], idx: 0, answered: false, ok: 0, wrong: [], weakAdded: 0, opts: [], ansIdx: 0 };
+
+    const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    function formatWaka(s) {
+      return esc(s).replace(/\[\[(.*?)\]\]/g, '<span class="waka-hl">$1</span>');
+    }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 1900);
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", store.theme);
+      document.getElementById("ic-sun").classList.toggle("hidden", store.theme === "light");
+      document.getElementById("ic-moon").classList.toggle("hidden", store.theme === "dark");
+    }
+    function toggleTheme() {
+      store.theme = store.theme === "dark" ? "light" : "dark";
+      saveStore(); applyTheme();
+    }
+    function updateHeaderProgress() {
+      const done = QUESTIONS.filter(q => getRec(q.id).status === 2).length;
+      const pct = Math.round((done / QUESTIONS.length) * 100);
+      document.getElementById("hdr-prog-fill").style.width = `${pct}%`;
+      document.getElementById("hdr-prog-txt").textContent = `${done}/${QUESTIONS.length}`;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      quiz.active = false;
+      document.getElementById("quiz-footer").classList.add("hidden");
+      document.getElementById("view-setup").classList.toggle("hidden", tab !== "drill");
+      document.getElementById("view-quiz").classList.add("hidden");
+      document.getElementById("view-result").classList.add("hidden");
+      document.getElementById("view-guide").classList.toggle("hidden", tab !== "guide");
+
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "drill") renderSetup();
+      if (tab === "guide") renderGuide();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    // =========================================================================
+    // 4. セットアップ画面
+    // =========================================================================
+    function getPool() {
+      return QUESTIONS.filter(q => {
+        if (selCat !== "all" && q.cat !== selCat) return false;
+        const r = getRec(q.id);
+        if (selFilter === "unans") return r.status === 0;
+        if (selFilter === "weak") return r.weak;
+        return true;
+      });
+    }
+
+    function renderSetup() {
+      document.getElementById("setup-cats").innerHTML = CAT_META.map(c =>
+        `<button onclick="selCat='${c.id}';renderSetup();" class="pill ${selCat === c.id ? "active" : ""}">${c.label}</button>`
+      ).join("");
+
+      const filters = [
+        { id:"all", label:"すべて" },
+        { id:"unans", label:"未解答のみ" },
+        { id:"weak", label:"★ 要復習のみ" }
+      ];
+      document.getElementById("setup-filters").innerHTML = filters.map(f =>
+        `<button onclick="selFilter='${f.id}';renderSetup();" class="pill ${selFilter === f.id ? "active" : ""}">${f.label}</button>`
+      ).join("");
+
+      document.getElementById("setup-counts").innerHTML = [5, 10, "all"].map(n =>
+        `<button onclick="selCount=${n === "all" ? "'all'" : n};renderSetup();" class="pill ${selCount === n ? "active" : ""}">${n === "all" ? "全問" : n + "問"}</button>`
+      ).join("");
+
+      document.getElementById("setup-pool-cnt").textContent = getPool().length;
+    }
+
+    // =========================================================================
+    // 5. 演習エンジン（正解時も必ず停止・詳細解説表示）
+    // =========================================================================
+    function startQuiz(customList = null) {
+      const pool = customList || getPool();
+      if (!pool.length) { toast("条件に合う問題が0問です。"); return; }
+      const lim = customList ? pool.length : (selCount === "all" ? pool.length : Math.min(selCount, pool.length));
+      quiz = {
+        active: true,
+        list: shuffle(pool).slice(0, lim),
+        idx: 0, answered: false, ok: 0, wrong: [], weakAdded: 0, opts: [], ansIdx: 0
+      };
+      document.getElementById("view-setup").classList.add("hidden");
+      document.getElementById("view-result").classList.add("hidden");
+      document.getElementById("view-quiz").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function exitQuiz() {
+      quiz.active = false;
+      document.getElementById("quiz-footer").classList.add("hidden");
+      switchTab("drill");
+    }
+
+    function syncWeakButtons(id) {
+      const w = getRec(id).weak;
+      const topBtn = document.getElementById("q-weak-top");
+      const expBtn = document.getElementById("exp-weak-btn");
+      [topBtn, expBtn].forEach(b => {
+        if (!b) return;
+        b.classList.toggle("active", w);
+      });
+      topBtn.textContent = w ? "★ 要復習" : "☆ 要復習";
+      expBtn.textContent = w ? "★ 要復習（登録済）" : "☆ 要復習にする";
+    }
+
+    function toggleCurrentWeak() {
+      if (!quiz.active || !quiz.list[quiz.idx]) return;
+      const q = quiz.list[quiz.idx];
+      const r = getRec(q.id);
+      r.weak = !r.weak;
+      saveStore();
+      syncWeakButtons(q.id);
+      toast(r.weak ? "★ 要復習に登録しました" : "要復習を解除しました");
+    }
+
+    function renderQuestion() {
+      const q = quiz.list[quiz.idx];
+      quiz.answered = false;
+
+      document.getElementById("q-num").textContent = `${quiz.idx + 1} / ${quiz.list.length}`;
+      document.getElementById("q-bar-fill").style.width = `${(quiz.idx / quiz.list.length) * 100}%`;
+      document.getElementById("q-cat-badge").textContent = CAT_NAME[q.cat];
+      const tm = TYPE_META[q.type];
+      const tb = document.getElementById("q-type-badge");
+      tb.textContent = tm.label;
+      tb.className = `badge ${tm.cls}`;
+      syncWeakButtons(q.id);
+
+      const ctxEl = document.getElementById("q-context");
+      if (q.context) { ctxEl.textContent = q.context; ctxEl.classList.remove("hidden"); }
+      else ctxEl.classList.add("hidden");
+
+      document.getElementById("q-waka").innerHTML = formatWaka(q.waka);
+      document.getElementById("q-text").textContent = q.q;
+
+      // 選択肢をシャッフル（誤答理由との対応も保持）
+      const tagged = q.opts.map((text, origIdx) => ({
+        text,
+        isAns: origIdx === q.ans,
+        wrongIdx: origIdx === q.ans ? -1 : (origIdx < q.ans ? origIdx : origIdx - 1)
+      }));
+      quiz.opts = shuffle(tagged);
+      quiz.ansIdx = quiz.opts.findIndex(o => o.isAns);
+
+      document.getElementById("q-choices").innerHTML = quiz.opts.map((o, i) => `
+        <button id="ch-${i}" onclick="selectChoice(${i})" class="choice-btn">
+          <span class="choice-idx">${i + 1}</span>
+          <span class="choice-txt">${esc(o.text)}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("q-explain").classList.add("hidden");
+      document.getElementById("quiz-footer").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectChoice(idx) {
+      if (quiz.answered) return;
+      quiz.answered = true;
+
+      const q = quiz.list[quiz.idx];
+      const isOk = idx === quiz.ansIdx;
+      const r = getRec(q.id);
+
+      if (isOk) {
+        quiz.ok++;
+        r.ok++;
+        r.status = 2;
+      } else {
+        quiz.wrong.push(q);
+        r.ng++;
+        r.status = 1;
+        if (!r.weak) { r.weak = true; quiz.weakAdded++; }
+      }
+      saveStore();
+      syncWeakButtons(q.id);
+
+      // 選択肢の色分け
+      quiz.opts.forEach((o, i) => {
+        const btn = document.getElementById(`ch-${i}`);
+        btn.disabled = true;
+        if (i === quiz.ansIdx) {
+          btn.style.borderColor = "var(--ok)";
+          btn.style.background = "var(--ok-soft)";
+        } else if (i === idx && !isOk) {
+          btn.style.borderColor = "var(--accent)";
+          btn.style.background = "var(--accent-soft)";
+          btn.classList.add("shake");
+        } else {
+          btn.style.opacity = "0.55";
+        }
+      });
+
+      document.getElementById("q-bar-fill").style.width = `${((quiz.idx + 1) / quiz.list.length) * 100}%`;
+
+      // 正解時も不正解時も必ず詳細解説パネルを展開して停止
+      const vb = document.getElementById("exp-verdict");
+      vb.style.borderColor = isOk ? "var(--ok)" : "var(--accent)";
+      vb.style.background = isOk ? "var(--ok-soft)" : "var(--accent-soft)";
+      document.getElementById("exp-verdict-txt").innerHTML = isOk
+        ? `<span style="color:var(--ok);">正解</span> <span style="font-size:12px;font-weight:500;color:var(--sub);margin-left:6px;">根拠が合っていたか確認しよう</span>`
+        : `<span style="color:var(--accent);">不正解</span> <span style="font-size:12px;font-weight:500;color:var(--sub);margin-left:6px;">★要復習に自動登録</span>`;
+
+      document.getElementById("exp-source").textContent = q.source;
+      document.getElementById("exp-trans").textContent = q.trans;
+      document.getElementById("exp-core").textContent = q.core;
+
+      // 誤答3つすべてを画面上の番号付きで解体表示
+      const wrongHtml = quiz.opts
+        .map((o, i) => ({ o, num: i + 1 }))
+        .filter(x => !x.o.isAns)
+        .map(x => `
+          <div class="wrong-item">
+            <strong style="color:var(--accent);">✕ 選択肢${x.num}：</strong>${esc(q.wrongs[x.o.wrongIdx] || "")}
+          </div>
+        `).join("");
+      document.getElementById("exp-wrongs").innerHTML = wrongHtml;
+      document.getElementById("exp-point").textContent = q.point;
+
+      document.getElementById("q-explain").classList.remove("hidden");
+      const nextBtn = document.getElementById("btn-next-q");
+      nextBtn.innerHTML = quiz.idx + 1 >= quiz.list.length
+        ? `結果を見る → <span style="font-size:11px;font-weight:500;opacity:0.75;margin-left:4px;">(Space / Enter)</span>`
+        : `次の問題へ → <span style="font-size:11px;font-weight:500;opacity:0.75;margin-left:4px;">(Space / Enter)</span>`;
+      document.getElementById("quiz-footer").classList.remove("hidden");
+
+      // 解説パネルへ緩やかにスクロール
+      setTimeout(() => {
+        document.getElementById("q-explain").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 60);
+    }
+
+    function nextQuestion() {
+      if (!quiz.answered) return;
+      if (quiz.idx + 1 >= quiz.list.length) showResult();
+      else { quiz.idx++; renderQuestion(); }
+    }
+
+    function showResult() {
+      quiz.active = false;
+      document.getElementById("quiz-footer").classList.add("hidden");
+      document.getElementById("view-quiz").classList.add("hidden");
+      document.getElementById("view-result").classList.remove("hidden");
+
+      const total = quiz.list.length;
+      const rate = total ? Math.round((quiz.ok / total) * 100) : 0;
+      document.getElementById("res-ok").textContent = quiz.ok;
+      document.getElementById("res-all").textContent = total;
+      document.getElementById("res-rate").textContent = `${rate}%`;
+      document.getElementById("res-weak").textContent = quiz.wrong.length;
+
+      const uniq = [], seen = new Set();
+      quiz.wrong.forEach(w => { if (!seen.has(w.id)) { seen.add(w.id); uniq.push(w); } });
+      quiz.wrong = uniq;
+
+      document.getElementById("res-retry-btn").classList.toggle("hidden", !uniq.length);
+      document.getElementById("res-wrong-wrap").classList.toggle("hidden", !uniq.length);
+      if (uniq.length) {
+        document.getElementById("res-wrong-list").innerHTML = uniq.map(w => `
+          <div class="surface-2" style="padding:12px;">
+            <div class="font-mincho" style="font-size:14px;font-weight:700;">${formatWaka(w.waka)}</div>
+            <div style="font-size:12px;color:var(--sub);margin-top:4px;">${esc(w.core)}</div>
+          </div>
+        `).join("");
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function retryWrong() { if (quiz.wrong.length) startQuiz(quiz.wrong); }
+
+    // =========================================================================
+    // 6. 定着ガイド（まとめ・赤シート対応）
+    // =========================================================================
+    function toggleRedSheet() {
+      redSheetOn = !redSheetOn;
+      const b = document.getElementById("btn-redsheet");
+      b.textContent = redSheetOn ? "赤シート ON (R)" : "赤シート OFF (R)";
+      b.classList.toggle("active", redSheetOn);
+      renderGuide();
+    }
+
+    function renderGuide() {
+      const m = (txt, accent = false) =>
+        `<span onclick="this.classList.toggle('red-mask')" class="${redSheetOn ? "red-mask" : ""}" style="padding:1px 4px;${accent ? "color:var(--accent);font-weight:700;" : "font-weight:600;"}">${esc(txt)}</span>`;
+
+      document.getElementById("guide-body").innerHTML = `
+        <div class="surface" style="overflow:hidden;">
+          <div style="padding:12px 14px;border-bottom:1px solid var(--border);font-weight:700;font-size:13.5px;">1. 句切れ完全判定マニュアル（切れる5大サイン vs 切れない引っ掛け）</div>
+          <table class="guide-table">
+            <thead><tr><th style="width:32%;">判定</th><th>文法サイン・具体例</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong style="color:var(--ok);">切れる（句切れ）</strong></td>
+                <td>
+                  ① ${m("終止形", true)}（なかりけり／まだふみも見ず／夏来にけらし）<br>
+                  ② ${m("終止形＋終助詞", true)}（契りきな／移りにけりな／思ひきや）<br>
+                  ③ ${m("命令形", true)}（吹きとぢよ／あはれと思へ）<br>
+                  ④ ${m("係り結びの結び", true)}（こそ〜悲しけれ／ぞ〜まさりける／やは〜思はする）<br>
+                  ⑤ ${m("呼びかけ＋倒置の合図", true)}（五句末が「〜ど・〜ば・〜とは」なら前に必ず句切れあり）
+                </td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--accent);">切れない（引っ掛け）</strong></td>
+                <td>
+                  ① ${m("連体形（体言修飾）", true)}（光のどけき／峰に生ふる／衣ほすてふ）<br>
+                  ② ${m("接続助詞", true)}（春過ぎて／見渡せば／遠ければ／しぼりつつ）<br>
+                  ③ ${m("格助詞・係助詞の途中", true)}（春の日に／花の色は／浦の苫屋の）<br>
+                  ④ ${m("連用形（中止法・修飾）", true)}（しづ心なく／衰へて）
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="surface" style="overflow:hidden;">
+          <div style="padding:12px 14px;border-bottom:1px solid var(--border);font-weight:700;font-size:13.5px;">2. 鉄板掛詞リスト（原則ひらがな表記・清濁不問）</div>
+          <table class="guide-table">
+            <thead><tr><th style="width:24%;">語</th><th>掛かる2つの意味</th></tr></thead>
+            <tbody>
+              <tr><td class="font-mincho" style="font-weight:700;">まつ</td><td>松 ／ ${m("待つ", true)}</td></tr>
+              <tr><td class="font-mincho" style="font-weight:700;">ふる・ながめ</td><td>降る・長雨 ／ ${m("経る（古る）・眺め（物思い）", true)}</td></tr>
+              <tr><td class="font-mincho" style="font-weight:700;">あき</td><td>秋 ／ ${m("飽き（心が離れる）", true)}</td></tr>
+              <tr><td class="font-mincho" style="font-weight:700;">かる</td><td>枯る（草木） ／ ${m("離る（疎遠になる）", true)}</td></tr>
+              <tr><td class="font-mincho" style="font-weight:700;">うらみ</td><td>浦見・裏見 ／ ${m("恨み", true)}</td></tr>
+              <tr><td class="font-mincho" style="font-weight:700;">みるめ</td><td>海松布（海藻） ／ ${m("見る目（逢う機会）", true)}</td></tr>
+              <tr><td class="font-mincho" style="font-weight:700;">ふみ</td><td>踏み ／ ${m("文（手紙）", true)}</td></tr>
+              <tr><td class="font-mincho" style="font-weight:700;">おもひ</td><td>思ひ ／ ${m("火（燃ゆ・消ゆと縁語）", true)}</td></tr>
+              <tr><td class="font-mincho" style="font-weight:700;">よ・ふし</td><td>葦や竹の節 ／ ${m("世（男女の仲）・夜・わずかな間（臥し）", true)}</td></tr>
+              <tr><td class="font-mincho" style="font-weight:700;">みをつくし</td><td>澪標（水路の杭） ／ ${m("身を尽くし（命を懸けて）", true)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="surface" style="overflow:hidden;">
+          <div style="padding:12px 14px;border-bottom:1px solid var(--border);font-weight:700;font-size:13.5px;">3. 枕詞・序詞・縁語の鉄則</div>
+          <div style="padding:13px 14px;font-size:12.5px;line-height:1.75;display:flex;flex-direction:column;gap:8px;">
+            <div><strong>枕詞と序詞の決定的な違い：</strong>枕詞は${m("原則5音・定型・原則訳さない", true)}。序詞は${m("7音以上・非定型", true)}で、同音反復・掛詞・比喩の3型があり、本題は序詞の後ろにある。</div>
+            <div><strong>最頻出枕詞：</strong>あしひきの→${m("山", true)}／ひさかたの→${m("光・空・月", true)}／ちはやぶる→${m("神・宇治", true)}／ぬばたまの→${m("黒・夜・夢", true)}／くさまくら→${m("旅", true)}／しろたへの→${m("衣・袖・雪", true)}／あをによし→${m("奈良", true)}／たらちねの→${m("母・親", true)}／たまぼこの→${m("道", true)}／あらたまの→${m("年・月・春", true)}</div>
+            <div><strong>鉄板縁語：</strong>衣（着る・裁つ・萎る・褄・裏・張る）／糸・玉の緒（絶ゆ・長らふ・結ぶ・弱る）／舟・海（渡る・かぢ・波・浦・みるめ）／竹・葦（よ・ふし）</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. 設定・データ管理モーダル
+    // =========================================================================
+    function openSettings() {
+      document.getElementById("rst-1").classList.remove("hidden");
+      document.getElementById("rst-2").classList.add("hidden");
+      document.getElementById("imp-box").classList.add("hidden");
+
+      const cats = ["kugire", "kake", "engo", "other", "exam"];
+      document.getElementById("settings-stats").innerHTML = cats.map(c => {
+        const list = QUESTIONS.filter(q => q.cat === c);
+        const done = list.filter(q => getRec(q.id).status === 2).length;
+        const weak = list.filter(q => getRec(q.id).weak).length;
+        const pct = Math.round((done / list.length) * 100);
+        return `
+          <div>
+            <div class="row-between" style="font-size:12px;margin-bottom:4px;">
+              <span style="font-weight:600;">${CAT_NAME[c]} <span class="tabular" style="color:var(--sub);font-weight:400;">(${done}/${list.length})</span></span>
+              <span class="tabular">${weak ? `<span style="color:var(--accent);margin-right:8px;">★${weak}</span>` : ""}<span style="color:var(--sub);">${pct}%</span></span>
+            </div>
+            <div style="width:100%;height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;">
+              <div style="height:100%;width:${pct}%;background:var(--ok);"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("modal-settings").classList.remove("hidden");
+    }
+    function closeSettings() { document.getElementById("modal-settings").classList.add("hidden"); }
+
+    function exportJSON() {
+      const ta = document.createElement("textarea");
+      ta.value = JSON.stringify(store);
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast("進捗JSONをコピーしました"); }
+      catch { toast("コピーに失敗しました"); }
+      document.body.removeChild(ta);
+    }
+    function importJSON() {
+      try {
+        const p = JSON.parse(document.getElementById("imp-txt").value.trim());
+        if (!p || typeof p !== "object" || !p.items) throw 0;
+        store = { ...defaultStore(), ...p };
+        saveStore(); applyTheme(); closeSettings(); switchTab(activeTab);
+        toast("進捗を復元しました");
+      } catch { toast("JSON形式が正しくありません"); }
+    }
+    function executeReset() {
+      const t = store.theme;
+      store = defaultStore(); store.theme = t;
+      saveStore(); closeSettings(); switchTab(activeTab);
+      toast("履歴をリセットしました");
+    }
+
+    // =========================================================================
+    // 8. キーボードショートカット
+    // =========================================================================
+    document.addEventListener("keydown", e => {
+      if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+      if (!document.getElementById("modal-settings").classList.contains("hidden")) {
+        if (e.key === "Escape") closeSettings();
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if (quiz.active) {
+        if (k === "w") { e.preventDefault(); toggleCurrentWeak(); return; }
+        if (!quiz.answered && ["1","2","3","4"].includes(e.key)) {
+          const i = Number(e.key) - 1;
+          if (i < quiz.opts.length) { e.preventDefault(); selectChoice(i); }
+        } else if (quiz.answered && (e.key === " " || e.key === "Enter")) {
+          e.preventDefault(); nextQuestion();
+        }
+      } else if (activeTab === "guide" && k === "r") {
+        e.preventDefault(); toggleRedSheet();
+      }
+    });
+
+    window.onload = () => {
+      applyTheme();
+      updateHeaderProgress();
+      switchTab("drill");
+    };
+  </script>
+</body>
+</html>
