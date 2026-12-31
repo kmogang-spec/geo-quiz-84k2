@@ -2389,6 +2389,206 @@
     }
 
     /* =========================================================================
+       7-DAY PLANNER STRIP & WEEK OVERVIEW
+       ========================================================================= */
+    .week-strip-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .week-strip {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: repeat(8, minmax(76px, 1fr));
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .day-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px 6px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      transition: all 140ms ease;
+      position: relative;
+      min-width: 72px;
+    }
+    .day-pill:hover {
+      background-color: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .day-pill.active {
+      background: var(--accent-grad);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.34);
+    }
+    .day-pill.is-today:not(.active) {
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+    .day-pill-top {
+      font-size: 10.5px;
+      font-weight: 600;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+    .day-pill.is-sat:not(.active) .day-pill-top { color: #60a5fa; }
+    .day-pill.is-sun:not(.active) .day-pill-top { color: #f87171; }
+    .day-pill-date {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .day-pill.active .day-pill-date { color: #ffffff; }
+    .day-pill-meta {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-3);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .day-pill.active .day-pill-meta { color: rgba(255, 255, 255, 0.88); }
+    .day-pill-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--accent-2);
+    }
+    .day-pill.active .day-pill-dot { background-color: #ffffff; }
+    .day-pill.is-today .day-pill-dot { background-color: var(--success); }
+
+    .future-hero-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 18px 22px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.13) 0%, var(--surface) 68%);
+      border-color: rgba(99, 102, 241, 0.34);
+    }
+    .future-hero-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .week-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .week-day-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .week-day-card.is-today {
+      border-color: rgba(59, 130, 246, 0.45);
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.06) 0%, var(--surface) 45%);
+    }
+    .week-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .week-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .week-mini-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .week-mini-item.done { opacity: 0.55; text-decoration: line-through; }
+    .week-tt-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .week-tt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-2);
+      max-width: 100%;
+    }
+    .week-quick-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .week-quick-input {
+      flex: 1;
+      min-width: 0;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 12.5px;
+      color: var(--text);
+      outline: none;
+    }
+    .week-quick-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .week-quick-input::placeholder { color: var(--text-3); }
+
+    .plan-bullet {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--accent-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent-2);
+      font-size: 10px;
+    }
+
+    /* =========================================================================
        RESPONSIVE (<= 820px)
        ========================================================================= */
     @media (max-width: 820px) {
@@ -2419,6 +2619,9 @@
       .tt-grid-head.single-col, .tt-grid-body.single-col { grid-template-columns: 44px 1fr; }
       .tt-now-line { left: 44px; }
       .tt-task-chip-text { max-width: 170px; }
+      .week-overview-grid { grid-template-columns: 1fr; }
+      .week-strip { grid-template-columns: repeat(8, minmax(66px, 1fr)); gap: 5px; }
+      .day-pill { padding: 7px 4px; min-width: 64px; }
     }
   </style>
 </head>
@@ -2628,6 +2831,18 @@
         d.setDate(d.getDate() + days);
         return toDateStr(d);
       }
+      function addDaysToDateStr(baseStr, days) {
+        const p = String(baseStr || todayStr()).split('-').map(Number);
+        if (p.length !== 3 || p.some(Number.isNaN)) return offsetDateStr(days);
+        const d = new Date(p[0], p[1] - 1, p[2] + days);
+        return toDateStr(d);
+      }
+      function getDowInfo(dateStr) {
+        const p = String(dateStr || '').split('-').map(Number);
+        if (p.length !== 3 || p.some(Number.isNaN)) return { dow: '', idx: -1 };
+        const idx = new Date(p[0], p[1] - 1, p[2]).getDay();
+        return { dow: ['日', '月', '火', '水', '木', '金', '土'][idx], idx };
+      }
       function formatJpDate(str) {
         const p = String(str || '').split('-').map(Number);
         if (p.length !== 3) return str || '';
@@ -2831,7 +3046,8 @@
             actual: [],
             live: null
           },
-          timetableTemplates: []
+          timetableTemplates: [],
+          upcomingPlans: {}
         };
       }
 
@@ -2901,6 +3117,7 @@
               blocks: normalizeTtBlocks(tp.blocks)
             }))
           : [];
+        const upcomingPlans = normalizeUpcomingPlans(p.upcomingPlans);
         return {
           theme: p.theme === 'light' ? 'light' : 'dark',
           isDemo: Boolean(p.isDemo),
@@ -2915,7 +3132,8 @@
           minds,
           outliner,
           timetable,
-          timetableTemplates
+          timetableTemplates,
+          upcomingPlans
         };
       }
 
@@ -2938,6 +3156,7 @@
         ttQuickDur: 'since_last',
         ttQuickCat: '勉強',
         ttStartHour: 5,
+        selectedDate: null,
         scoreChartKey: 'total',
         kbIndex: 0,
         modalOpen: false,
@@ -3365,6 +3584,198 @@
         };
       }
 
+      function normalizeUpcomingPlans(raw) {
+        const out = {};
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+        for (const [k, v] of Object.entries(raw)) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !v || typeof v !== 'object') continue;
+          const tasks = Array.isArray(v.tasks) ? v.tasks.filter(x => x && typeof x === 'object').map(it => ({
+            ...it,
+            id: it.id || uid('up'),
+            phaseTaskId: it.phaseTaskId || (it.kind === 'linked' ? it.taskId : null)
+          })) : [];
+          const plan = normalizeTtBlocks(v.plan);
+          if (tasks.length || plan.length) {
+            out[k] = { tasks, plan };
+          }
+        }
+        return out;
+      }
+
+      function getWeekDates() {
+        const base = state.todayDate || todayStr();
+        const out = [];
+        for (let i = 0; i <= 7; i++) {
+          const date = addDaysToDateStr(base, i);
+          const { dow, idx } = getDowInfo(date);
+          out.push({
+            offset: i,
+            date,
+            isToday: i === 0,
+            label: i === 0 ? '今日' : i === 1 ? '明日' : `+${i}日`,
+            short: shortDate(date),
+            dow,
+            dowIdx: idx
+          });
+        }
+        return out;
+      }
+
+      function getSelectedDate() {
+        const base = state.todayDate || todayStr();
+        const maxD = addDaysToDateStr(base, 7);
+        if (!ui.selectedDate || ui.selectedDate < base || ui.selectedDate > maxD) {
+          ui.selectedDate = base;
+        }
+        return ui.selectedDate;
+      }
+
+      function isViewingToday(dateStr = null) {
+        const d = dateStr || getSelectedDate();
+        return d === state.todayDate;
+      }
+
+      function ensureUpcomingEntry(dateStr) {
+        if (!state.upcomingPlans || typeof state.upcomingPlans !== 'object') state.upcomingPlans = {};
+        if (!state.upcomingPlans[dateStr]) state.upcomingPlans[dateStr] = { tasks: [], plan: [] };
+        return state.upcomingPlans[dateStr];
+      }
+
+      function cleanupUpcomingEntry(dateStr) {
+        if (!state.upcomingPlans || !state.upcomingPlans[dateStr]) return;
+        const e = state.upcomingPlans[dateStr];
+        if ((!e.tasks || !e.tasks.length) && (!e.plan || !e.plan.length)) {
+          delete state.upcomingPlans[dateStr];
+        }
+      }
+
+      function getDayRawTasks(dateStr, create = false) {
+        if (dateStr === state.todayDate) return state.todayTasks;
+        if (create) return ensureUpcomingEntry(dateStr).tasks;
+        return state.upcomingPlans?.[dateStr]?.tasks || [];
+      }
+
+      function getDayPlanBlocks(dateStr, create = false) {
+        if (dateStr === state.todayDate) return state.timetable.plan;
+        if (create) return ensureUpcomingEntry(dateStr).plan;
+        return state.upcomingPlans?.[dateStr]?.plan || [];
+      }
+
+      function resolveDayItem(item, dateStr) {
+        if (dateStr === state.todayDate) return resolveTodayItem(item);
+        if (item.phaseTaskId) {
+          const src = state.tasks.find(t => t.id === item.phaseTaskId);
+          if (!src) return null;
+          const phase = state.phases.find(p => p.id === src.phaseId);
+          if (src.type === 'counter') {
+            const tar = Math.max(1, Number(item.todayTarget) || 1);
+            return {
+              id: item.id, phaseTaskId: src.id,
+              title: src.title, subject: src.subject, priority: src.priority,
+              type: 'counter', current: 0, target: tar, unit: src.unit || '',
+              done: false, ratio: 0,
+              phaseName: phase ? phase.name : '',
+              srcCurrent: src.current, srcTarget: src.target
+            };
+          }
+          return {
+            id: item.id, phaseTaskId: src.id,
+            title: src.title, subject: src.subject, priority: src.priority,
+            type: 'check', current: 0, target: 1, unit: '',
+            done: false, ratio: 0,
+            phaseName: phase ? phase.name : ''
+          };
+        }
+        return {
+          id: item.id, phaseTaskId: null,
+          title: item.title, subject: item.subject || 'その他', priority: item.priority || 'medium',
+          type: item.type || 'check', current: 0, target: Math.max(1, Number(item.target) || 1), unit: item.unit || '',
+          done: false, ratio: 0, phaseName: ''
+        };
+      }
+
+      function getResolvedDayItems(dateStr) {
+        if (dateStr === state.todayDate) return getValidTodayItems();
+        return getDayRawTasks(dateStr, false).map(it => resolveDayItem(it, dateStr)).filter(Boolean);
+      }
+
+      function cloneRawTaskForDate(it) {
+        if (it.phaseTaskId) {
+          return {
+            id: uid('td'),
+            phaseTaskId: it.phaseTaskId,
+            todayTarget: Math.max(1, Number(it.todayTarget) || 1),
+            todayCurrent: 0
+          };
+        }
+        return {
+          id: uid('td'),
+          phaseTaskId: null,
+          title: it.title || '無題のタスク',
+          subject: it.subject || 'その他',
+          priority: it.priority || 'medium',
+          type: it.type === 'counter' ? 'counter' : 'check',
+          completed: false,
+          current: 0,
+          target: Math.max(1, Number(it.target) || 1),
+          unit: it.unit || ''
+        };
+      }
+
+      function copyPrevDayFullPlan(targetDate) {
+        const prevDate = addDaysToDateStr(targetDate, -1);
+        let srcTasks = [], srcPlan = [];
+        if (prevDate === state.todayDate) {
+          srcTasks = state.todayTasks.slice();
+          srcPlan = state.timetable.plan.length ? state.timetable.plan.slice() : state.timetable.actual.slice();
+        } else if (state.upcomingPlans?.[prevDate]) {
+          srcTasks = (state.upcomingPlans[prevDate].tasks || []).slice();
+          srcPlan = (state.upcomingPlans[prevDate].plan || []).slice();
+        } else {
+          const hist = state.history.find(h => h.date === prevDate);
+          if (hist) {
+            srcTasks = (hist.items || []).map(it => ({
+              id: uid('td'), phaseTaskId: null, title: it.title, subject: it.subject || 'その他',
+              priority: 'medium', type: it.type || 'check', completed: false, current: 0,
+              target: Math.max(1, Number(it.target) || 1), unit: it.unit || ''
+            }));
+            if (hist.timetable) srcPlan = (hist.timetable.plan?.length ? hist.timetable.plan : hist.timetable.actual) || [];
+          }
+        }
+        if (!srcTasks.length && !srcPlan.length) {
+          toast(`${shortDate(prevDate)} にコピーできるプランがありません`);
+          return;
+        }
+        pushUndo('前日のプランをコピー');
+        const entry = ensureUpcomingEntry(targetDate);
+        if (srcTasks.length) entry.tasks = srcTasks.map(cloneRawTaskForDate);
+        if (srcPlan.length) entry.plan = srcPlan.map(b => ({ ...b, id: uid('ttb'), todayTaskId: null }));
+        saveState();
+        render();
+        toast(`${shortDate(prevDate)} のプラン（タスク${srcTasks.length}件・予定${srcPlan.length}枠）をコピーしました`, true);
+      }
+
+      function moveDayTask(itemId, fromDate, toDate) {
+        if (fromDate === toDate) return false;
+        const srcArr = getDayRawTasks(fromDate, false);
+        const idx = srcArr.findIndex(x => x.id === itemId);
+        if (idx < 0) return false;
+        pushUndo('タスクの日付移動');
+        const [moved] = srcArr.splice(idx, 1);
+        if (fromDate !== state.todayDate) cleanupUpcomingEntry(fromDate);
+        const dstArr = getDayRawTasks(toDate, true);
+        if (toDate !== state.todayDate) {
+          if (moved.phaseTaskId) moved.todayCurrent = 0;
+          else { moved.completed = false; moved.current = 0; }
+        }
+        dstArr.unshift(moved);
+        saveState();
+        render();
+        const lbl = toDate === state.todayDate ? '今日' : shortDate(toDate);
+        toast(`${lbl} へ移動しました`, true);
+        return true;
+      }
+
       function getValidTodayItems() {
         return state.todayTasks.map(resolveTodayItem).filter(Boolean);
       }
@@ -3628,13 +4039,15 @@
         return { totalMin, studyMin, count: (blocks || []).length, breakdown };
       }
 
-      function suggestQuickRange(lane, durMode) {
+      function suggestQuickRange(lane, durMode, targetDate = null) {
+        const date = targetDate || state.todayDate;
+        const isToday = date === state.todayDate;
         const nowM = nowMinutes();
         const round5 = (x) => Math.round(x / 5) * 5;
-        const blocks = state.timetable?.[lane] || [];
+        const blocks = isToday ? (state.timetable?.[lane] || []) : getDayPlanBlocks(date, false);
         const lastEnd = blocks.length ? Math.max(...blocks.map(b => b.end)) : null;
 
-        if (lane === 'actual') {
+        if (isToday && lane === 'actual') {
           const end = Math.min(1440, Math.max(5, round5(nowM) || 5));
           if (durMode === 'since_last') {
             if (lastEnd !== null && lastEnd < end && (end - lastEnd) <= 360) {
@@ -3645,23 +4058,27 @@
           const dur = Number(durMode) || 30;
           return { start: Math.max(0, end - dur), end };
         }
-        // Plan lane: chain after last plan block, or next 15-min mark
+        // Plan lane: chain after last plan block, or 09:00 for future dates / next 15-min mark for today
         const dur = durMode === 'since_last' ? 60 : (Number(durMode) || 60);
-        let start = lastEnd !== null ? lastEnd : Math.min(1410, Math.ceil(nowM / 15) * 15);
+        let start = lastEnd !== null ? lastEnd : (isToday ? Math.min(1410, Math.ceil(nowM / 15) * 15) : 540);
         if (start >= 1435) start = Math.max(0, 1440 - dur);
         const end = Math.min(1440, start + dur);
         return { start, end };
       }
 
-      function quickAddToTimetable(lane, title, category, todayTaskId = null, customStart = null, customEnd = null) {
+      function quickAddToTimetable(lane, title, category, todayTaskId = null, customStart = null, customEnd = null, targetDate = null) {
+        const date = targetDate || state.todayDate;
+        const isToday = date === state.todayDate;
+        const effLane = isToday ? lane : 'plan';
         const t = String(title || '').trim();
         if (!t) return;
         const rng = (customStart !== null && customEnd !== null)
           ? { start: customStart, end: customEnd }
-          : suggestQuickRange(lane, ui.ttQuickDur);
+          : suggestQuickRange(effLane, ui.ttQuickDur, date);
         if (rng.end <= rng.start) rng.end = Math.min(1440, rng.start + 15);
-        pushUndo(lane === 'actual' ? '実績タイムテーブル追加' : '予定タイムテーブル追加');
-        state.timetable[lane].push({
+        pushUndo(effLane === 'actual' ? '実績タイムテーブル追加' : '予定タイムテーブル追加');
+        const arr = isToday ? state.timetable[effLane] : getDayPlanBlocks(date, true);
+        arr.push({
           id: uid('ttb'),
           start: rng.start,
           end: rng.end,
@@ -3669,10 +4086,11 @@
           category: TT_CAT_MAP[category] ? category : inferTtCategory(t),
           todayTaskId: todayTaskId || null
         });
-        state.timetable[lane].sort((a, b) => a.start - b.start || a.end - b.end);
+        arr.sort((a, b) => a.start - b.start || a.end - b.end);
         saveState();
         render();
-        toast(`${lane === 'actual' ? '実績' : '予定'}に追加：${minToHM(rng.start)}–${minToHM(rng.end)} ${t.slice(0, 16)}`, true);
+        const prefix = isToday ? (effLane === 'actual' ? '実績' : '予定') : `${shortDate(date)}の予定`;
+        toast(`${prefix}に追加：${minToHM(rng.start)}–${minToHM(rng.end)} ${t.slice(0, 16)}`, true);
       }
 
       function startLiveTimer(title, category, todayTaskId = null) {
@@ -3761,15 +4179,38 @@
         toast(`${state.timetable.plan.length}件の予定を実績へコピーしました`, true);
       }
 
-      function copyYesterdayPlan() {
-        const prev = state.history.find(h => h.timetable && ((h.timetable.plan && h.timetable.plan.length) || (h.timetable.actual && h.timetable.actual.length)));
-        if (!prev) { toast('過去のタイムテーブル履歴がまだありません'); return; }
-        const src = (prev.timetable.plan && prev.timetable.plan.length) ? prev.timetable.plan : prev.timetable.actual;
+      function copyYesterdayPlan(targetDate = null) {
+        const date = targetDate || state.todayDate;
+        const isToday = date === state.todayDate;
+        let src = null, srcLabel = '';
+        if (!isToday) {
+          const prevDate = addDaysToDateStr(date, -1);
+          if (prevDate === state.todayDate) {
+            src = state.timetable.plan.length ? state.timetable.plan : state.timetable.actual;
+            srcLabel = '今日';
+          } else {
+            const p = getDayPlanBlocks(prevDate, false);
+            if (p.length) { src = p; srcLabel = shortDate(prevDate); }
+          }
+        }
+        if (!src || !src.length) {
+          const prev = state.history.find(h => h.timetable && ((h.timetable.plan && h.timetable.plan.length) || (h.timetable.actual && h.timetable.actual.length)));
+          if (prev) {
+            src = (prev.timetable.plan && prev.timetable.plan.length) ? prev.timetable.plan : prev.timetable.actual;
+            srcLabel = shortDate(prev.date);
+          }
+        }
+        if (!src || !src.length) { toast('コピー元となるタイムテーブルがありません'); return; }
         pushUndo('前日の予定をコピー');
-        state.timetable.plan = src.map(b => ({ ...b, id: uid('ttb'), todayTaskId: null }));
+        const copied = src.map(b => ({ ...b, id: uid('ttb'), todayTaskId: null }));
+        if (isToday) {
+          state.timetable.plan = copied;
+        } else {
+          ensureUpcomingEntry(date).plan = copied;
+        }
         saveState();
         render();
-        toast(`${shortDate(prev.date)}のタイムテーブルを予定へ読み込みました`, true);
+        toast(`${srcLabel}のタイムテーブルを予定へ読み込みました`, true);
       }
 
       function getActivePhase() {
@@ -3791,6 +4232,8 @@
       // =========================================================================
       // 24:00 AUTO-RESET & ARCHIVE
       // =========================================================================
+      let lastRolloverNotice = null;
+
       function checkMidnightRollover(notify = false) {
         const nowStr = todayStr();
         if (state.todayDate === nowStr) return false;
@@ -3830,13 +4273,89 @@
           state.history = [entry, ...state.history.filter(h => h.date !== prevDate)]
             .sort((a, b) => b.date.localeCompare(a.date));
         }
-        state.todayTasks = [];
-        state.timetable = { plan: [], actual: [], live: null };
+
+        // Archive any skipped intermediate days in upcomingPlans (< nowStr) so plans aren't lost silently
+        if (!state.upcomingPlans || typeof state.upcomingPlans !== 'object') state.upcomingPlans = {};
+        const pastKeys = Object.keys(state.upcomingPlans).filter(d => d < nowStr).sort();
+        for (const d of pastKeys) {
+          const skipped = state.upcomingPlans[d];
+          if (d !== prevDate && skipped && ((skipped.tasks && skipped.tasks.length) || (skipped.plan && skipped.plan.length))) {
+            const sItems = (skipped.tasks || []).map(it => resolveDayItem(it, d)).filter(Boolean);
+            const sPlan = normalizeTtBlocks(skipped.plan);
+            const sEntry = {
+              id: uid('hist'),
+              date: d,
+              total: sItems.length,
+              done: 0,
+              pct: 0,
+              items: sItems.map(it => ({
+                title: it.title, subject: it.subject, type: it.type,
+                done: false, current: 0, target: it.target, unit: it.unit || ''
+              }))
+            };
+            if (sPlan.length) sEntry.timetable = { plan: sPlan, actual: [] };
+            if (!state.history.some(h => h.date === d)) {
+              state.history.push(sEntry);
+            }
+          }
+          delete state.upcomingPlans[d];
+        }
+        state.history.sort((a, b) => b.date.localeCompare(a.date));
+
+        // Promote scheduled plan for nowStr automatically into Today!
+        const nextPlan = state.upcomingPlans[nowStr];
+        let promotedTasks = 0, promotedBlocks = 0;
+        if (nextPlan) {
+          const validSrcIds = new Set(state.tasks.map(t => t.id));
+          state.todayTasks = (nextPlan.tasks || [])
+            .filter(it => !it.phaseTaskId || validSrcIds.has(it.phaseTaskId))
+            .map(it => {
+              if (it.phaseTaskId) {
+                return {
+                  id: it.id || uid('td'),
+                  phaseTaskId: it.phaseTaskId,
+                  todayTarget: Math.max(1, Number(it.todayTarget) || 1),
+                  todayCurrent: 0
+                };
+              }
+              return {
+                id: it.id || uid('td'),
+                phaseTaskId: null,
+                title: it.title || '無題のタスク',
+                subject: it.subject || 'その他',
+                priority: it.priority || 'medium',
+                type: it.type === 'counter' ? 'counter' : 'check',
+                completed: false,
+                current: 0,
+                target: Math.max(1, Number(it.target) || 1),
+                unit: it.unit || ''
+              };
+            });
+          const promotedPlan = normalizeTtBlocks(nextPlan.plan);
+          state.timetable = { plan: promotedPlan, actual: [], live: null };
+          promotedTasks = state.todayTasks.length;
+          promotedBlocks = promotedPlan.length;
+          delete state.upcomingPlans[nowStr];
+        } else {
+          state.todayTasks = [];
+          state.timetable = { plan: [], actual: [], live: null };
+        }
+
         state.todayDate = nowStr;
+        if (!ui.selectedDate || ui.selectedDate < nowStr || ui.selectedDate === prevDate) {
+          ui.selectedDate = nowStr;
+        }
         saveState();
+
+        const msg = (promotedTasks > 0 || promotedBlocks > 0)
+          ? `日付が変わりました。今日の事前プラン（タスク${promotedTasks}件・予定${promotedBlocks}枠）を自動で反映しました`
+          : '日付が変わりました。前日のTo-Doを履歴へ保存しリセットしました';
+
         if (notify) {
           render();
-          toast('日付が変わりました。前日のTo-Doを履歴へ保存しリセットしました');
+          toast(msg);
+        } else if (promotedTasks > 0 || promotedBlocks > 0) {
+          lastRolloverNotice = msg;
         }
         return true;
       }
@@ -3869,7 +4388,7 @@
             current: it.current, target: it.target, unit: it.unit,
             todayTarget: it.target, todayCurrent: it.current
           }));
-          return { app: 'FocusPlan', version: 1, scope: 'today', exportedAt, data: { todayDate: state.todayDate, todayTasks: items, timetable: state.timetable } };
+          return { app: 'FocusPlan', version: 1, scope: 'today', exportedAt, data: { todayDate: state.todayDate, todayTasks: items, timetable: state.timetable, upcomingPlans: state.upcomingPlans } };
         }
         if (scope === 'phase') {
           const idSet = new Set(selectedPhaseIds);
@@ -3983,6 +4502,11 @@
             mergeById(state.timetable.plan, norm.timetable.plan);
             mergeById(state.timetable.actual, norm.timetable.actual);
             mergeById(state.timetableTemplates, norm.timetableTemplates);
+            for (const [dk, dv] of Object.entries(norm.upcomingPlans || {})) {
+              const dst = ensureUpcomingEntry(dk);
+              mergeById(dst.tasks, dv.tasks || []);
+              mergeById(dst.plan, dv.plan || []);
+            }
           }
         } else if (payload.scope === 'today') {
           const inc = (d.todayTasks || []).map(toSafeToday);
@@ -3990,6 +4514,7 @@
             state.todayTasks = inc;
             if (d.todayDate) state.todayDate = d.todayDate;
             if (d.timetable) state.timetable = normalizeTimetable(d.timetable);
+            if (d.upcomingPlans) state.upcomingPlans = normalizeUpcomingPlans(d.upcomingPlans);
           } else {
             for (const item of inc) {
               const idx = state.todayTasks.findIndex(x => x.id === item.id || (item.title && x.title === item.title));
@@ -4000,6 +4525,14 @@
               const nt = normalizeTimetable(d.timetable);
               mergeById(state.timetable.plan, nt.plan);
               mergeById(state.timetable.actual, nt.actual);
+            }
+            if (d.upcomingPlans) {
+              const nu = normalizeUpcomingPlans(d.upcomingPlans);
+              for (const [dk, dv] of Object.entries(nu)) {
+                const dst = ensureUpcomingEntry(dk);
+                mergeById(dst.tasks, dv.tasks || []);
+                mergeById(dst.plan, dv.plan || []);
+              }
             }
           }
         } else if (payload.scope === 'phase') {
@@ -4117,6 +4650,43 @@
       // =========================================================================
       // ROW RENDERERS
       // =========================================================================
+      function renderUpcomingRow(it, dateStr) {
+        const hasMeta = Boolean(it.phaseName || (it.phaseTaskId && it.type === 'counter'));
+        return `
+          <div class="task-row" draggable="true" data-sort-type="upcoming" data-sort-id="${it.id}" data-kb-item data-kb-type="upcoming" data-kb-id="${it.id}">
+            <span class="drag-handle" aria-hidden="true">${GRIP_SVG}</span>
+            <span class="plan-bullet" title="予定タスク">●</span>
+            <div class="task-body">
+              <div class="task-title-line"><span class="task-title">${esc(it.title)}</span></div>
+              ${hasMeta ? `
+                <div class="task-meta">
+                  ${it.phaseName ? `<span class="tag tag-phase">${esc(it.phaseName)}</span>` : ''}
+                  ${it.phaseTaskId && it.type === 'counter' ? `<span class="tabular" style="color:var(--text-3);">全体 ${it.srcCurrent}/${it.srcTarget}${esc(it.unit)}</span>` : ''}
+                </div>
+              ` : ''}
+            </div>
+            <div class="task-right">
+              ${it.type === 'counter' ? `
+                <div class="counter-box">
+                  <span class="step-val tabular">目標 ${it.target}${esc(it.unit)}</span>
+                </div>
+              ` : ''}
+              <div class="row-actions">
+                <button class="icon-btn" data-act="quick-log-upcoming-tt" data-id="${it.id}" data-date="${dateStr}" aria-label="予定タイムテーブルへ追加" title="この日の予定タイムテーブルへ即追加">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+                </button>
+                <button class="icon-btn" data-act="edit-upcoming" data-id="${it.id}" data-date="${dateStr}" aria-label="編集・日付変更" title="編集・日付変更">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                </button>
+                <button class="icon-btn danger" data-act="del-upcoming" data-id="${it.id}" data-date="${dateStr}" aria-label="削除">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       function renderTodayRow(it) {
         const pct = Math.round(it.ratio * 100);
         const hasMeta = Boolean(it.phaseName || (it.phaseTaskId && it.type === 'counter'));
@@ -4360,6 +4930,7 @@
               </div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary" data-goto-week style="height:32px;font-size:12.5px;">1週間プラン</button>
               <button class="btn btn-secondary" data-act="open-picker" style="height:32px;font-size:12.5px;">フェーズから選ぶ</button>
               <button class="btn btn-primary" data-goto-today style="height:32px;font-size:12.5px;">Todayを開く</button>
             </div>
@@ -4512,26 +5083,144 @@
         `;
       }
 
-      function renderTimetableView(todayList) {
-        const plan = state.timetable?.plan || [];
-        const actual = state.timetable?.actual || [];
-        const live = state.timetable?.live || null;
+      function renderDateStrip(selDate) {
+        const week = getWeekDates();
+        const isWeekView = ui.todaySub === 'week';
+        return `
+          <div class="week-strip-wrap">
+            <div class="week-strip" role="tablist" aria-label="今日と向こう1週間の日程">
+              ${week.map(d => {
+                const items = getResolvedDayItems(d.date);
+                const blocks = getDayPlanBlocks(d.date, false);
+                const actBlocks = d.isToday ? (state.timetable?.actual || []) : [];
+                const pSum = calcTtSummary(blocks);
+                const hasAnything = items.length > 0 || blocks.length > 0 || actBlocks.length > 0;
+                const active = !isWeekView && d.date === selDate;
+                const satSunCls = d.dowIdx === 6 ? 'is-sat' : d.dowIdx === 0 ? 'is-sun' : '';
+                const metaTxt = items.length > 0 && pSum.studyMin > 0
+                  ? `${items.length}件・${Math.round(pSum.studyMin / 60 * 10) / 10}h`
+                  : items.length > 0
+                    ? `${items.length}件`
+                    : pSum.count > 0
+                      ? `予定${pSum.count}枠`
+                      : actBlocks.length > 0
+                        ? `実績${actBlocks.length}枠`
+                        : '—';
+                return `
+                  <button type="button" class="day-pill ${active ? 'active' : ''} ${d.isToday ? 'is-today' : ''} ${satSunCls}" data-sel-day="${d.date}">
+                    <span class="day-pill-top">${d.isToday ? '今日' : d.offset === 1 ? '明日' : d.dow}</span>
+                    <span class="day-pill-date tabular">${d.short}</span>
+                    <span class="day-pill-meta tabular">
+                      ${hasAnything ? '<span class="day-pill-dot"></span>' : ''}
+                      <span>${metaTxt}</span>
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderWeekOverview() {
+        const week = getWeekDates();
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <div style="font-size:12.5px;color:var(--text-2);">
+              今日〜7日後のプランを一覧で組めます。日付が変わるとその日の予定リスト＆予定タイムテーブルが自動で「今日」に反映されます。
+            </div>
+          </div>
+          <div class="week-overview-grid">
+            ${week.map(d => {
+              const items = getResolvedDayItems(d.date);
+              const planBlocks = getDayPlanBlocks(d.date, false);
+              const pSum = calcTtSummary(planBlocks);
+              const todayStats = d.isToday ? calcTodayStats() : null;
+              return `
+                <article class="week-day-card ${d.isToday ? 'is-today' : ''}">
+                  <div class="week-day-head">
+                    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                      <span style="font-size:14px;font-weight:700;" class="tabular">${d.short} (${d.dow})</span>
+                      ${d.isToday
+                        ? `<span class="badge badge-success">今日 ${todayStats.pct}%</span>`
+                        : d.offset === 1
+                          ? '<span class="badge badge-accent">明日</span>'
+                          : `<span class="tag tabular">+${d.offset}日後</span>`
+                      }
+                      ${pSum.studyMin > 0 ? `<span class="tag tabular">予定 ${formatDurationJp(pSum.studyMin)}</span>` : ''}
+                    </div>
+                    <div style="display:flex;align-items:center;gap:4px;">
+                      ${!d.isToday && !items.length && !planBlocks.length ? `
+                        <button type="button" class="btn-ghost" data-act="copy-prev-day-full" data-date="${d.date}" style="font-size:11px;height:26px;padding:0 7px;">前日コピー</button>
+                      ` : ''}
+                      <button type="button" class="btn-ghost" data-act="open-day-picker" data-date="${d.date}" style="font-size:11px;height:26px;padding:0 7px;">フェーズ</button>
+                      <button type="button" class="btn-ghost" data-open-day-tt="${d.date}" style="font-size:11px;height:26px;padding:0 7px;color:var(--accent-2);">時間割</button>
+                      <button type="button" class="btn-ghost" data-sel-day="${d.date}" style="font-size:11px;height:26px;padding:0 7px;">開く</button>
+                    </div>
+                  </div>
+
+                  ${items.length ? `
+                    <div class="week-mini-list">
+                      ${items.map(it => `
+                        <div class="week-mini-item ${it.done ? 'done' : ''}">
+                          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                            <span class="dot" style="background:${SUBJECT_MAP[it.subject] || 'var(--accent-2)'};"></span>
+                            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.title)}</span>
+                            ${it.type === 'counter' ? `<span class="tabular" style="font-size:11px;color:var(--text-3);flex-shrink:0;">(${d.isToday ? `${it.current}/${it.target}` : it.target}${esc(it.unit || '')})</span>` : ''}
+                          </div>
+                          <button type="button" class="ol-mini-btn danger" data-act="${d.isToday ? 'del-today' : 'del-upcoming'}" data-id="${it.id}" data-date="${d.date}" aria-label="削除">✕</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `<div style="font-size:12px;color:var(--text-3);padding:4px 2px;">予定タスクはまだありません</div>`}
+
+                  ${planBlocks.length ? `
+                    <div class="week-tt-pills">
+                      ${planBlocks.slice(0, 4).map(b => {
+                        const c = TT_CAT_MAP[b.category] || TT_CAT_MAP['勉強'];
+                        return `
+                          <span class="week-tt-pill tabular">
+                            <span class="dot" style="background:${c.color};width:5px;height:5px;"></span>
+                            <span>${minToHM(b.start)} ${esc(b.title.slice(0, 12))}</span>
+                          </span>
+                        `;
+                      }).join('')}
+                      ${planBlocks.length > 4 ? `<span class="week-tt-pill tabular">+${planBlocks.length - 4}枠</span>` : ''}
+                    </div>
+                  ` : ''}
+
+                  <form class="week-quick-form" data-week-quick-date="${d.date}">
+                    <input class="week-quick-input" type="text" placeholder="${d.isToday ? '今日' : d.short} にタスクを追加して Enter..." autocomplete="off" />
+                    <button type="submit" class="btn btn-secondary" style="height:30px;font-size:11.5px;padding:0 10px;">追加</button>
+                  </form>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderTimetableView(dayList, targetDate = null) {
+        const date = targetDate || state.todayDate;
+        const isToday = date === state.todayDate;
+        const plan = isToday ? (state.timetable?.plan || []) : getDayPlanBlocks(date, false);
+        const actual = isToday ? (state.timetable?.actual || []) : [];
+        const live = isToday ? (state.timetable?.live || null) : null;
         const pSum = calcTtSummary(plan);
         const aSum = calcTtSummary(actual);
         const hasPlan = plan.length > 0;
 
-        // Effective lane view: allow 'both', 'actual', 'plan'
-        const laneView = ui.ttLaneView || 'both';
-        const showPlan = laneView === 'both' || laneView === 'plan';
-        const showActual = laneView === 'both' || laneView === 'actual';
-        const isSingleCol = laneView !== 'both';
+        // Effective lane view: Future dates always show Plan-only single column
+        const laneView = isToday ? (ui.ttLaneView || 'both') : 'plan';
+        const showPlan = !isToday || laneView === 'both' || laneView === 'plan';
+        const showActual = isToday && (laneView === 'both' || laneView === 'actual');
+        const isSingleCol = !isToday || laneView !== 'both';
 
-        // If user switched to actual-only or plan-only, align quick-add target lane naturally
-        const quickLane = laneView === 'actual' ? 'actual' : laneView === 'plan' ? 'plan' : (ui.ttQuickLane || 'actual');
-        const suggested = suggestQuickRange(quickLane, ui.ttQuickDur);
+        const quickLane = !isToday ? 'plan' : (laneView === 'actual' ? 'actual' : laneView === 'plan' ? 'plan' : (ui.ttQuickLane || 'actual'));
+        const effDur = (quickLane === 'plan' && ui.ttQuickDur === 'since_last') ? '60' : ui.ttQuickDur;
+        const suggested = suggestQuickRange(quickLane, effDur, date);
 
-        // Sort Today tasks: unfinished first so active tasks are 1 tap away
-        const sortedToday = todayList.slice().sort((a, b) => Number(a.done) - Number(b.done));
+        const sortedDayTasks = dayList.slice().sort((a, b) => Number(a.done) - Number(b.done));
 
         const startH = ui.ttStartHour ?? 5;
         const endH = 24;
@@ -4541,12 +5230,12 @@
         const minToPx = (m) => ((m - startH * 60) / 60) * pxPerHour;
 
         const nowM = nowMinutes();
-        const showNowLine = nowM >= startH * 60 && nowM <= endH * 60;
+        const showNowLine = isToday && nowM >= startH * 60 && nowM <= endH * 60;
         const nowTopPx = minToPx(nowM);
 
         const renderLaneBlocks = (blocks, laneKey) => {
           const all = blocks.slice();
-          if (laneKey === 'actual' && live) {
+          if (isToday && laneKey === 'actual' && live) {
             all.push({
               id: '__live__',
               start: live.startMin,
@@ -4566,10 +5255,10 @@
             const compact = h < 34;
             return `
               <div class="tt-block ${b.isLive ? 'is-live' : ''}" style="top:${top.toFixed(1)}px;height:${h.toFixed(1)}px;border-left-color:${c.color};"
-                ${b.isLive ? 'data-act="stop-live-timer"' : `data-act="edit-tt-block" data-lane="${laneKey}" data-id="${b.id}"`}>
+                ${b.isLive ? 'data-act="stop-live-timer"' : `data-act="edit-tt-block" data-lane="${laneKey}" data-id="${b.id}" data-date="${date}"`}>
                 <div class="tt-block-top">
                   <span class="tt-block-title">${esc(b.title)}</span>
-                  ${laneKey === 'plan' && !b.isLive ? `
+                  ${isToday && laneKey === 'plan' && !b.isLive ? `
                     <button type="button" class="tt-copy-btn" data-act="copy-plan-to-actual" data-id="${b.id}" title="この予定を実績へコピー">→実績</button>
                   ` : ''}
                 </div>
@@ -4585,7 +5274,7 @@
           let s = '';
           for (let h = startH; h < endH; h++) {
             const top = (h - startH) * pxPerHour;
-            s += `<div class="tt-slot" style="top:${top}px;height:${pxPerHour}px;" data-act="add-tt-at" data-lane="${laneKey}" data-hour="${h}" title="${String(h).padStart(2, '0')}:00 に${laneKey === 'actual' ? '実績' : '予定'}を追加"><span class="tt-slot-half"></span></div>`;
+            s += `<div class="tt-slot" style="top:${top}px;height:${pxPerHour}px;" data-act="add-tt-at" data-lane="${laneKey}" data-hour="${h}" data-date="${date}" title="${String(h).padStart(2, '0')}:00 に${laneKey === 'actual' ? '実績' : '予定'}を追加"><span class="tt-slot-half"></span></div>`;
           }
           return s;
         };
@@ -4596,7 +5285,7 @@
           axisLabels.push(`<div class="tt-axis-lbl tabular" style="top:${top}px;">${String(h).padStart(2, '0')}:00</div>`);
         }
 
-        const primaryBreakdown = aSum.count > 0 ? aSum : pSum;
+        const primaryBreakdown = (isToday && aSum.count > 0) ? aSum : pSum;
         const diffMin = aSum.studyMin - pSum.studyMin;
         const diffSign = diffMin > 0 ? `+${formatDurationJp(diffMin)}` : diffMin < 0 ? `-${formatDurationJp(-diffMin)}` : '±0分';
         const durPresets = quickLane === 'actual'
@@ -4604,34 +5293,52 @@
           : [['30', '30分'], ['45', '45分'], ['60', '60分'], ['90', '90分'], ['120', '2時間']];
 
         return `
-          <!-- Smart KPI Summary (adapts gracefully when Plan is empty!) -->
+          <!-- Smart KPI Summary -->
           <div class="tt-kpi-grid tabular">
-            <div class="tt-kpi-box">
-              <div class="tt-kpi-label">実績 勉強時間</div>
-              <div class="tt-kpi-val" style="color:var(--success);">${formatDurationJp(aSum.studyMin)}</div>
-              <div class="tt-kpi-sub">記録全体 ${formatDurationJp(aSum.totalMin)}（${aSum.count}枠）</div>
-            </div>
-            ${hasPlan ? `
+            ${isToday ? `
               <div class="tt-kpi-box">
-                <div class="tt-kpi-label">予定 勉強時間</div>
-                <div class="tt-kpi-val">${formatDurationJp(pSum.studyMin)}</div>
-                <div class="tt-kpi-sub">予定全体 ${formatDurationJp(pSum.totalMin)}（${pSum.count}枠）</div>
+                <div class="tt-kpi-label">実績 勉強時間</div>
+                <div class="tt-kpi-val" style="color:var(--success);">${formatDurationJp(aSum.studyMin)}</div>
+                <div class="tt-kpi-sub">記録全体 ${formatDurationJp(aSum.totalMin)}（${aSum.count}枠）</div>
               </div>
-              <div class="tt-kpi-box">
-                <div class="tt-kpi-label">予定比（勉強）</div>
-                <div class="tt-kpi-val" style="color:${diffMin >= 0 ? 'var(--success)' : 'var(--warning)'};">${diffSign}</div>
-                <div class="tt-kpi-sub">${pSum.studyMin > 0 ? `消化率 ${Math.round((aSum.studyMin / pSum.studyMin) * 100)}%` : '予定なし'}</div>
-              </div>
+              ${hasPlan ? `
+                <div class="tt-kpi-box">
+                  <div class="tt-kpi-label">予定 勉強時間</div>
+                  <div class="tt-kpi-val">${formatDurationJp(pSum.studyMin)}</div>
+                  <div class="tt-kpi-sub">予定全体 ${formatDurationJp(pSum.totalMin)}（${pSum.count}枠）</div>
+                </div>
+                <div class="tt-kpi-box">
+                  <div class="tt-kpi-label">予定比（勉強）</div>
+                  <div class="tt-kpi-val" style="color:${diffMin >= 0 ? 'var(--success)' : 'var(--warning)'};">${diffSign}</div>
+                  <div class="tt-kpi-sub">${pSum.studyMin > 0 ? `消化率 ${Math.round((aSum.studyMin / pSum.studyMin) * 100)}%` : '予定なし'}</div>
+                </div>
+              ` : `
+                <div class="tt-kpi-box">
+                  <div class="tt-kpi-label">記録モード</div>
+                  <div class="tt-kpi-val" style="font-size:15px;">実績のみ運用中</div>
+                  <div class="tt-kpi-sub">予定を立てずにそのまま実績記録OK</div>
+                </div>
+                <div class="tt-kpi-box">
+                  <div class="tt-kpi-label">ライブ計測</div>
+                  <div class="tt-kpi-val" style="font-size:15px;">${live ? '計測中' : '待機中'}</div>
+                  <div class="tt-kpi-sub">${live ? `${minToHM(live.startMin)}〜 ${esc(live.title.slice(0, 12))}` : '下のバーから1タップ開始'}</div>
+                </div>
+              `}
             ` : `
               <div class="tt-kpi-box">
-                <div class="tt-kpi-label">記録モード</div>
-                <div class="tt-kpi-val" style="font-size:15px;">実績のみ運用中</div>
-                <div class="tt-kpi-sub">予定を立てずにそのまま実績記録OK</div>
+                <div class="tt-kpi-label">予定 勉強時間</div>
+                <div class="tt-kpi-val" style="color:var(--accent-2);">${formatDurationJp(pSum.studyMin)}</div>
+                <div class="tt-kpi-sub">${pSum.count}枠を事前登録中</div>
               </div>
               <div class="tt-kpi-box">
-                <div class="tt-kpi-label">ライブ計測</div>
-                <div class="tt-kpi-val" style="font-size:15px;">${live ? '計測中' : '待機中'}</div>
-                <div class="tt-kpi-sub">${live ? `${minToHM(live.startMin)}〜 ${esc(live.title.slice(0, 12))}` : '下のバーから1タップ開始'}</div>
+                <div class="tt-kpi-label">予定 合計時間</div>
+                <div class="tt-kpi-val">${formatDurationJp(pSum.totalMin)}</div>
+                <div class="tt-kpi-sub">休憩・用事含む</div>
+              </div>
+              <div class="tt-kpi-box">
+                <div class="tt-kpi-label">当日自動セット</div>
+                <div class="tt-kpi-val" style="font-size:15px;color:var(--success);">予約済み</div>
+                <div class="tt-kpi-sub">${shortDate(date)} 0:00に自動で「今日」へ移行</div>
               </div>
             `}
           </div>
@@ -4639,7 +5346,7 @@
           ${primaryBreakdown.totalMin > 0 ? `
             <div class="card" style="padding:12px 14px;margin-bottom:14px;">
               <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-2);margin-bottom:6px;">
-                <span>${aSum.count > 0 ? '実績の科目・区分内訳' : '予定の科目・区分内訳'}</span>
+                <span>${isToday && aSum.count > 0 ? '実績の科目・区分内訳' : `${isToday ? '' : shortDate(date) + ' '}予定の科目・区分内訳`}</span>
                 <span class="tabular">${formatDurationJp(primaryBreakdown.totalMin)}</span>
               </div>
               <div class="tt-cat-bar">
@@ -4657,34 +5364,36 @@
             </div>
           ` : ''}
 
-          <!-- Ultra-Fast Today -> Timetable Quick Add Bar -->
+          <!-- Ultra-Fast Quick Add Bar -->
           <section class="tt-quick-card">
             <div class="tt-quick-row">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span style="font-size:12.5px;font-weight:700;color:var(--text);">サクサク記録</span>
-                <div class="seg-control" style="padding:2px;">
-                  <button type="button" class="seg-btn ${quickLane === 'actual' ? 'active' : ''}" data-tt-qlane="actual" style="padding:3px 10px;font-size:11.5px;">実績に追加</button>
-                  <button type="button" class="seg-btn ${quickLane === 'plan' ? 'active' : ''}" data-tt-qlane="plan" style="padding:3px 10px;font-size:11.5px;">予定に追加</button>
-                </div>
+                <span style="font-size:12.5px;font-weight:700;color:var(--text);">${isToday ? 'サクサク記録' : `${shortDate(date)} の予定をサクサク組む`}</span>
+                ${isToday ? `
+                  <div class="seg-control" style="padding:2px;">
+                    <button type="button" class="seg-btn ${quickLane === 'actual' ? 'active' : ''}" data-tt-qlane="actual" style="padding:3px 10px;font-size:11.5px;">実績に追加</button>
+                    <button type="button" class="seg-btn ${quickLane === 'plan' ? 'active' : ''}" data-tt-qlane="plan" style="padding:3px 10px;font-size:11.5px;">予定に追加</button>
+                  </div>
+                ` : ''}
                 <span class="badge badge-accent tabular">${minToHM(suggested.start)}–${minToHM(suggested.end)}</span>
               </div>
               <div class="pill-group">
                 ${durPresets.map(([v, l]) => `
-                  <button type="button" class="pill ${String(ui.ttQuickDur) === v ? 'active' : ''}" data-tt-qdur="${v}" style="padding:3px 8px;font-size:11.5px;">${l}</button>
+                  <button type="button" class="pill ${String(effDur) === v ? 'active' : ''}" data-tt-qdur="${v}" style="padding:3px 8px;font-size:11.5px;">${l}</button>
                 `).join('')}
               </div>
             </div>
 
-            ${sortedToday.length ? `
+            ${sortedDayTasks.length ? `
               <div>
                 <div style="font-size:11px;color:var(--text-3);margin-bottom:6px;">
-                  Todayのタスクを1タップで「${quickLane === 'actual' ? '実績' : '予定'}（${minToHM(suggested.start)}–${minToHM(suggested.end)}）」へ即追加
+                  ${isToday ? 'Todayのタスク' : `${shortDate(date)}の予定タスク`}を1タップで「${quickLane === 'actual' ? '実績' : '予定'}（${minToHM(suggested.start)}–${minToHM(suggested.end)}）」へ即追加
                 </div>
                 <div class="tt-today-chips">
-                  ${sortedToday.map(it => {
+                  ${sortedDayTasks.map(it => {
                     const cat = TT_CAT_MAP[inferTtCategory(it.title, it.subject)] || TT_CAT_MAP['勉強'];
                     return `
-                      <button type="button" class="tt-task-chip ${it.done ? 'is-done' : ''}" data-act="tt-chip-add" data-id="${it.id}" title="${esc(it.title)} を${quickLane === 'actual' ? '実績' : '予定'}に追加">
+                      <button type="button" class="tt-task-chip ${it.done ? 'is-done' : ''}" data-act="tt-chip-add" data-id="${it.id}" data-date="${date}" title="${esc(it.title)} を追加">
                         <span class="dot" style="background:${cat.color};"></span>
                         <span class="tt-task-chip-text">${esc(it.title)}</span>
                         <span class="tt-task-chip-plus">＋</span>
@@ -4695,10 +5404,10 @@
               </div>
             ` : ''}
 
-            <form id="ttQuickForm" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <input id="ttQuickInput" class="today-quick-input" type="text" placeholder="自由入力（例：休憩・昼食・地理復習など）して Enter で即記録..." style="padding:7px 10px;font-size:13px;" autocomplete="off" />
+            <form id="ttQuickForm" data-date="${date}" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <input id="ttQuickInput" class="today-quick-input" type="text" placeholder="自由入力（例：化学 理論復習 / 青パック通し / 昼食）して Enter..." style="padding:7px 10px;font-size:13px;" autocomplete="off" />
               <button type="submit" class="btn btn-primary" style="height:34px;font-size:12px;">${quickLane === 'actual' ? '実績に追加' : '予定に追加'}</button>
-              <button type="button" id="ttQuickStartLive" class="btn btn-secondary" style="height:34px;font-size:12px;" title="入力内容でライブ計測スタート">▶ 計測開始</button>
+              ${isToday ? `<button type="button" id="ttQuickStartLive" class="btn btn-secondary" style="height:34px;font-size:12px;" title="入力内容でライブ計測スタート">▶ 計測開始</button>` : ''}
             </form>
 
             <div class="today-quick-chips">
@@ -4713,11 +5422,13 @@
           <!-- View & Template Toolbar -->
           <div class="tt-toolbar">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <div class="seg-control" style="padding:3px;">
-                <button type="button" class="seg-btn ${laneView === 'both' ? 'active' : ''}" data-tt-view="both" style="padding:4px 10px;font-size:12px;">予定＋実績</button>
-                <button type="button" class="seg-btn ${laneView === 'actual' ? 'active' : ''}" data-tt-view="actual" style="padding:4px 10px;font-size:12px;">実績のみ</button>
-                <button type="button" class="seg-btn ${laneView === 'plan' ? 'active' : ''}" data-tt-view="plan" style="padding:4px 10px;font-size:12px;">予定のみ</button>
-              </div>
+              ${isToday ? `
+                <div class="seg-control" style="padding:3px;">
+                  <button type="button" class="seg-btn ${laneView === 'both' ? 'active' : ''}" data-tt-view="both" style="padding:4px 10px;font-size:12px;">予定＋実績</button>
+                  <button type="button" class="seg-btn ${laneView === 'actual' ? 'active' : ''}" data-tt-view="actual" style="padding:4px 10px;font-size:12px;">実績のみ</button>
+                  <button type="button" class="seg-btn ${laneView === 'plan' ? 'active' : ''}" data-tt-view="plan" style="padding:4px 10px;font-size:12px;">予定のみ</button>
+                </div>
+              ` : ''}
               <div class="pill-group">
                 ${[[5, '5–24時'], [0, '0–24時'], [7, '7–24時']].map(([h, l]) => `
                   <button type="button" class="pill ${startH === h ? 'active' : ''}" data-tt-starth="${h}" style="font-size:11.5px;">${l}</button>
@@ -4725,9 +5436,9 @@
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              ${hasPlan ? `<button type="button" class="btn btn-secondary" data-act="tt-copy-all-plan" style="height:30px;font-size:11.5px;padding:0 10px;">予定→実績 一括コピー</button>` : ''}
-              <button type="button" class="btn btn-secondary" data-act="tt-copy-yesterday" style="height:30px;font-size:11.5px;padding:0 10px;">前日をコピー</button>
-              <button type="button" class="btn btn-secondary" data-act="open-tt-templates" style="height:30px;font-size:11.5px;padding:0 10px;">テンプレ (${(state.timetableTemplates || []).length})</button>
+              ${isToday && hasPlan ? `<button type="button" class="btn btn-secondary" data-act="tt-copy-all-plan" style="height:30px;font-size:11.5px;padding:0 10px;">予定→実績 一括コピー</button>` : ''}
+              <button type="button" class="btn btn-secondary" data-act="tt-copy-yesterday" data-date="${date}" style="height:30px;font-size:11.5px;padding:0 10px;">前日をコピー</button>
+              <button type="button" class="btn btn-secondary" data-act="open-tt-templates" data-date="${date}" style="height:30px;font-size:11.5px;padding:0 10px;">テンプレ (${(state.timetableTemplates || []).length})</button>
             </div>
           </div>
 
@@ -4737,7 +5448,7 @@
               <div style="padding:10px 6px;font-size:10.5px;color:var(--text-3);text-align:center;">時刻</div>
               ${showPlan ? `
                 <div class="tt-col-title">
-                  <span>予定（Plan）</span>
+                  <span>${isToday ? '予定（Plan）' : `${shortDate(date)} の予定（Plan）`}</span>
                   <span class="tabular" style="font-size:11px;font-weight:600;color:var(--text-2);">${pSum.count ? formatDurationJp(pSum.studyMin) : '空枠タップで追加'}</span>
                 </div>
               ` : ''}
@@ -4773,8 +5484,16 @@
       }
 
       function renderToday() {
+        const selDate = getSelectedDate();
+        const isToday = selDate === state.todayDate;
         const stats = calcTodayStats();
-        const list = getValidTodayItems();
+        const list = getResolvedDayItems(selDate);
+        const dayPlanBlocks = getDayPlanBlocks(selDate, false);
+        const dayPlanSum = calcTtSummary(dayPlanBlocks);
+        const ttCount = isToday
+          ? ((state.timetable?.actual?.length || 0) + (state.timetable?.plan?.length || 0))
+          : dayPlanBlocks.length;
+
         const rem = Math.max(0, stats.total - stats.done);
         const isComplete = stats.total > 0 && stats.pct === 100;
         const r = 48, circ = 2 * Math.PI * r;
@@ -4785,94 +5504,133 @@
             ? '<span class="badge badge-success">ALL CLEAR</span>'
             : `<span class="badge badge-accent tabular">残り ${rem} 件</span>`;
 
+        const tomorrowDate = addDaysToDateStr(state.todayDate, 1);
+        const tmrItems = getResolvedDayItems(tomorrowDate);
+        const tmrPlan = getDayPlanBlocks(tomorrowDate, false);
+        const hasTomorrowPlan = tmrItems.length > 0 || tmrPlan.length > 0;
+        const dayDiff = diffDays(state.todayDate, selDate);
+
         return `
           <div class="page-header">
             <div>
-              <h1 class="page-title">Today</h1>
-              <div class="page-sub tabular">${formatJpDate(state.todayDate)}</div>
+              <h1 class="page-title">${ui.todaySub === 'week' ? '1週間プラン' : isToday ? 'Today' : `${shortDate(selDate)} のプラン`}</h1>
+              <div class="page-sub tabular">${ui.todaySub === 'week' ? `${formatJpDate(state.todayDate)} 〜 ${shortDate(addDaysToDateStr(state.todayDate, 7))}` : formatJpDate(selDate)}</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-secondary" data-act="share-today">${SHARE_SVG} 今日のTo-Doを共有</button>
-              <button class="btn btn-secondary" data-act="open-picker">フェーズから選ぶ</button>
+              <button class="btn btn-secondary" data-act="share-today">${SHARE_SVG} 共有</button>
+              <button class="btn btn-secondary" data-act="open-picker" data-date="${selDate}">フェーズから選ぶ</button>
               <button class="btn btn-primary" data-act="add-today">新規追加</button>
             </div>
           </div>
 
-          <section class="card today-hero-card">
-            <div class="today-ring-wrap">
-              <svg class="today-ring-svg" viewBox="0 0 120 120">
-                <defs>
-                  <linearGradient id="todayMainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#38bdf8" />
-                    <stop offset="100%" stop-color="#6366f1" />
-                  </linearGradient>
-                  <linearGradient id="todayMainGradSuccess" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#10b981" />
-                    <stop offset="100%" stop-color="#34d399" />
-                  </linearGradient>
-                </defs>
-                <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--track)" stroke-width="9"></circle>
-                ${stats.total > 0 ? `
-                  <circle cx="60" cy="60" r="${r}" fill="none"
-                    stroke="url(#${isComplete ? 'todayMainGradSuccess' : 'todayMainGrad'})"
-                    stroke-width="9" stroke-linecap="round"
-                    stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
-                    class="today-ring-arc ${isComplete ? 'complete' : ''}"></circle>
-                ` : ''}
-              </svg>
-              <div class="today-ring-center">
-                <span class="today-ring-pct tabular">${stats.pct}%</span>
-                <span class="today-ring-sub tabular">${stats.done} / ${stats.total}</span>
-              </div>
-            </div>
+          ${renderDateStrip(selDate)}
 
-            <div class="today-hero-info">
-              <div class="today-hero-head">
-                <span class="section-title" style="font-size:15px;">今日の達成率</span>
-                ${statusBadge}
-              </div>
-
-              <div class="today-metrics tabular">
-                <div class="today-metric">
-                  <span class="today-metric-label">完了</span>
-                  <span class="today-metric-val ${stats.done > 0 ? 'done' : ''}">${stats.done}</span>
-                </div>
-                <div class="today-metric">
-                  <span class="today-metric-label">残り</span>
-                  <span class="today-metric-val ${rem > 0 ? 'rem' : ''}">${rem}</span>
-                </div>
-                <div class="today-metric">
-                  <span class="today-metric-label">合計</span>
-                  <span class="today-metric-val">${stats.total}</span>
+          ${ui.todaySub !== 'week' ? (isToday ? `
+            <section class="card today-hero-card">
+              <div class="today-ring-wrap">
+                <svg class="today-ring-svg" viewBox="0 0 120 120">
+                  <defs>
+                    <linearGradient id="todayMainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#38bdf8" />
+                      <stop offset="100%" stop-color="#6366f1" />
+                    </linearGradient>
+                    <linearGradient id="todayMainGradSuccess" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#10b981" />
+                      <stop offset="100%" stop-color="#34d399" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--track)" stroke-width="9"></circle>
+                  ${stats.total > 0 ? `
+                    <circle cx="60" cy="60" r="${r}" fill="none"
+                      stroke="url(#${isComplete ? 'todayMainGradSuccess' : 'todayMainGrad'})"
+                      stroke-width="9" stroke-linecap="round"
+                      stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
+                      class="today-ring-arc ${isComplete ? 'complete' : ''}"></circle>
+                  ` : ''}
+                </svg>
+                <div class="today-ring-center">
+                  <span class="today-ring-pct tabular">${stats.pct}%</span>
+                  <span class="today-ring-sub tabular">${stats.done} / ${stats.total}</span>
                 </div>
               </div>
 
-              <div>
-                <span class="reset-clock" title="24:00に自動で履歴保存＆リセット">
-                  <span>24:00リセットまで</span>
-                  <span class="reset-clock-time tabular" data-midnight-clock>${getTimeUntilMidnight()}</span>
-                </span>
-              </div>
-            </div>
-          </section>
+              <div class="today-hero-info">
+                <div class="today-hero-head">
+                  <span class="section-title" style="font-size:15px;">今日の達成率</span>
+                  ${statusBadge}
+                </div>
 
-          ${renderLiveTimerBanner()}
+                <div class="today-metrics tabular">
+                  <div class="today-metric">
+                    <span class="today-metric-label">完了</span>
+                    <span class="today-metric-val ${stats.done > 0 ? 'done' : ''}">${stats.done}</span>
+                  </div>
+                  <div class="today-metric">
+                    <span class="today-metric-label">残り</span>
+                    <span class="today-metric-val ${rem > 0 ? 'rem' : ''}">${rem}</span>
+                  </div>
+                  <div class="today-metric">
+                    <span class="today-metric-label">合計</span>
+                    <span class="today-metric-val">${stats.total}</span>
+                  </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="reset-clock" title="24:00に自動で履歴保存＆明日のプランを反映">
+                    <span>24:00切替まで</span>
+                    <span class="reset-clock-time tabular" data-midnight-clock>${getTimeUntilMidnight()}</span>
+                  </span>
+                  ${hasTomorrowPlan ? `
+                    <button type="button" class="badge badge-success tabular" data-sel-day="${tomorrowDate}" style="cursor:pointer;">
+                      明日のプラン準備済（タスク${tmrItems.length}・枠${tmrPlan.length}）→
+                    </button>
+                  ` : `
+                    <button type="button" class="tag" data-sel-day="${tomorrowDate}" style="cursor:pointer;">
+                      明日のプランを組む →
+                    </button>
+                  `}
+                </div>
+              </div>
+            </section>
+          ` : `
+            <section class="card future-hero-card">
+              <div class="future-hero-left">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:16px;font-weight:700;" class="tabular">${formatJpDate(selDate)}</span>
+                  <span class="badge badge-accent">${dayDiff === 1 ? '明日' : `あと${dayDiff}日`}</span>
+                  <span class="badge badge-success">当日0:00に自動反映</span>
+                </div>
+                <div class="tabular" style="font-size:12.5px;color:var(--text-2);">
+                  予定タスク <strong style="color:var(--text);">${list.length}</strong>件 ・
+                  予定タイムテーブル <strong style="color:var(--text);">${dayPlanBlocks.length}</strong>枠
+                  ${dayPlanSum.studyMin > 0 ? `（勉強 ${formatDurationJp(dayPlanSum.studyMin)}）` : ''}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary" data-act="copy-prev-day-full" data-date="${selDate}" style="height:32px;font-size:12px;">前日のプランをコピー</button>
+                <button type="button" class="btn btn-primary" data-sel-day="${state.todayDate}" style="height:32px;font-size:12px;">今日に戻る</button>
+              </div>
+            </section>
+          `) : ''}
+
+          ${isToday ? renderLiveTimerBanner() : ''}
 
           <div style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
             <div class="seg-control" role="tablist">
-              <button class="seg-btn ${ui.todaySub === 'list' ? 'active' : ''}" data-today-sub="list">今日のリスト (${list.length})</button>
-              <button class="seg-btn ${ui.todaySub === 'timetable' ? 'active' : ''}" data-today-sub="timetable">タイムテーブル (${(state.timetable?.actual?.length || 0) + (state.timetable?.plan?.length || 0)})</button>
+              <button class="seg-btn ${ui.todaySub === 'list' ? 'active' : ''}" data-today-sub="list">${isToday ? '今日のリスト' : '予定リスト'} (${list.length})</button>
+              <button class="seg-btn ${ui.todaySub === 'timetable' ? 'active' : ''}" data-today-sub="timetable">${isToday ? 'タイムテーブル' : '予定時間割'} (${ttCount})</button>
+              <button class="seg-btn ${ui.todaySub === 'week' ? 'active' : ''}" data-today-sub="week">週間一覧</button>
               <button class="seg-btn ${ui.todaySub === 'history' ? 'active' : ''}" data-today-sub="history">履歴 (${state.history.length})</button>
             </div>
             ${ui.todaySub === 'timetable' ? `
-              <button class="btn btn-primary" data-act="add-tt-block" style="height:34px;font-size:12.5px;">＋ 時間ブロックを追加</button>
+              <button class="btn btn-primary" data-act="add-tt-block" data-date="${selDate}" style="height:34px;font-size:12.5px;">＋ 時間ブロックを追加</button>
             ` : ''}
           </div>
 
-          ${ui.todaySub === 'timetable' ? renderTimetableView(list) : ui.todaySub === 'list' ? `
-            <form id="todayQuickForm" class="today-quick-card">
+          ${ui.todaySub === 'week' ? renderWeekOverview() : ui.todaySub === 'timetable' ? renderTimetableView(list, selDate) : ui.todaySub === 'list' ? `
+            <form id="todayQuickForm" data-date="${selDate}" class="today-quick-card">
               <div class="today-quick-top">
-                <input id="todayQuickInput" class="today-quick-input" type="text" placeholder="今日のタスクを入力して Enter で即追加..." autocomplete="off" />
+                <input id="todayQuickInput" class="today-quick-input" type="text" placeholder="${isToday ? '今日のタスク' : `${shortDate(selDate)} の予定タスク`}を入力して Enter で即追加..." autocomplete="off" />
                 <button type="button" class="q-counter-toggle ${ui.quickCounter ? 'active' : ''}" id="todayQuickCounterBtn" style="height:38px;padding:0 12px;">
                   <span>回数</span>
                 </button>
@@ -4893,8 +5651,10 @@
 
             <div class="task-list">
               ${list.length
-                ? list.map(renderTodayRow).join('')
-                : `<div class="empty">今日のリストはまだ空です。上の入力欄または「フェーズから選ぶ」から今日のメニューを組みましょう。</div>`
+                ? (isToday ? list.map(renderTodayRow).join('') : list.map(it => renderUpcomingRow(it, selDate)).join(''))
+                : `<div class="empty">${isToday
+                    ? '今日のリストはまだ空です。上の入力欄または「フェーズから選ぶ」から今日のメニューを組みましょう。'
+                    : `${formatJpDate(selDate)} の予定リストはまだ空です。事前に組んでおくと当日0:00に自動で「今日」に反映されます。`}</div>`
               }
             </div>
           ` : `
@@ -6346,12 +7106,72 @@
         repaint();
       }
 
-      function openTodayModal(todayId = null, preset = {}) {
-        const item = todayId ? state.todayTasks.find(x => x.id === todayId) : null;
-        if (item && item.phaseTaskId) {
-          const src = state.tasks.find(t => t.id === item.phaseTaskId);
-          if (src) { openTaskModal(src.id); return; }
+      function openTodayModal(todayId = null, preset = {}, targetDate = null) {
+        const initDate = targetDate || (ui.tab === 'today' ? getSelectedDate() : state.todayDate);
+        const isToday = initDate === state.todayDate;
+        const srcArr = getDayRawTasks(initDate, false);
+        const item = todayId ? srcArr.find(x => x.id === todayId) : null;
+        const isLinked = Boolean(item && item.phaseTaskId);
+        const linkedSrc = isLinked ? state.tasks.find(t => t.id === item.phaseTaskId) : null;
+        const week = getWeekDates();
+        const dateOptions = week.map(d => ({ value: d.date, label: d.isToday ? `今日(${d.short})` : d.offset === 1 ? `明日(${d.short})` : `${d.short}(${d.dow})` }));
+
+        if (isLinked && linkedSrc) {
+          // Linked task modal: allow changing target count, moving to another day in the 7-day window, or editing source phase task
+          openModal(`
+            <div class="modal-head">
+              <span class="modal-title">予定タスクの日付・目標を編集</span>
+              <button type="button" class="icon-btn" id="mClose" aria-label="閉じる">✕</button>
+            </div>
+            <form id="todayLinkedForm">
+              <div class="modal-body">
+                <div class="preview-card">
+                  <div style="font-size:13.5px;font-weight:700;">${esc(linkedSrc.title)}</div>
+                  <div style="font-size:11.5px;color:var(--text-2);">フェーズ連動タスク</div>
+                </div>
+                <div class="field-group">
+                  <span class="field-label">実施日（別の日へ移動できます）</span>
+                  ${chipGroupHtml('tdDate', dateOptions, initDate)}
+                </div>
+                ${linkedSrc.type === 'counter' ? `
+                  <div class="field-group">
+                    <label class="field-label" for="tdLinkedTar">この日の目標回数（${esc(linkedSrc.unit || '回')}）</label>
+                    <input id="tdLinkedTar" class="input tabular" type="number" min="1" value="${item.todayTarget || 1}" style="width:110px;" />
+                  </div>
+                ` : ''}
+              </div>
+              <div class="modal-footer" style="justify-content:space-between;">
+                <button type="button" id="btnEditSrcTask" class="btn btn-secondary" style="height:32px;font-size:12px;">元のフェーズタスクを編集</button>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" id="mCancel" class="btn btn-ghost">キャンセル</button>
+                  <button type="submit" class="btn btn-primary">保存する</button>
+                </div>
+              </div>
+            </form>
+          `, 'today');
+          document.getElementById('mClose').addEventListener('click', closeModal);
+          document.getElementById('mCancel').addEventListener('click', closeModal);
+          document.getElementById('btnEditSrcTask').addEventListener('click', () => { closeModal(); openTaskModal(linkedSrc.id); });
+          document.getElementById('todayLinkedForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nextDate = document.querySelector('[data-chips="tdDate"]')?.dataset.value || initDate;
+            const tarEl = document.getElementById('tdLinkedTar');
+            pushUndo('予定タスク更新');
+            if (tarEl) item.todayTarget = Math.max(1, Number(tarEl.value) || 1);
+            if (nextDate !== initDate) {
+              const curArr = getDayRawTasks(initDate, false);
+              const idx = curArr.findIndex(x => x.id === item.id);
+              if (idx >= 0) curArr.splice(idx, 1);
+              if (initDate !== state.todayDate) cleanupUpcomingEntry(initDate);
+              if (nextDate !== state.todayDate) item.todayCurrent = 0;
+              getDayRawTasks(nextDate, true).unshift(item);
+            }
+            saveState(); closeModal(); render();
+            toast(nextDate !== initDate ? `${nextDate === state.todayDate ? '今日' : shortDate(nextDate)} へ移動しました` : '更新しました', true);
+          });
+          return;
         }
+
         const isEdit = Boolean(item);
         const valTitle = item ? item.title : (preset.title || '');
         const valType = item ? item.type : 'check';
@@ -6361,11 +7181,15 @@
 
         const html = `
           <div class="modal-head">
-            <span class="modal-title">${isEdit ? '今日のタスクを編集' : '今日のタスクを追加'}</span>
+            <span class="modal-title">${isEdit ? '予定タスクを編集' : `${isToday ? '今日' : shortDate(initDate)}のタスクを追加`}</span>
             <button type="button" class="icon-btn" id="mClose" aria-label="閉じる">✕</button>
           </div>
           <form id="todayForm">
             <div class="modal-body">
+              <div class="field-group">
+                <span class="field-label">実施日（今日〜7日後）</span>
+                ${chipGroupHtml('tdDate', dateOptions, initDate)}
+              </div>
               <div class="field-group">
                 <label class="field-label" for="tdTitle">タスク名</label>
                 <input id="tdTitle" class="input" type="text" required value="${esc(valTitle)}" placeholder="例：地理の統計データ30分見直し" autocomplete="off" />
@@ -6401,28 +7225,41 @@
           const titleEl = document.getElementById('tdTitle');
           const title = titleEl.value.trim();
           if (!title) { titleEl.focus(); return; }
+          const nextDate = document.querySelector('[data-chips="tdDate"]')?.dataset.value || initDate;
+          const nextIsToday = nextDate === state.todayDate;
           const type = document.querySelector('[data-chips="type"]').dataset.value;
           const target = Math.max(1, Number(document.getElementById('tdTar').value) || 1);
-          const current = Math.min(target, Math.max(0, Number(document.getElementById('tdCur').value) || 0));
+          const current = nextIsToday ? Math.min(target, Math.max(0, Number(document.getElementById('tdCur').value) || 0)) : 0;
           const unit = document.querySelector('[data-chips="unit"]').dataset.value || '問';
 
-          pushUndo(isEdit ? '今日のタスク編集' : '今日のタスク追加');
+          pushUndo(isEdit ? '予定タスク編集' : '予定タスク追加');
           const data = {
             phaseTaskId: null, title, subject: item?.subject || 'その他', priority: 'medium', type,
-            current: type === 'counter' ? current : (item?.completed ? 1 : 0),
+            current: type === 'counter' ? current : (nextIsToday && item?.completed ? 1 : 0),
             target: type === 'counter' ? target : 1,
             unit: type === 'counter' ? unit : '',
-            completed: type === 'counter' ? current >= target : Boolean(item?.completed)
+            completed: nextIsToday ? (type === 'counter' ? current >= target : Boolean(item?.completed)) : false
           };
           if (isEdit) {
-            Object.assign(item, data);
-            saveState(); closeModal(); render(); toast('更新しました');
+            if (nextDate !== initDate) {
+              const curArr = getDayRawTasks(initDate, false);
+              const idx = curArr.findIndex(x => x.id === item.id);
+              if (idx >= 0) curArr.splice(idx, 1);
+              if (initDate !== state.todayDate) cleanupUpcomingEntry(initDate);
+              getDayRawTasks(nextDate, true).unshift({ id: item.id, ...data });
+              toast(`${nextIsToday ? '今日' : shortDate(nextDate)} へ移動しました`, true);
+            } else {
+              Object.assign(item, data);
+              toast('更新しました');
+            }
+            saveState(); closeModal(); render();
           } else {
-            state.todayTasks.unshift({ id: uid('td'), ...data });
+            getDayRawTasks(nextDate, true).unshift({ id: uid('td'), ...data });
+            ui.selectedDate = nextDate;
             ui.todaySub = 'list';
             saveState(); render();
             if (keepOpen) { keepOpen = false; titleEl.value = ''; document.getElementById('tdCur').value = '0'; titleEl.focus(); toast('追加しました'); }
-            else { closeModal(); toast('Todayに追加しました'); }
+            else { closeModal(); toast(`${nextIsToday ? 'Today' : shortDate(nextDate)} に追加しました`); }
           }
         };
 
@@ -6438,10 +7275,13 @@
         document.getElementById('todayForm').addEventListener('submit', (e) => { e.preventDefault(); keepOpen = false; save(); });
       }
 
-      function openPhasePickerModal() {
+      function openPhasePickerModal(targetDate = null) {
+        const date = targetDate || getSelectedDate();
+        const isToday = date === state.todayDate;
         const candidates = state.tasks.filter(t => !isDone(t));
         if (!candidates.length) { toast('まだフェーズタスクがありません。先にPhasesで追加してください'); return; }
-        const existingMap = new Map(state.todayTasks.filter(it => it.phaseTaskId).map(it => [it.phaseTaskId, it]));
+        const dayTasks = getDayRawTasks(date, false);
+        const existingMap = new Map(dayTasks.filter(it => it.phaseTaskId).map(it => [it.phaseTaskId, it]));
         const draft = candidates.map(t => {
           const ex = existingMap.get(t.id);
           const rem = Math.max(1, (t.target || 1) - (t.current || 0));
@@ -6456,24 +7296,31 @@
         let focusIdx = 0;
 
         const commit = () => {
-          pushUndo('フェーズからTodayへ反映');
-          const next = state.todayTasks.filter(it => !it.phaseTaskId || !candidates.some(c => c.id === it.phaseTaskId));
+          pushUndo(`フェーズから${isToday ? 'Today' : shortDate(date)}へ反映`);
+          const curArr = getDayRawTasks(date, true);
+          const next = curArr.filter(it => !it.phaseTaskId || !candidates.some(c => c.id === it.phaseTaskId));
           for (const d of draft) {
             if (!d.selected) continue;
             const ex = existingMap.get(d.task.id);
             if (ex) next.push({ ...ex, todayTarget: d.task.type === 'counter' ? d.todayTarget : 1 });
             else next.unshift({ id: uid('td'), phaseTaskId: d.task.id, todayTarget: d.task.type === 'counter' ? d.todayTarget : 1, todayCurrent: 0 });
           }
-          state.todayTasks = next;
-          ui.todaySub = 'list';
+          if (isToday) {
+            state.todayTasks = next;
+          } else {
+            ensureUpcomingEntry(date).tasks = next;
+            cleanupUpcomingEntry(date);
+          }
+          ui.selectedDate = date;
+          if (ui.todaySub === 'history') ui.todaySub = 'list';
           saveState(); closeModal(); render();
-          toast('Todayを更新しました');
+          toast(`${isToday ? 'Today' : shortDate(date) + 'のプラン'}を更新しました`);
         };
 
         const repaint = () => {
           document.getElementById('modalBox').innerHTML = `
             <div class="modal-head">
-              <span class="modal-title">フェーズからTodayへ選ぶ</span>
+              <span class="modal-title">フェーズから ${isToday ? 'Today' : shortDate(date) + ' のプラン'} へ選ぶ</span>
               <button type="button" class="icon-btn" id="mClose" aria-label="閉じる">✕</button>
             </div>
             <div class="modal-body" style="gap:8px;">
@@ -7097,41 +7944,49 @@
         document.getElementById('mCancel').addEventListener('click', closeModal);
       }
 
-      function openTimetableBlockModal(lane = 'actual', blockId = null, preset = {}) {
-        const list = state.timetable?.[lane] || [];
+      function openTimetableBlockModal(lane = 'actual', blockId = null, preset = {}, targetDate = null) {
+        const date = targetDate || getSelectedDate();
+        const isToday = date === state.todayDate;
+        const initLane = isToday ? lane : 'plan';
+        const list = isToday ? (state.timetable?.[initLane] || []) : getDayPlanBlocks(date, false);
         const existing = blockId ? list.find(b => b.id === blockId) : null;
         const isEdit = Boolean(existing);
         const defRng = (preset.start !== undefined && preset.end !== undefined)
           ? { start: preset.start, end: preset.end }
-          : suggestQuickRange(lane, ui.ttQuickDur);
+          : suggestQuickRange(initLane, ui.ttQuickDur, date);
 
-        const initLane = lane;
         const initStart = existing ? existing.start : defRng.start;
         const initEnd = existing ? existing.end : defRng.end;
         const initTitle = existing ? existing.title : (preset.title || '');
         const initCat = existing ? existing.category : (preset.category || '勉強');
-        const todayItems = getValidTodayItems();
+        const dayItems = getResolvedDayItems(date);
 
         openModal(`
           <div class="modal-head">
-            <span class="modal-title">${isEdit ? '時間ブロックを編集' : 'タイムテーブルに追加'}</span>
+            <span class="modal-title">${isEdit ? '時間ブロックを編集' : `${isToday ? 'タイムテーブル' : shortDate(date) + ' の予定時間割'}に追加`}</span>
             <button type="button" class="icon-btn" id="mClose" aria-label="閉じる">✕</button>
           </div>
           <form id="ttBlockForm">
             <div class="modal-body">
-              <div class="field-group">
-                <span class="field-label">レーン</span>
-                ${chipGroupHtml('ttLane', [
-                  { value: 'actual', label: '実績（実際に過ごした時間）' },
-                  { value: 'plan',   label: '予定（計画）' }
-                ], initLane)}
-              </div>
-
-              ${todayItems.length ? `
+              ${isToday ? `
                 <div class="field-group">
-                  <span class="field-label">Todayのタスクからワンタップ入力</span>
+                  <span class="field-label">レーン</span>
+                  ${chipGroupHtml('ttLane', [
+                    { value: 'actual', label: '実績（実際に過ごした時間）' },
+                    { value: 'plan',   label: '予定（計画）' }
+                  ], initLane)}
+                </div>
+              ` : `
+                <div style="font-size:12px;color:var(--accent-2);font-weight:600;">
+                  ${formatJpDate(date)} の予定タイムテーブル（当日0:00に自動で「今日」の予定へ反映）
+                </div>
+              `}
+
+              ${dayItems.length ? `
+                <div class="field-group">
+                  <span class="field-label">${isToday ? 'Todayのタスク' : `${shortDate(date)}の予定タスク`}からワンタップ入力</span>
                   <div class="tt-today-chips">
-                    ${todayItems.map(it => `
+                    ${dayItems.map(it => `
                       <button type="button" class="tt-task-chip ${it.done ? 'is-done' : ''}" data-pick-today-tt="${it.id}" style="padding:4px 8px;font-size:11.5px;">
                         <span class="tt-task-chip-text">${esc(it.title)}</span>
                       </button>
@@ -7156,7 +8011,7 @@
                   ${[15, 30, 45, 60, 90, 120].map(m => `
                     <button type="button" class="q-chip" data-tt-dur-set="${m}">+${m}分</button>
                   `).join('')}
-                  <button type="button" class="q-chip" data-tt-end-now>終了を現在時刻に</button>
+                  ${isToday ? '<button type="button" class="q-chip" data-tt-end-now>終了を現在時刻に</button>' : ''}
                 </div>
               </div>
 
@@ -7168,7 +8023,7 @@
             <div class="modal-footer" style="justify-content:space-between;">
               <div style="display:flex;gap:6px;">
                 ${isEdit ? `<button type="button" id="btnDelTtBlock" class="btn btn-ghost" style="color:var(--danger);font-size:12px;">削除</button>` : ''}
-                ${isEdit && initLane === 'plan' ? `<button type="button" id="btnCopyThisToActual" class="btn btn-secondary" style="height:32px;font-size:12px;">実績へコピー</button>` : ''}
+                ${isEdit && isToday && initLane === 'plan' ? `<button type="button" id="btnCopyThisToActual" class="btn btn-secondary" style="height:32px;font-size:12px;">実績へコピー</button>` : ''}
               </div>
               <div style="display:flex;gap:8px;">
                 <button type="button" id="mCancel" class="btn btn-ghost">キャンセル</button>
@@ -7184,7 +8039,7 @@
 
         box.querySelectorAll('[data-pick-today-tt]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const it = todayItems.find(x => x.id === btn.dataset.pickTodayTt);
+            const it = dayItems.find(x => x.id === btn.dataset.pickTodayTt);
             if (!it) return;
             const titleEl = document.getElementById('ttTitle');
             if (titleEl) titleEl.value = it.title;
@@ -7206,7 +8061,13 @@
 
         document.getElementById('btnDelTtBlock')?.addEventListener('click', () => {
           pushUndo('タイムテーブル削除');
-          state.timetable[initLane] = state.timetable[initLane].filter(x => x.id !== blockId);
+          if (isToday) {
+            state.timetable[initLane] = state.timetable[initLane].filter(x => x.id !== blockId);
+          } else {
+            const ent = ensureUpcomingEntry(date);
+            ent.plan = ent.plan.filter(x => x.id !== blockId);
+            cleanupUpcomingEntry(date);
+          }
           saveState(); closeModal(); render();
           toast('削除しました', true);
         });
@@ -7220,7 +8081,7 @@
           e.preventDefault();
           const title = document.getElementById('ttTitle').value.trim();
           if (!title) return;
-          const nextLane = box.querySelector('[data-chips="ttLane"]')?.dataset.value || initLane;
+          const nextLane = isToday ? (box.querySelector('[data-chips="ttLane"]')?.dataset.value || initLane) : 'plan';
           const category = box.querySelector('[data-chips="ttCat"]')?.dataset.value || '勉強';
           const start = hmToMin(document.getElementById('ttStart').value);
           let end = hmToMin(document.getElementById('ttEnd').value);
@@ -7228,40 +8089,54 @@
           if (end <= start) { toast('終了時刻は開始時刻より後にしてください'); return; }
 
           pushUndo(isEdit ? 'タイムテーブル編集' : 'タイムテーブル追加');
-          if (isEdit) {
-            if (nextLane !== initLane) {
-              state.timetable[initLane] = state.timetable[initLane].filter(x => x.id !== blockId);
-              state.timetable[nextLane].push({ id: blockId, start, end, title, category, todayTaskId: existing.todayTaskId || null });
+          if (isToday) {
+            if (isEdit) {
+              if (nextLane !== initLane) {
+                state.timetable[initLane] = state.timetable[initLane].filter(x => x.id !== blockId);
+                state.timetable[nextLane].push({ id: blockId, start, end, title, category, todayTaskId: existing.todayTaskId || null });
+              } else {
+                Object.assign(existing, { start, end, title, category });
+              }
             } else {
-              Object.assign(existing, { start, end, title, category });
+              state.timetable[nextLane].push({ id: uid('ttb'), start, end, title, category, todayTaskId: preset.todayTaskId || null });
             }
+            state.timetable[nextLane].sort((a, b) => a.start - b.start || a.end - b.end);
+            ui.ttQuickLane = nextLane;
           } else {
-            state.timetable[nextLane].push({ id: uid('ttb'), start, end, title, category, todayTaskId: preset.todayTaskId || null });
+            const arr = getDayPlanBlocks(date, true);
+            if (isEdit) {
+              Object.assign(existing, { start, end, title, category });
+            } else {
+              arr.push({ id: uid('ttb'), start, end, title, category, todayTaskId: preset.todayTaskId || null });
+            }
+            arr.sort((a, b) => a.start - b.start || a.end - b.end);
           }
-          state.timetable[nextLane].sort((a, b) => a.start - b.start || a.end - b.end);
-          ui.ttQuickLane = nextLane;
           saveState(); closeModal(); render();
-          toast(isEdit ? '更新しました' : `${nextLane === 'actual' ? '実績' : '予定'}に追加しました`);
+          toast(isEdit ? '更新しました' : `${isToday ? (nextLane === 'actual' ? '実績' : '予定') : shortDate(date) + 'の予定'}に追加しました`);
         });
       }
 
-      function openTimetableTemplatesModal() {
+      function openTimetableTemplatesModal(targetDate = null) {
+        const date = targetDate || getSelectedDate();
+        const isToday = date === state.todayDate;
         const repaint = () => {
           const tpls = state.timetableTemplates || [];
-          const hasPlan = (state.timetable?.plan?.length || 0) > 0;
-          const hasActual = (state.timetable?.actual?.length || 0) > 0;
+          const planBlocks = isToday ? (state.timetable?.plan || []) : getDayPlanBlocks(date, false);
+          const actualBlocks = isToday ? (state.timetable?.actual || []) : [];
+          const hasPlan = planBlocks.length > 0;
+          const hasActual = actualBlocks.length > 0;
           document.getElementById('modalBox').innerHTML = `
             <div class="modal-head">
-              <span class="modal-title">タイムテーブル テンプレート</span>
+              <span class="modal-title">タイムテーブル テンプレート（${isToday ? '今日' : shortDate(date)}）</span>
               <button type="button" class="icon-btn" id="mClose" aria-label="閉じる">✕</button>
             </div>
             <div class="modal-body">
               <div class="preview-card">
-                <div style="font-size:12.5px;font-weight:700;color:var(--text);">今日のタイムテーブルをテンプレート保存</div>
+                <div style="font-size:12.5px;font-weight:700;color:var(--text);">${isToday ? '今日' : shortDate(date)}のタイムテーブルをテンプレート保存</div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
                   <input id="ttTplName" class="input" type="text" placeholder="例：平日ルーティン / 休日フル演習" style="flex:1;min-width:160px;padding:7px 10px;font-size:13px;" autocomplete="off" />
                   ${hasPlan ? `<button type="button" id="btnSaveTplPlan" class="btn btn-primary" style="height:34px;font-size:12px;">予定を保存</button>` : ''}
-                  ${hasActual ? `<button type="button" id="btnSaveTplActual" class="btn btn-secondary" style="height:34px;font-size:12px;">実績を保存</button>` : ''}
+                  ${isToday && hasActual ? `<button type="button" id="btnSaveTplActual" class="btn btn-secondary" style="height:34px;font-size:12px;">実績を保存</button>` : ''}
                 </div>
                 ${!hasPlan && !hasActual ? '<div style="font-size:11.5px;color:var(--text-3);">先に予定または実績を1件以上登録すると保存できます</div>' : ''}
               </div>
@@ -7276,8 +8151,8 @@
                         <div class="tabular" style="font-size:11.5px;color:var(--text-2);">${tp.blocks.length}枠 ・ 勉強 ${formatDurationJp(s.studyMin)}</div>
                       </div>
                       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-primary" data-tpl-apply-plan="${tp.id}" style="height:30px;font-size:11.5px;padding:0 10px;">予定へ読込</button>
-                        <button type="button" class="btn btn-secondary" data-tpl-apply-actual="${tp.id}" style="height:30px;font-size:11.5px;padding:0 10px;">実績へ読込</button>
+                        <button type="button" class="btn btn-primary" data-tpl-apply-plan="${tp.id}" style="height:30px;font-size:11.5px;padding:0 10px;">${isToday ? '予定へ読込' : `${shortDate(date)}へ読込`}</button>
+                        ${isToday ? `<button type="button" class="btn btn-secondary" data-tpl-apply-actual="${tp.id}" style="height:30px;font-size:11.5px;padding:0 10px;">実績へ読込</button>` : ''}
                         <button type="button" class="icon-btn danger" data-tpl-del="${tp.id}" aria-label="削除">✕</button>
                       </div>
                     </div>
@@ -7293,8 +8168,9 @@
           document.getElementById('mCancel').addEventListener('click', closeModal);
 
           const saveFrom = (lane) => {
-            const name = (document.getElementById('ttTplName')?.value || '').trim() || `${lane === 'plan' ? '予定' : '実績'}テンプレ ${shortDate(todayStr())}`;
-            const blocks = (state.timetable?.[lane] || []).map(b => ({ start: b.start, end: b.end, title: b.title, category: b.category }));
+            const name = (document.getElementById('ttTplName')?.value || '').trim() || `${lane === 'plan' ? '予定' : '実績'}テンプレ ${shortDate(date)}`;
+            const src = lane === 'plan' ? planBlocks : actualBlocks;
+            const blocks = src.map(b => ({ start: b.start, end: b.end, title: b.title, category: b.category }));
             if (!blocks.length) return;
             pushUndo('テンプレート保存');
             state.timetableTemplates.unshift({ id: uid('ttp'), name, blocks });
@@ -7308,9 +8184,14 @@
             const tp = state.timetableTemplates.find(x => x.id === id);
             if (!tp) return;
             pushUndo('テンプレート適用');
-            state.timetable[lane] = tp.blocks.map(b => ({ ...b, id: uid('ttb'), todayTaskId: null }));
+            const copied = tp.blocks.map(b => ({ ...b, id: uid('ttb'), todayTaskId: null }));
+            if (isToday) {
+              state.timetable[lane] = copied;
+            } else {
+              ensureUpcomingEntry(date).plan = copied;
+            }
             saveState(); closeModal(); render();
-            toast(`「${tp.name}」を${lane === 'plan' ? '予定' : '実績'}に読み込みました`, true);
+            toast(`「${tp.name}」を${isToday ? (lane === 'plan' ? '予定' : '実績') : shortDate(date) + 'の予定'}に読み込みました`, true);
           };
           document.querySelectorAll('[data-tpl-apply-plan]').forEach(b => b.addEventListener('click', () => applyTpl(b.dataset.tplApplyPlan, 'plan')));
           document.querySelectorAll('[data-tpl-apply-actual]').forEach(b => b.addEventListener('click', () => applyTpl(b.dataset.tplApplyActual, 'actual')));
@@ -7518,8 +8399,10 @@
             minds: [],
             outliner: { boards: [{ id: 'ob_1', name: '全体整理' }], activeBoardId: 'ob_1', items: [] },
             timetable: { plan: [], actual: [], live: null },
-            timetableTemplates: []
+            timetableTemplates: [],
+            upcomingPlans: {}
           };
+          ui.selectedDate = state.todayDate;
           ui.phaseId = 'all';
           ui.statusFilter = 'all';
           ui.subjectFilter = 'all';
@@ -7663,6 +8546,11 @@
         pushUndo('タスク削除');
         state.tasks = state.tasks.filter(x => x.id !== id);
         state.todayTasks = state.todayTasks.filter(it => it.phaseTaskId !== id);
+        for (const dk of Object.keys(state.upcomingPlans || {})) {
+          const ent = state.upcomingPlans[dk];
+          if (ent?.tasks) ent.tasks = ent.tasks.filter(it => it.phaseTaskId !== id);
+          cleanupUpcomingEntry(dk);
+        }
         saveState(); render();
         toast(`削除しました：${t.title.slice(0, 18)}`, true);
       }
@@ -7673,6 +8561,11 @@
         state.phases = state.phases.filter(p => p.id !== id);
         state.tasks = state.tasks.filter(t => t.phaseId !== id);
         state.todayTasks = state.todayTasks.filter(it => !removed.has(it.phaseTaskId));
+        for (const dk of Object.keys(state.upcomingPlans || {})) {
+          const ent = state.upcomingPlans[dk];
+          if (ent?.tasks) ent.tasks = ent.tasks.filter(it => !removed.has(it.phaseTaskId));
+          cleanupUpcomingEntry(dk);
+        }
         if (state.activePhaseId === id) state.activePhaseId = state.phases[0]?.id || null;
         if (ui.phaseId === id) ui.phaseId = 'all';
         saveState(); render();
@@ -7719,6 +8612,7 @@
         if (type === 'phase') return state.phases;
         if (type === 'mind') return state.minds;
         if (type === 'outline') return state.outliner.items;
+        if (type === 'upcoming') return getDayRawTasks(getSelectedDate(), false);
         return null;
       }
 
@@ -7927,7 +8821,7 @@
         if (e.key === 'n') {
           e.preventDefault();
           if (ui.tab === 'today') {
-            if (ui.todaySub === 'timetable') openTimetableBlockModal(ui.ttLaneView === 'plan' ? 'plan' : 'actual');
+            if (ui.todaySub === 'timetable') openTimetableBlockModal(ui.ttLaneView === 'plan' ? 'plan' : 'actual', null, {}, getSelectedDate());
             else focusTodayQuickInput();
           } else if (ui.tab === 'mind') {
             if (ui.mindView === 'outliner') document.getElementById('olQuickInput')?.focus();
@@ -7955,7 +8849,7 @@
           if (f?.type === 'task' && stepTask(f.id, 1)) { e.preventDefault(); return; }
           if (ui.tab === 'today') {
             e.preventDefault();
-            const subs = ['list', 'timetable', 'history'];
+            const subs = ['list', 'timetable', 'week', 'history'];
             ui.todaySub = subs[(subs.indexOf(ui.todaySub) + 1) % subs.length];
             ui.kbIndex = 0; render(); return;
           }
@@ -7966,7 +8860,7 @@
           if (f?.type === 'task' && stepTask(f.id, -1)) { e.preventDefault(); return; }
           if (ui.tab === 'today') {
             e.preventDefault();
-            const subs = ['list', 'timetable', 'history'];
+            const subs = ['list', 'timetable', 'week', 'history'];
             ui.todaySub = subs[(subs.indexOf(ui.todaySub) - 1 + subs.length) % subs.length];
             ui.kbIndex = 0; render(); return;
           }
@@ -7995,7 +8889,8 @@
         }
 
         if (e.key === 'e') {
-          if (f?.type === 'today') { e.preventDefault(); openTodayModal(f.id); return; }
+          if (f?.type === 'today') { e.preventDefault(); openTodayModal(f.id, {}, state.todayDate); return; }
+          if (f?.type === 'upcoming') { e.preventDefault(); openTodayModal(f.id, {}, getSelectedDate()); return; }
           if (f?.type === 'task') { e.preventDefault(); openTaskModal(f.id); return; }
           if (f?.type === 'mind') { e.preventDefault(); openMindModal(f.id); return; }
           if (ui.tab === 'phases' && ui.phaseId !== 'all') { e.preventDefault(); openPhaseModal(ui.phaseId); return; }
@@ -8004,6 +8899,15 @@
         if ((e.key === 'Backspace' || e.key === 'Delete') && f) {
           e.preventDefault();
           if (f.type === 'today') delTodayItem(f.id);
+          else if (f.type === 'upcoming') {
+            const d = getSelectedDate();
+            pushUndo('予定タスク削除');
+            const arr = getDayRawTasks(d, false);
+            const idx = arr.findIndex(x => x.id === f.id);
+            if (idx >= 0) arr.splice(idx, 1);
+            cleanupUpcomingEntry(d);
+            saveState(); render(); toast('削除しました', true);
+          }
           else if (f.type === 'task') delTask(f.id);
           else if (f.type === 'history') delHistory(f.id);
           else if (f.type === 'mind') delMind(f.id);
@@ -8050,10 +8954,11 @@
             e.preventDefault();
             const title = (tqi?.value || '').trim();
             if (!title) { tqi?.focus(); return; }
+            const targetDate = tqf.dataset.date || getSelectedDate();
             const targetEl = document.getElementById('todayQuickTarget');
             if (targetEl) ui.quickTarget = Math.max(1, Number(targetEl.value) || 1);
-            pushUndo('今日のタスク追加');
-            state.todayTasks.unshift({
+            pushUndo(targetDate === state.todayDate ? '今日のタスク追加' : `${shortDate(targetDate)}の予定タスク追加`);
+            getDayRawTasks(targetDate, true).unshift({
               id: uid('td'),
               phaseTaskId: null,
               title,
@@ -8105,7 +9010,47 @@
           saveState(); toast('Mindに保存しました');
         });
 
-        document.querySelectorAll('[data-goto-today]').forEach(b => b.addEventListener('click', () => switchTab('today')));
+        document.querySelectorAll('[data-goto-today]').forEach(b => b.addEventListener('click', () => { ui.selectedDate = state.todayDate; if (ui.todaySub === 'week') ui.todaySub = 'list'; switchTab('today'); }));
+        document.querySelectorAll('[data-goto-week]').forEach(b => b.addEventListener('click', () => { ui.todaySub = 'week'; switchTab('today'); }));
+        document.querySelectorAll('[data-sel-day]').forEach(b => b.addEventListener('click', () => {
+          ui.selectedDate = b.dataset.selDay;
+          if (ui.todaySub === 'week' || ui.todaySub === 'history') ui.todaySub = 'list';
+          ui.kbIndex = 0;
+          render();
+        }));
+        document.querySelectorAll('[data-open-day-tt]').forEach(b => b.addEventListener('click', () => {
+          ui.selectedDate = b.dataset.openDayTt;
+          ui.todaySub = 'timetable';
+          ui.kbIndex = 0;
+          render();
+        }));
+        document.querySelectorAll('[data-week-quick-date]').forEach(form => {
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const inp = form.querySelector('input');
+            const title = (inp?.value || '').trim();
+            if (!title) { inp?.focus(); return; }
+            const d = form.dataset.weekQuickDate;
+            pushUndo(`${d === state.todayDate ? '今日' : shortDate(d)}にタスク追加`);
+            getDayRawTasks(d, true).unshift({
+              id: uid('td'),
+              phaseTaskId: null,
+              title,
+              subject: inferTtCategory(title),
+              priority: 'medium',
+              type: 'check',
+              completed: false,
+              current: 0,
+              target: 1,
+              unit: ''
+            });
+            saveState();
+            render();
+            requestAnimationFrame(() => {
+              document.querySelector(`[data-week-quick-date="${d}"] input`)?.focus();
+            });
+          });
+        });
         document.querySelectorAll('[data-today-sub]').forEach(b => b.addEventListener('click', () => { ui.todaySub = b.dataset.todaySub; ui.kbIndex = 0; render(); }));
         document.querySelectorAll('[data-goto-phase]').forEach(b => b.addEventListener('click', () => { ui.phaseId = b.dataset.gotoPhase; switchTab('phases'); }));
         document.querySelectorAll('[data-sel-phase]').forEach(b => b.addEventListener('click', () => { ui.phaseId = b.dataset.selPhase; ui.kbIndex = 0; render(); }));
@@ -8257,8 +9202,10 @@
             e.preventDefault();
             const title = (ttqi?.value || '').trim();
             if (!title) { ttqi?.focus(); return; }
-            const targetLane = ui.ttLaneView === 'actual' ? 'actual' : ui.ttLaneView === 'plan' ? 'plan' : ui.ttQuickLane;
-            quickAddToTimetable(targetLane, title, ui.ttQuickCat, null);
+            const targetDate = ttqf.dataset.date || getSelectedDate();
+            const isToday = targetDate === state.todayDate;
+            const targetLane = !isToday ? 'plan' : (ui.ttLaneView === 'actual' ? 'actual' : ui.ttLaneView === 'plan' ? 'plan' : ui.ttQuickLane);
+            quickAddToTimetable(targetLane, title, ui.ttQuickCat, null, null, null, targetDate);
           });
           document.getElementById('ttQuickStartLive')?.addEventListener('click', () => {
             const title = (ttqi?.value || '').trim() || TT_CAT_MAP[ui.ttQuickCat]?.label || '学習';
@@ -8276,12 +9223,29 @@
           }
           else if (a === 'open-clear-blank') openClearBlankModal();
           else if (a === 'add-today') focusTodayQuickInput();
-          else if (a === 'edit-today') openTodayModal(id);
+          else if (a === 'edit-today') openTodayModal(id, {}, state.todayDate);
           else if (a === 'del-today') delTodayItem(id);
           else if (a === 'toggle-today') toggleTodayItem(id);
           else if (a === 'inc-today') stepTodayItem(id, 1);
           else if (a === 'dec-today') stepTodayItem(id, -1);
-          else if (a === 'open-picker') openPhasePickerModal();
+          else if (a === 'open-picker' || a === 'open-day-picker') openPhasePickerModal(b.dataset.date || getSelectedDate());
+          else if (a === 'copy-prev-day-full') copyPrevDayFullPlan(b.dataset.date || getSelectedDate());
+          else if (a === 'edit-upcoming') openTodayModal(id, {}, b.dataset.date || getSelectedDate());
+          else if (a === 'del-upcoming') {
+            const d = b.dataset.date || getSelectedDate();
+            pushUndo('予定タスク削除');
+            const arr = getDayRawTasks(d, false);
+            const idx = arr.findIndex(x => x.id === id);
+            if (idx >= 0) arr.splice(idx, 1);
+            cleanupUpcomingEntry(d);
+            saveState(); render(); toast('削除しました', true);
+          }
+          else if (a === 'quick-log-upcoming-tt') {
+            const d = b.dataset.date || getSelectedDate();
+            const it = getResolvedDayItems(d).find(x => x.id === id);
+            if (!it) return;
+            quickAddToTimetable('plan', it.title, inferTtCategory(it.title, it.subject), it.id, null, null, d);
+          }
           else if (a === 'share-today') openShareModal('send', 'today');
           else if (a === 'share-phase') openShareModal('send', 'phase', id);
           else if (a === 'open-share-send') openShareModal('send', 'today');
@@ -8301,25 +9265,29 @@
           else if (a === 'stop-live-timer') stopLiveTimer(false);
           else if (a === 'cancel-live-timer') cancelLiveTimer();
           else if (a === 'tt-chip-add') {
-            const it = getValidTodayItems().find(x => x.id === id);
+            const d = b.dataset.date || getSelectedDate();
+            const isToday = d === state.todayDate;
+            const it = getResolvedDayItems(d).find(x => x.id === id);
             if (!it) return;
-            const targetLane = ui.ttLaneView === 'actual' ? 'actual' : ui.ttLaneView === 'plan' ? 'plan' : ui.ttQuickLane;
-            quickAddToTimetable(targetLane, it.title, inferTtCategory(it.title, it.subject), it.id);
+            const targetLane = !isToday ? 'plan' : (ui.ttLaneView === 'actual' ? 'actual' : ui.ttLaneView === 'plan' ? 'plan' : ui.ttQuickLane);
+            quickAddToTimetable(targetLane, it.title, inferTtCategory(it.title, it.subject), it.id, null, null, d);
           }
           else if (a === 'add-tt-block') {
-            const defLane = ui.ttLaneView === 'plan' ? 'plan' : ui.ttQuickLane;
-            openTimetableBlockModal(defLane);
+            const d = b.dataset.date || getSelectedDate();
+            const defLane = d === state.todayDate ? (ui.ttLaneView === 'plan' ? 'plan' : ui.ttQuickLane) : 'plan';
+            openTimetableBlockModal(defLane, null, {}, d);
           }
           else if (a === 'add-tt-at') {
-            const lane = b.dataset.lane || 'actual';
+            const d = b.dataset.date || getSelectedDate();
+            const lane = d === state.todayDate ? (b.dataset.lane || 'actual') : 'plan';
             const h = Number(b.dataset.hour) || 9;
-            openTimetableBlockModal(lane, null, { start: h * 60, end: Math.min(1440, (h + 1) * 60) });
+            openTimetableBlockModal(lane, null, { start: h * 60, end: Math.min(1440, (h + 1) * 60) }, d);
           }
-          else if (a === 'edit-tt-block') openTimetableBlockModal(b.dataset.lane || 'actual', id);
+          else if (a === 'edit-tt-block') openTimetableBlockModal(b.dataset.lane || 'actual', id, {}, b.dataset.date || getSelectedDate());
           else if (a === 'copy-plan-to-actual') copyPlanBlockToActual(id);
           else if (a === 'tt-copy-all-plan') copyAllPlanToActual();
-          else if (a === 'tt-copy-yesterday') copyYesterdayPlan();
-          else if (a === 'open-tt-templates') openTimetableTemplatesModal();
+          else if (a === 'tt-copy-yesterday') copyYesterdayPlan(b.dataset.date || getSelectedDate());
+          else if (a === 'open-tt-templates') openTimetableTemplatesModal(b.dataset.date || getSelectedDate());
           else if (a === 'add-ol-board') openOutlineBoardModal();
           else if (a === 'edit-ol-board') openOutlineBoardModal(id);
           else if (a === 'toggle-ol-bulk') { ui.olBulkMode = !ui.olBulkMode; render(); }
@@ -8418,6 +9386,7 @@
           else if (a === 'reset-data') {
             pushUndo('データ初期化');
             state = createDefaultState();
+            ui.selectedDate = state.todayDate;
             expandedHistoryIds.clear();
             saveState(); render(); toast('サンプルデータに初期化しました', true);
           }
@@ -8476,6 +9445,10 @@
         checkMidnightRollover(false);
         startMidnightWatcher();
         render();
+        if (lastRolloverNotice) {
+          toast(lastRolloverNotice);
+          lastRolloverNotice = null;
+        }
         startCloudSyncWatcher();
       } catch (err) {
         console.error(err);
