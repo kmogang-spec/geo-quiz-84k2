@@ -780,6 +780,11 @@
       border: 1px solid var(--border);
       font-size: 12px;
       color: var(--text-2);
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    button.reset-clock:hover {
+      border-color: var(--border-strong);
+      background-color: var(--surface-hover);
     }
     .reset-clock-time {
       font-weight: 700;
@@ -2896,9 +2901,63 @@
         if (a.length !== 3 || b.length !== 3 || a.some(Number.isNaN) || b.some(Number.isNaN)) return 0;
         return Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 86400000);
       }
+      function normalizeRolloverTime(raw) {
+        const s = String(raw || '').trim();
+        const m = s.match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return '00:00';
+        const hh = Number(m[1]), mm = Number(m[2]);
+        if (hh === 24 && mm === 0) return '00:00';
+        if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return '00:00';
+        return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      }
+
+      function rolloverMinutes(rt) {
+        const norm = normalizeRolloverTime(rt);
+        const [h, m] = norm.split(':').map(Number);
+        return h * 60 + m;
+      }
+
+      function formatRolloverLabel(rt = null) {
+        const norm = normalizeRolloverTime(rt !== null ? rt : (typeof state !== 'undefined' ? state?.rolloverTime : '00:00'));
+        return norm === '00:00' ? '24:00' : norm;
+      }
+
+      function effectiveTodayStr(rt = null) {
+        const mins = rolloverMinutes(rt !== null ? rt : (typeof state !== 'undefined' ? state?.rolloverTime : '00:00'));
+        const now = new Date();
+        let shifted;
+        if (mins === 0) {
+          shifted = now;
+        } else if (mins < 720) {
+          shifted = new Date(now.getTime() - mins * 60000);
+        } else {
+          shifted = new Date(now.getTime() + (1440 - mins) * 60000);
+        }
+        return toDateStr(shifted);
+      }
+
+      function getNextRolloverDateObj(rt = null, baseDateStr = null) {
+        const mins = rolloverMinutes(rt !== null ? rt : (typeof state !== 'undefined' ? state?.rolloverTime : '00:00'));
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        const now = new Date();
+        const base = baseDateStr || (typeof state !== 'undefined' ? state?.todayDate : null);
+        if (base && /^\d{4}-\d{2}-\d{2}$/.test(base)) {
+          const [y, mo, d] = base.split('-').map(Number);
+          const target = new Date(y, mo - 1, mins < 720 ? d + 1 : d, h, m, 0, 0);
+          if (target.getTime() > now.getTime()) return target;
+        }
+        const cand = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
+        if (cand.getTime() <= now.getTime()) cand.setDate(cand.getDate() + 1);
+        return cand;
+      }
+
       function getTimeUntilMidnight() {
         const now = new Date();
-        const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+        const next = getNextRolloverDateObj(
+          typeof state !== 'undefined' ? state?.rolloverTime : '00:00',
+          typeof state !== 'undefined' ? state?.todayDate : null
+        );
         const diff = Math.max(0, Math.floor((next - now) / 1000));
         return [Math.floor(diff / 3600), Math.floor((diff % 3600) / 60), diff % 60]
           .map(v => String(v).padStart(2, '0')).join(':');
@@ -2950,6 +3009,7 @@
           isDemo: true,
           updatedAt: 0,
           activePhaseId: 'ph_1',
+          rolloverTime: '00:00',
           todayDate: today,
           exams: [
             { id: 'ex_1', name: '共通テスト', date: '2027-01-16' },
@@ -3153,6 +3213,7 @@
               blocks: normalizeTtBlocks(tp.blocks)
             }))
           : [];
+        const rolloverTime = normalizeRolloverTime(p.rolloverTime);
         const todayReviews = normalizeReviewItems(p.todayReviews, true);
         const nextDayReviews = normalizeReviewItems(p.nextDayReviews, false);
         const upcomingPlans = normalizeUpcomingPlans(p.upcomingPlans);
@@ -3161,7 +3222,8 @@
           isDemo: Boolean(p.isDemo),
           updatedAt: Number(p.updatedAt) || 0,
           activePhaseId: p.activePhaseId || (phases[0]?.id || null),
-          todayDate: String(p.todayDate || todayStr()),
+          rolloverTime,
+          todayDate: String(p.todayDate || effectiveTodayStr(rolloverTime)),
           exams,
           phases,
           tasks,
@@ -4347,16 +4409,19 @@
       let lastRolloverNotice = null;
 
       function checkMidnightRollover(notify = false) {
-        const nowStr = todayStr();
-        if (state.todayDate === nowStr) return false;
+        const nowStr = effectiveTodayStr(state.rolloverTime);
+        if (state.todayDate >= nowStr) return false;
 
         const prevDate = state.todayDate;
         if (state.timetable?.live) {
           const lv = state.timetable.live;
+          const curMin = nowMinutes();
+          const startMin = Math.min(1435, Math.max(0, lv.startMin));
+          const endMin = curMin > startMin ? Math.min(1440, Math.max(startMin + 5, curMin)) : 1440;
           state.timetable.actual.push({
             id: uid('ttb'),
-            start: Math.min(1435, Math.max(0, lv.startMin)),
-            end: 1440,
+            start: startMin,
+            end: endMin,
             title: lv.title,
             category: lv.category || '勉強',
             todayTaskId: lv.todayTaskId || null
@@ -4486,7 +4551,7 @@
         if (notify) {
           render();
           toast(msg);
-        } else if (promotedTasks > 0 || promotedBlocks > 0) {
+        } else if (promotedTasks > 0 || promotedBlocks > 0 || promotedRevs > 0) {
           lastRolloverNotice = msg;
         }
         return true;
@@ -4520,7 +4585,7 @@
             current: it.current, target: it.target, unit: it.unit,
             todayTarget: it.target, todayCurrent: it.current
           }));
-          return { app: 'FocusPlan', version: 1, scope: 'today', exportedAt, data: { todayDate: state.todayDate, todayTasks: items, timetable: state.timetable, todayReviews: state.todayReviews, nextDayReviews: state.nextDayReviews, upcomingPlans: state.upcomingPlans } };
+          return { app: 'FocusPlan', version: 1, scope: 'today', exportedAt, data: { todayDate: state.todayDate, rolloverTime: state.rolloverTime, todayTasks: items, timetable: state.timetable, todayReviews: state.todayReviews, nextDayReviews: state.nextDayReviews, upcomingPlans: state.upcomingPlans } };
         }
         if (scope === 'phase') {
           const idSet = new Set(selectedPhaseIds);
@@ -4634,6 +4699,7 @@
             mergeById(state.timetable.plan, norm.timetable.plan);
             mergeById(state.timetable.actual, norm.timetable.actual);
             mergeById(state.timetableTemplates, norm.timetableTemplates);
+            if (d.rolloverTime) state.rolloverTime = normalizeRolloverTime(d.rolloverTime);
             mergeById(state.todayReviews, norm.todayReviews || []);
             mergeById(state.nextDayReviews, norm.nextDayReviews || []);
             for (const [dk, dv] of Object.entries(norm.upcomingPlans || {})) {
@@ -4648,6 +4714,7 @@
           if (mode === 'replace') {
             state.todayTasks = inc;
             if (d.todayDate) state.todayDate = d.todayDate;
+            if (d.rolloverTime) state.rolloverTime = normalizeRolloverTime(d.rolloverTime);
             if (d.timetable) state.timetable = normalizeTimetable(d.timetable);
             if (d.todayReviews) state.todayReviews = normalizeReviewItems(d.todayReviews, true);
             if (d.nextDayReviews) state.nextDayReviews = normalizeReviewItems(d.nextDayReviews, false);
@@ -5111,7 +5178,7 @@
                 </div>
                 <div class="home-today-sub tabular">
                   <span>完了 <strong style="color:var(--text);">${todayStats.done}</strong> / ${todayStats.total} ・ 残り ${todayRem}</span>
-                  <span class="reset-clock" style="padding:2px 8px;font-size:11px;" title="24:00に自動で履歴保存＆リセット">24:00まで <span class="reset-clock-time tabular" data-midnight-clock>${getTimeUntilMidnight()}</span></span>
+                  <button type="button" class="reset-clock" data-act="edit-rollover-time" style="padding:2px 8px;font-size:11px;" title="${formatRolloverLabel()}に自動で履歴保存＆切替（タップで更新時間を変更）">${formatRolloverLabel()}まで <span class="reset-clock-time tabular" data-midnight-clock>${getTimeUntilMidnight()}</span></button>
                 </div>
               </div>
             </div>
@@ -5573,7 +5640,7 @@
               <div class="tt-kpi-box">
                 <div class="tt-kpi-label">当日自動セット</div>
                 <div class="tt-kpi-val" style="font-size:15px;color:var(--success);">予約済み</div>
-                <div class="tt-kpi-sub">${shortDate(date)} 0:00に自動で「今日」へ移行</div>
+                <div class="tt-kpi-sub">${shortDate(date)} ${formatRolloverLabel()}に自動で「今日」へ移行</div>
               </div>
             `}
           </div>
@@ -5816,10 +5883,10 @@
                 </div>
 
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <span class="reset-clock" title="24:00に自動で履歴保存＆明日のプランを反映">
-                    <span>24:00切替まで</span>
+                  <button type="button" class="reset-clock" data-act="edit-rollover-time" title="${formatRolloverLabel()}に自動で履歴保存＆明日のプランを反映（タップで更新時間を変更）">
+                    <span>${formatRolloverLabel()}切替まで</span>
                     <span class="reset-clock-time tabular" data-midnight-clock>${getTimeUntilMidnight()}</span>
-                  </span>
+                  </button>
                   ${hasTomorrowPlan ? `
                     <button type="button" class="badge badge-success tabular" data-sel-day="${tomorrowDate}" style="cursor:pointer;">
                       明日のプラン準備済（タスク${tmrItems.length}・枠${tmrPlan.length}）→
@@ -5838,7 +5905,7 @@
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <span style="font-size:16px;font-weight:700;" class="tabular">${formatJpDate(selDate)}</span>
                   <span class="badge badge-accent">${dayDiff === 1 ? '明日' : `あと${dayDiff}日`}</span>
-                  <span class="badge badge-success">当日0:00に自動反映</span>
+                  <span class="badge badge-success">当日${formatRolloverLabel()}に自動反映</span>
                 </div>
                 <div class="tabular" style="font-size:12.5px;color:var(--text-2);">
                   予定タスク <strong style="color:var(--text);">${list.length}</strong>件 ・
@@ -5925,7 +5992,7 @@
                 ? (isToday ? list.map(renderTodayRow).join('') : list.map(it => renderUpcomingRow(it, selDate)).join(''))
                 : `<div class="empty">${isToday
                     ? '今日のリストはまだ空です。上の入力欄または「フェーズから選ぶ」から今日のメニューを組みましょう。'
-                    : `${formatJpDate(selDate)} の予定リストはまだ空です。事前に組んでおくと当日0:00に自動で「今日」に反映されます。`}</div>`
+                    : `${formatJpDate(selDate)} の予定リストはまだ空です。事前に組んでおくと当日${formatRolloverLabel()}に自動で「今日」に反映されます。`}</div>`
               }
             </div>
 
@@ -6016,7 +6083,7 @@
                     ` : ''}
                   </article>
                 `;
-              }).join('') : `<div class="empty">保存された履歴はまだありません。24:00を過ぎるとその日のリストが自動でここに残ります。</div>`}
+              }).join('') : `<div class="empty">保存された履歴はまだありません。${formatRolloverLabel()}を過ぎるとその日のリストが自動でここに残ります。</div>`}
             </div>
           `}
         `;
@@ -6747,6 +6814,10 @@
                 <span>試験日カウントダウンを編集</span>
                 <span style="font-size:12.5px;color:var(--text-2);">${state.exams.length}件</span>
               </button>
+              <button class="setting-row" data-kb-item data-kb-type="setting" data-act="edit-rollover-time">
+                <span>1日のTo-Do更新時間を設定</span>
+                <span class="tabular" style="font-size:12.5px;color:var(--text-2);">${formatRolloverLabel()}</span>
+              </button>
               <button class="setting-row" data-kb-item data-kb-type="setting" data-act="toggle-theme">
                 <span>外観テーマを切替</span>
                 <span style="font-size:12.5px;color:var(--text-2);">${state.theme === 'dark' ? 'ダーク' : 'ライト'}</span>
@@ -6800,7 +6871,7 @@
           ['t / f', 'Today追加または時間割へ記録 ／ f：ライブ計測開始・終了（Phasesではフィルタ切替）'],
           ['v / m / a', '時間割レーン切替 ／ m：テンプレ・模試追加・メモ欄 ／ a：時間割・フェーズ追加'],
           ['e / Backspace・Delete', 'フォーカス中アイテムの編集 ／ 削除'],
-          ['s / c / d / x', '共有 ／ c：クラウド同期 ／ d：テーマ切替 ／ x：試験日編集'],
+          ['s / c / d / x / u', '共有 ／ c：クラウド同期 ／ d：テーマ切替 ／ x：試験日編集 ／ u：1日の更新時間設定'],
           ['Ctrl / Cmd + Z', '直前の操作を元に戻す'],
           ['Esc / ?', 'モーダルを閉じる・入力欄フォーカス解除 ／ ?：このガイドを開閉'],
           ['タッチ並び替え', '長押し（280ms）または3D Touchで強く押し込んでスライド'],
@@ -8286,7 +8357,7 @@
                 </div>
               ` : `
                 <div style="font-size:12px;color:var(--accent-2);font-weight:600;">
-                  ${formatJpDate(date)} の予定タイムテーブル（当日0:00に自動で「今日」の予定へ反映）
+                  ${formatJpDate(date)} の予定タイムテーブル（当日${formatRolloverLabel()}に自動で「今日」の予定へ反映）
                 </div>
               `}
 
@@ -8722,6 +8793,110 @@
         });
       }
 
+      function openRolloverModal() {
+        const curTime = normalizeRolloverTime(state.rolloverTime);
+        const presets = [
+          { value: '00:00', label: '24:00 (0:00)' },
+          { value: '01:00', label: '01:00' },
+          { value: '02:00', label: '02:00' },
+          { value: '03:00', label: '03:00' },
+          { value: '04:00', label: '04:00' },
+          { value: '05:00', label: '05:00' },
+          { value: '06:00', label: '06:00' },
+          { value: '23:00', label: '23:00' }
+        ];
+
+        const describeRule = (t) => {
+          const norm = normalizeRolloverTime(t);
+          const mins = rolloverMinutes(norm);
+          const lbl = formatRolloverLabel(norm);
+          const nextEff = effectiveTodayStr(norm);
+          let desc = '';
+          if (mins === 0) {
+            desc = '毎日 24:00（0:00）に前日のTo-Do・タイムテーブルを履歴へ保存し、次の日の事前プランへ自動移行します。';
+          } else if (mins < 720) {
+            desc = `深夜 ${norm} までを「同じ1日」として扱います。毎日 ${norm} に前日の記録を履歴へ保存し、次の日のプランへ自動移行します。`;
+          } else {
+            desc = `毎日 ${norm} にその日の記録を履歴へ保存し、翌日のプランへ先取り移行します。`;
+          }
+          const warn = nextEff > state.todayDate
+            ? `※ 現在時刻はすでに ${lbl} を過ぎているため、保存すると直ちに ${formatJpDate(nextEff)} のプランへ切り替わります。`
+            : '';
+          return { desc, warn, nextEff };
+        };
+
+        openModal(`
+          <div class="modal-head">
+            <span class="modal-title">1日のTo-Do更新時間</span>
+            <button type="button" class="icon-btn" id="mClose" aria-label="閉じる">✕</button>
+          </div>
+          <form id="rolloverForm">
+            <div class="modal-body">
+              <div class="field-group">
+                <span class="field-label">よく使う時間から選ぶ</span>
+                ${chipGroupHtml('rolloverPreset', presets, presets.some(p => p.value === curTime) ? curTime : '')}
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="rolloverTimeInp">任意の時刻を指定（00:00 〜 23:59）</label>
+                <input id="rolloverTimeInp" class="input tabular" type="time" required value="${esc(curTime)}" />
+              </div>
+              <div class="preview-card" id="rolloverPreview"></div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" id="mCancel" class="btn btn-ghost">キャンセル</button>
+              <button type="submit" class="btn btn-primary">保存する</button>
+            </div>
+          </form>
+        `, 'rollover');
+
+        const box = document.getElementById('modalBox');
+        const inp = document.getElementById('rolloverTimeInp');
+        const presetGrp = box.querySelector('[data-chips="rolloverPreset"]');
+        const prevEl = document.getElementById('rolloverPreview');
+
+        const updatePreview = (t) => {
+          const { desc, warn } = describeRule(t);
+          if (!prevEl) return;
+          prevEl.innerHTML = `
+            <div style="font-size:12.5px;color:var(--text-2);line-height:1.6;">${esc(desc)}</div>
+            ${warn ? `<div style="font-size:12px;color:var(--warning);font-weight:600;line-height:1.55;">${esc(warn)}</div>` : ''}
+          `;
+        };
+
+        updatePreview(curTime);
+
+        presetGrp?.addEventListener('chipchange', (e) => {
+          const v = normalizeRolloverTime(e.detail.value);
+          if (inp) inp.value = v;
+          updatePreview(v);
+        });
+
+        inp?.addEventListener('input', () => {
+          const v = normalizeRolloverTime(inp.value);
+          if (presetGrp) {
+            const has = presets.some(p => p.value === v);
+            presetGrp.dataset.value = has ? v : '';
+            presetGrp.querySelectorAll('.chip').forEach(c => c.classList.toggle('selected', has && c.dataset.val === v));
+          }
+          updatePreview(v);
+        });
+
+        document.getElementById('mClose').addEventListener('click', closeModal);
+        document.getElementById('mCancel').addEventListener('click', closeModal);
+        document.getElementById('rolloverForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nextTime = normalizeRolloverTime(inp?.value || curTime);
+          pushUndo('1日の更新時間を変更');
+          state.rolloverTime = nextTime;
+          saveState();
+          closeModal();
+          if (!checkMidnightRollover(true)) {
+            render();
+            toast(`1日の更新時間を ${formatRolloverLabel(nextTime)} に設定しました`, true);
+          }
+        });
+      }
+
       function openClearBlankModal() {
         openModal(`
           <div class="modal-head">
@@ -8758,7 +8933,8 @@
             theme: state.theme,
             isDemo: false,
             activePhaseId: null,
-            todayDate: todayStr(),
+            rolloverTime: state.rolloverTime || '00:00',
+            todayDate: effectiveTodayStr(state.rolloverTime),
             exams: clearExams ? [] : state.exams,
             phases: [],
             tasks: [],
@@ -9297,6 +9473,7 @@
         }
         if (k === 'd') { e.preventDefault(); toggleTheme(); return; }
         if (k === 'x') { e.preventDefault(); openExamsModal(); return; }
+        if (k === 'u') { e.preventDefault(); openRolloverModal(); return; }
 
         // Vertical focus movement (ArrowUp/Down and Vim j/k)
         if (k === 'ArrowDown' || k === 'j') {
@@ -9945,6 +10122,7 @@
           e.stopPropagation();
           const a = b.dataset.act, id = b.dataset.id;
           if (a === 'manage-exams') openExamsModal();
+          else if (a === 'edit-rollover-time') openRolloverModal();
           else if (a === 'dismiss-demo') {
             state.isDemo = false;
             saveState(); render();
